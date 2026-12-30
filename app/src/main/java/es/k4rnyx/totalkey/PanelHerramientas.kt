@@ -45,7 +45,7 @@ import kotlin.math.roundToInt
 
 /** El panel de los cuadraditos: ocupa el sitio de las teclas y deja las sugerencias a la vista. */
 class PanelHerramientas @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? = null) : LinearLayout(ctx, attrs) {
-    private enum class Pagina { PRINCIPAL, TEMA, TAMANO, POSICION, IDIOMA }
+    private enum class Pagina { PRINCIPAL, ORDEN, TEMA, TAMANO, POSICION, IDIOMA }
 
     private class Casilla(
         val texto: String,
@@ -55,6 +55,8 @@ class PanelHerramientas @JvmOverloads constructor(ctx: Context, attrs: Attribute
         val elegida: Boolean = false,
         /** solo el rótulo, o solo el signo grande: para las casillas bajas */
         val baja: Boolean = false,
+        /** nombre con el que se guarda su sitio en el panel */
+        val clave: String = "",
         val alPulsar: (() -> Unit)?,
     )
 
@@ -116,7 +118,7 @@ class PanelHerramientas @JvmOverloads constructor(ctx: Context, attrs: Attribute
         setBackgroundColor(fondo)
         removeAllViews()
         val (casillas, columnas) = when (cual) {
-            Pagina.PRINCIPAL -> principal() to if (tumbado) 6 else 4
+            Pagina.PRINCIPAL, Pagina.ORDEN -> ordenadas() to if (tumbado) 6 else 4
             Pagina.TEMA -> temas() to if (tumbado) 6 else 4
             Pagina.TAMANO -> tamanos() to 4
             Pagina.POSICION -> posicion() to if (tumbado) 5 else 3
@@ -124,14 +126,19 @@ class PanelHerramientas @JvmOverloads constructor(ctx: Context, attrs: Attribute
         }
         val borde = (3 * dp).toInt()
         setPadding(borde, borde, borde, borde + (4 * dp).toInt())
+        val moviendo = cual == Pagina.ORDEN
+        clipChildren = !moviendo
+        val vistas = ArrayList<android.view.View>()
+        if (moviendo || cual == Pagina.PRINCIPAL) addView(cabecera(moviendo), LayoutParams(LayoutParams.MATCH_PARENT, (34 * dp).toInt()))
         casillas.chunked(columnas).forEach { fila ->
-            val caja = LinearLayout(context).apply { orientation = HORIZONTAL }
-            fila.forEach { caja.addView(vista(it), LayoutParams(0, LayoutParams.MATCH_PARENT, 1f).apply { setMargins(borde, borde, borde, borde) }) }
+            val caja = LinearLayout(context).apply { orientation = HORIZONTAL; clipChildren = !moviendo }
+            fila.forEach { caja.addView(vista(it).also(vistas::add), LayoutParams(0, LayoutParams.MATCH_PARENT, 1f).apply { setMargins(borde, borde, borde, borde) }) }
             repeat(columnas - fila.size) {
                 caja.addView(android.view.View(context), LayoutParams(0, LayoutParams.MATCH_PARENT, 1f).apply { setMargins(borde, borde, borde, borde) })
             }
             addView(caja, LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f))
         }
+        if (moviendo) MoverCasillas(vistas, casillas.map { it.clave }) { prefs.edit { putString(PREF_ORDEN, it.joinToString(",")) } }
         // con pocas casillas (dos idiomas, por ejemplo) no hace falta que sean enormes
         val filas = (casillas.size + columnas - 1) / columnas
         if (cual != Pagina.TAMANO) repeat((if (tumbado) 2 else 3) - filas) {
@@ -211,20 +218,54 @@ class PanelHerramientas @JvmOverloads constructor(ctx: Context, attrs: Attribute
     // --- páginas ---
 
     private fun principal() = listOf(
-        Casilla(t(R.string.tk_ajustes), R.drawable.tk_ajustes) { cierraY(KeyCode.SETTINGS) },
-        Casilla(t(R.string.tk_portapapeles), R.drawable.tk_portapapeles) { cierraY(KeyCode.CLIPBOARD) },
-        Casilla(t(R.string.tk_copiar_y_mover), R.drawable.tk_copiar) { cierraY(KeyCode.DPAD) },
-        Casilla(t(R.string.tk_emoticonos), R.drawable.tk_carita) { cierraY(KeyCode.EMOJI) },
+        Casilla(t(R.string.tk_ajustes), R.drawable.tk_ajustes, clave = "ajustes") { cierraY(KeyCode.SETTINGS) },
+        Casilla(t(R.string.tk_portapapeles), R.drawable.tk_portapapeles, clave = "portapapeles") { cierraY(KeyCode.CLIPBOARD) },
+        Casilla(t(R.string.tk_copiar_y_mover), R.drawable.tk_copiar, clave = "mover") { cierraY(KeyCode.DPAD) },
+        Casilla(t(R.string.tk_emoticonos), R.drawable.tk_carita, clave = "emoticonos") { cierraY(KeyCode.EMOJI) },
         // estos dos no cierran: se suelen pulsar varias veces seguidas
-        Casilla(t(R.string.tk_deshacer), R.drawable.tk_deshacer) { codigo(KeyCode.UNDO) },
-        Casilla(t(R.string.tk_rehacer), R.drawable.tk_rehacer) { codigo(KeyCode.REDO) },
-        Casilla(t(R.string.tk_dictar), R.drawable.tk_micro) { dicta() },
-        Casilla(t(R.string.tk_diccionario), R.drawable.tk_libro) { ajustesEn(SettingsDestination.PersonalDictionaries) },
-        Casilla(t(R.string.tk_tema), R.drawable.tk_paleta) { muestra(Pagina.TEMA) },
-        Casilla(t(R.string.tk_tamano), R.drawable.tk_tamano) { muestra(Pagina.TAMANO) },
-        Casilla(t(R.string.tk_idioma), R.drawable.tk_globo) { muestra(Pagina.IDIOMA) },
-        Casilla(t(R.string.tk_posicion), R.drawable.tk_partido) { muestra(Pagina.POSICION) },
+        Casilla(t(R.string.tk_deshacer), R.drawable.tk_deshacer, clave = "deshacer") { codigo(KeyCode.UNDO) },
+        Casilla(t(R.string.tk_rehacer), R.drawable.tk_rehacer, clave = "rehacer") { codigo(KeyCode.REDO) },
+        Casilla(t(R.string.tk_dictar), R.drawable.tk_micro, clave = "dictar") { dicta() },
+        Casilla(t(R.string.tk_diccionario), R.drawable.tk_libro, clave = "diccionario") { ajustesEn(SettingsDestination.PersonalDictionaries) },
+        Casilla(t(R.string.tk_tema), R.drawable.tk_paleta, clave = "tema") { muestra(Pagina.TEMA) },
+        Casilla(t(R.string.tk_tamano), R.drawable.tk_tamano, clave = "tamano") { muestra(Pagina.TAMANO) },
+        Casilla(t(R.string.tk_idioma), R.drawable.tk_globo, clave = "idioma") { muestra(Pagina.IDIOMA) },
+        Casilla(t(R.string.tk_posicion), R.drawable.tk_partido, clave = "posicion") { muestra(Pagina.POSICION) },
     )
+
+    /** Las del panel, en el orden que haya elegido cada uno. */
+    private fun ordenadas(): List<Casilla> {
+        val todas = principal()
+        val elegido = prefs.getString(PREF_ORDEN, "").orEmpty().split(',')
+        // las que no estén apuntadas (de una versión más nueva) van al final
+        return todas.sortedBy { c -> elegido.indexOf(c.clave).let { if (it < 0) elegido.size else it } }
+    }
+
+    private fun cabecera(moviendo: Boolean) = LinearLayout(context).apply {
+        orientation = HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+        addView(TextView(context).apply {
+            text = t(if (moviendo) R.string.tk_orden_como else R.string.tk_herramientas_titulo)
+            setTextColor(colores.get(ColorType.KEY_TEXT))
+            setTextSize(TypedValue.COMPLEX_UNIT_DIP, 13f)
+            maxLines = 1
+            ellipsize = TextUtils.TruncateAt.END
+            setPadding((8 * dp).toInt(), 0, 0, 0)
+        }, LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f))
+        fun boton(icono: Int, texto: Int, alPulsar: () -> Unit) = addView(ImageView(context).apply {
+            setImageDrawable(ContextCompat.getDrawable(context, icono)?.mutate()?.apply { setTint(colores.get(ColorType.KEY_TEXT)) })
+            scaleType = ImageView.ScaleType.CENTER
+            contentDescription = t(texto)
+            setOnClickListener {
+                AudioAndHapticFeedbackManager.getInstance().performHapticAndAudioFeedback(KeyCode.NOT_SPECIFIED, this, HapticEvent.KEY_PRESS)
+                alPulsar()
+            }
+        }, LayoutParams((48 * dp).toInt(), LayoutParams.MATCH_PARENT))
+        if (moviendo) {
+            boton(R.drawable.tk_deshacer, R.string.tk_como_al_principio) { prefs.edit { remove(PREF_ORDEN) }; muestra(Pagina.ORDEN) }
+            boton(R.drawable.tk_hecho, R.string.tk_orden_hecho) { muestra(Pagina.PRINCIPAL) }
+        } else boton(R.drawable.tk_lapiz, R.string.tk_orden) { muestra(Pagina.ORDEN) }
+    }
 
     private fun ajustesEn(destino: String) {
         cierra()
@@ -366,6 +407,7 @@ class PanelHerramientas @JvmOverloads constructor(ctx: Context, attrs: Attribute
 
     companion object {
         private const val MAX_IDIOMAS = 7
+        const val PREF_ORDEN = "tk_orden_del_panel"
         private var reabrir: Pagina? = null
     }
 }

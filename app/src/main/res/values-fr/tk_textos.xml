@@ -63,4 +63,8 @@
     <string name="tk_porta_apagado">Presse-papiers désactivé : vos copies ne sont plus gardées</string>
     <string name="tk_porta_vacio">Vos copies apparaîtront ici.\nTouchez un texte pour l’écrire, appuyez longuement pour l’épingler.</string>
     <string name="tk_esconder">Masquer le clavier</string>
+    <string name="tk_herramientas_titulo">Outils</string>
+    <string name="tk_orden">Changer l’ordre</string>
+    <string name="tk_orden_como">Faites glisser pour changer l’ordre</string>
+    <string name="tk_orden_hecho">Terminé</string>
 </resources>

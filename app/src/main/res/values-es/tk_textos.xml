@@ -63,4 +63,8 @@
     <string name="tk_porta_apagado">Portapapeles apagado: lo que copies ya no se guarda</string>
     <string name="tk_porta_vacio">Aquí aparecerá lo que copies.\nToca un texto para escribirlo y mantenlo pulsado para fijarlo.</string>
     <string name="tk_esconder">Esconder el teclado</string>
+    <string name="tk_herramientas_titulo">Herramientas</string>
+    <string name="tk_orden">Cambiar el orden</string>
+    <string name="tk_orden_como">Arrastra para cambiar el orden</string>
+    <string name="tk_orden_hecho">Hecho</string>
 </resources>

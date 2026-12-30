@@ -249,6 +249,49 @@ class TotalKeyTest {
         assertEquals(antes, hueco())
     }
 
+    @Test fun ordenDelPanel() = ordenDelPanel("orden-v")
+    @Config(qualifiers = MOVIL_TUMBADO) @Test fun ordenDelPanelTumbado() = ordenDelPanel("orden-h")
+
+    private fun ordenDelPanel(n: String) {
+        abre()
+        ime.prefs().edit { remove(PanelHerramientas.PREF_ORDEN) }
+        fun conNombre(id: Int): View {
+            fun busca(v: View): View? = if (v.contentDescription == ime.getString(id)) v
+                else (v as? ViewGroup)?.let { g -> (0 until g.childCount).firstNotNullOfOrNull { busca(g.getChildAt(it)) } }
+            return assertNotNull(busca(panel()))
+        }
+        fun rotulos() = textos(panel()).map { it.text.toString() }.drop(1)
+        switcher.alternaHerramientas()
+        captura("$n-1")
+        val antes = rotulos()
+        assertEquals(12, antes.size)
+        conNombre(R.string.tk_orden).performClick()
+        captura("$n-2")
+        // el tema, al primer sitio
+        val v = casilla(R.string.tk_tema); val a = casilla(R.string.tk_ajustes)
+        fun sitio(w: View) = w.left.toFloat() to ((w.parent as View).top + w.top).toFloat()
+        val (x1, y1) = sitio(v); val (x2, y2) = sitio(a)
+        fun dedo(que: Int, x: Float, y: Float) = android.view.MotionEvent.obtain(0, 0, que, x, y, 0).let { v.dispatchTouchEvent(it); it.recycle() }
+        dedo(android.view.MotionEvent.ACTION_DOWN, x1, y1)
+        dedo(android.view.MotionEvent.ACTION_MOVE, x2 + 20, y2 + 20)
+        ShadowLooper.idleMainLooper()
+        captura("$n-3")
+        dedo(android.view.MotionEvent.ACTION_UP, x2 + 20, y2 + 20)
+        ShadowLooper.idleMainLooper()
+        conNombre(R.string.tk_orden_hecho).performClick()
+        val tema = ime.getString(R.string.tk_tema)
+        assertEquals(listOf(tema) + (antes - tema), rotulos())
+        switcher.cierraHerramientas(); switcher.alternaHerramientas()
+        assertEquals(tema, rotulos().first())
+        captura("$n-4")
+        conNombre(R.string.tk_orden).performClick()
+        conNombre(R.string.tk_como_al_principio).performClick()
+        conNombre(R.string.tk_orden_hecho).performClick()
+        assertEquals(antes, rotulos())
+        casilla(R.string.tk_tamano).performClick() // y los iconos siguen haciendo lo suyo
+        assertNotNull(conNombre(R.string.tk_teclas_mas))
+    }
+
     @Test fun elTamanoSeVeEnLasTeclas() {
         abre()
         val alto = switcher.keyboard!!.mOccupiedHeight

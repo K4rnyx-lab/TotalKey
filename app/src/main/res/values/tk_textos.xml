@@ -63,4 +63,8 @@
     <string name="tk_porta_apagado">Clipboard off: what you copy is no longer kept</string>
     <string name="tk_porta_vacio">What you copy will appear here.\nTap a text to type it, hold it to pin it.</string>
     <string name="tk_esconder">Hide keyboard</string>
+    <string name="tk_herramientas_titulo">Tools</string>
+    <string name="tk_orden">Change the order</string>
+    <string name="tk_orden_como">Drag to change the order</string>
+    <string name="tk_orden_hecho">Done</string>
 </resources>
