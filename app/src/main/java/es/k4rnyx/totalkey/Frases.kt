@@ -200,6 +200,15 @@ class Frases(private val b: ByteBuffer) {
             lista[i] = SuggestedWordInfo(s.mWord, s.mPrevWordsContext, puntos, s.mKindAndFlags, s.mSourceDict,
                 s.mIndexOfTouchPointOfSecondWord, s.mAutoCommitFirstWordConfidence)
         }
+        // «mad» existe, como nombre (Mad), pero casi siempre es «más»: que no gane solo por tener las mismas letras
+        val mejor = lista.filter { !it.isExactMatch && it.isAppropriateForAutoCorrection && !malsonante(it.mWord) && cerca(escrito, it.mWord) }
+            .maxOfOrNull { it.mScore } ?: return
+        for (i in lista.indices) {
+            val s = lista[i]
+            if (s.isExactMatch && s.mWord != escrito && s.mWord.equals(escrito, true) && mejor > s.mScore - EXACTA + margenOtra)
+                lista[i] = SuggestedWordInfo(s.mWord, s.mPrevWordsContext, s.mScore - EXACTA, s.mKindAndFlags, s.mSourceDict,
+                    s.mIndexOfTouchPointOfSecondWord, s.mAutoCommitFirstWordConfidence)
+        }
     }
 
     companion object {
@@ -222,6 +231,7 @@ class Frases(private val b: ByteBuffer) {
         @JvmField var margenTilde = 15_000
         @JvmField var margenOtra = 100_000
 
+        @JvmField var encaja = 380_000
         @JvmField var rebaja = .26f
 
         /** Sabiendo las palabras de delante se puede corregir con menos parecido que sin saberlas. */
@@ -234,12 +244,25 @@ class Frases(private val b: ByteBuffer) {
 
         private fun sinTilde(c: Char) = when (c) { 'á' -> 'a'; 'é' -> 'e'; 'í' -> 'i'; 'ó' -> 'o'; 'ú', 'ü' -> 'u'; else -> c }
 
+        /** Las letras que hay debajo de cada número: del 0 al 9. */
+        private val DEBAJO = listOf("op", "q", "qw", "we", "er", "rt", "ty", "yu", "ui", "io")
+
+        /** «suger3ncia»: el dedo ha dado en un número al ir a la letra de debajo. No lo es «a55», «mp3» ni «10h». */
+        @JvmStatic fun numeroColado(lengua: Locale, escrito: String, palabra: String?): Boolean {
+            if (cargado == null || lengua.language != "es" || palabra == null || palabra.any { it.isDigit() }) return false
+            val numeros = escrito.count { it.isDigit() }
+            if (numeros > 2 || escrito.length < 3 * numeros || !escrito.first().isLetter() || !escrito.last().isLetter()) return false
+            var posibles = listOf("")
+            for (c in escrito) posibles = if (c in '0'..'9') posibles.flatMap { p -> DEBAJO[c - '0'].map { p + it } } else posibles.map { it + c }
+            return posibles.any { distancia(it, palabra) <= escrito.length / 5 }
+        }
+
         /** Si lo escrito puede ser una errata de [palabra] y no solo su comienzo u otra palabra que no se conoce. */
-        fun cerca(escrito: String, palabra: String): Boolean {
+        fun cerca(escrito: String, palabra: String) = distancia(escrito, palabra) <= 1 + escrito.length / 5
+
+        private fun distancia(escrito: String, palabra: String): Int {
             val a = escrito.lowercase(LENGUA).map(::sinTilde)
             val b = palabra.lowercase(LENGUA).filter { it != ' ' }.map(::sinTilde)
-            val tope = 1 + a.size / 5
-            if (kotlin.math.abs(a.size - b.size) > tope) return false
             // distancia de edición con letras cambiadas de sitio
             var antes2 = IntArray(b.size + 1)
             var antes = IntArray(b.size + 1) { it }
@@ -254,7 +277,7 @@ class Frases(private val b: ByteBuffer) {
                 antes2 = antes
                 antes = fila
             }
-            return antes[b.size] <= tope
+            return antes[b.size]
         }
 
         /** «holaaa»: con una letra tres veces o más, y sin repetirla es una palabra. «cooor» no lo es. */
@@ -267,7 +290,9 @@ class Frases(private val b: ByteBuffer) {
             if (propuesta == null) return false
             if (propuesta.isKindOf(SuggestedWordInfo.KIND_WHITELIST)) return true
             if (!propuesta.isExactMatch && (malsonante(propuesta.mWord) || !cerca(texto, propuesta.mWord))) return false
-            if (escrita == null || escrita.mSourceDict.mDictType == Dictionary.TYPE_USER_TYPED) return null
+            if (escrita == null || escrita.mSourceDict.mDictType == Dictionary.TYPE_USER_TYPED)
+                // no existe: si lo propuesto encaja bien con lo de delante basta; si no, decide el parecido
+                return if (propuesta.isAppropriateForAutoCorrection && propuesta.mScore > encaja) true else null
             return if (propuesta.isExactMatch) propuesta.mScore - escrita.mScore > margenTilde
                 else propuesta.isAppropriateForAutoCorrection && propuesta.mScore - (escrita.mScore - EXACTA) > margenOtra
         }

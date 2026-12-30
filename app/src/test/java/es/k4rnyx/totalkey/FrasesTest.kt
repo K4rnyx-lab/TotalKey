@@ -87,6 +87,16 @@ class FrasesTest {
         con(texto or InputType.TYPE_TEXT_VARIATION_PASSWORD).let { assertTrue(!it.mSuggestionsEnabled && !it.needsToLookupSuggestions() && !it.mAutoCorrectEnabled) }
     }
 
+    @Test fun numerosColados() {
+        val es = java.util.Locale.forLanguageTag("es")
+        Frases.pon(File("src/main/assets/frases/es.frases"))
+        assertTrue(Frases.numeroColado(es, "suger3ncia", "sugerencia"))
+        assertTrue(Frases.numeroColado(es, "cent4l", "central"))
+        assertTrue(Frases.numeroColado(es, "v0y", "voy"))
+        for ((a, b) in listOf("a55" to "art", "mp3" to "me", "10h" to "voy", "h2o" to "ho", "covid19" to "covid"))
+            assertTrue(!Frases.numeroColado(es, a, b), a)
+    }
+
     @Test fun risas() {
         assertEquals("jajaja", Risas.de("jajaja"))
         assertEquals("jajaja", Risas.de("jajaj"))

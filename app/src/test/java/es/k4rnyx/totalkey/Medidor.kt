@@ -58,11 +58,28 @@ class Medidor {
         suggest.setAutoCorrectionThreshold(Settings.getValues().mAutoCorrectionThreshold)
         val max = System.getenv("MEDIR_FRASES")?.toInt() ?: 300
         System.getenv("MEDIR_MODELO")?.let { Frases.pon(File(it)) }
+        // casos sueltos: «palabras de delante|lo tecleado», y qué haría la barra espaciadora
+        System.getenv("MEDIR_CASOS")?.let { archivo ->
+            for (l in File(archivo).readLines()) {
+                val (antes, escrita) = l.split("|")
+                var ctx = NgramContext.BEGINNING_OF_SENTENCE
+                for (p in antes.split(" ").filter { it.isNotEmpty() }) ctx = ctx.getNextNgramContext(NgramContext.WordInfo(p))
+                val wc = WordComposer()
+                for (c in escrita) teclado.getKey(c.code)!!.let {
+                    wc.applyProcessedEvent(wc.processEvent(Event.createSoftwareKeypressEvent(c.code, 0, it.x + it.width / 2, it.y + it.height / 2, false)))
+                }
+                wc.adviseCapitalizedModeBeforeFetchingSuggestions(CapsMode.OFF)
+                val r = suggest.getSuggestedWords(wc, ctx, teclado, Settings.getValues().mSettingsValuesForSuggestion, true, SuggestedWords.INPUT_STYLE_TYPING, 0)
+                salida.append("$antes [$escrita] -> ${if (r.mWillAutoCorrect) r.getWord(1) else escrita}   ")
+                salida.append((0 until minOf(6, r.size())).joinToString { "${r.getWord(it)} ${r.getInfo(it).mScore / 1000}" }).append("\n")
+            }
+        }
         for (v in (System.getenv("MEDIR_VALORES") ?: "").split(";")) {
             val n = v.split(",").mapNotNull { it.toFloatOrNull() }
             if (n.size >= 4) {
                 Frases.peso = n[0]; Frases.margenTilde = n[1].toInt() * 1000; Frases.margenOtra = n[2].toInt() * 1000
                 suggest.setAutoCorrectionThreshold(n[3])
+                if (n.size > 4) Frases.encaja = n[4].toInt() * 1000
             }
             salida.append("== $v (umbral ${Settings.getValues().mAutoCorrectionThreshold})\n")
             for (f in System.getenv("MEDIR")!!.split(":")) { azar = Random(5); suggest.clearNextWordSuggestionsCache(); mide(File(f), max, teclado, suggest) }

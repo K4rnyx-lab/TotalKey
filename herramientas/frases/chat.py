@@ -18,6 +18,11 @@ if __name__=='__main__':
         b=w.lower()
         if b not in L: L[b]=[b,w,'0','0','0']; n+=1
         elif w!=b: L[b][1]=w
+    # nombres que en los textos salen a veces sin mayúscula
+    for w in '''Marta Enrique Ramón Juan Gilbert Pepe Jorge Rita Susana James Jane Simón Víctor Jeremías Rodrigo Pascal Paula Helena Bruno
+        Henry Rebeca Cristina Serbia Suiza Noruega Armenia Dante Patricia Carla Diana Claudia Lucía Tom Ed Ben Pete Judas Tito Mateo Mariano Mariana
+        Irán China Bruce Galileo Palestina Pascua Bluetooth Ártico Mediterráneo Navarro Serrano Weber Tesla Honda Adobe Víctor Luis'''.split():
+        if w.lower() in L: L[w.lower()][1]=w
     open('lex2.tsv','w').writelines('\t'.join(L[k])+'\n' for k in sorted(L))
     ya={l.split('\t')[0]:float(l.split('\t')[1]) for l in open('m1.uni')}
     with open('chat.txt','w') as f:
