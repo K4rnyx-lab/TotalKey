@@ -3,6 +3,9 @@
 package es.k4rnyx.totalkey
 
 import helium314.keyboard.latin.NgramContext
+import helium314.keyboard.latin.checkVersionUpgrade
+import helium314.keyboard.latin.settings.Settings
+import helium314.keyboard.latin.utils.prefs
 import helium314.keyboard.latin.NgramContext.WordInfo
 import helium314.keyboard.latin.SuggestedWords.SuggestedWordInfo
 import helium314.keyboard.latin.dictionary.Dictionary
@@ -58,6 +61,15 @@ class FrasesTest {
         assertTrue(Frases.cerca("alser", "al ser"))
         assertTrue(!Frases.cerca("pendrive", "pendejos"))
         assertTrue(!Frases.cerca("preec", "preexista"))
+    }
+
+    @Test fun alActualizarSeConservanLosAjustes() {
+        val c = org.robolectric.RuntimeEnvironment.getApplication()
+        val p = c.prefs()
+        p.edit().clear().putInt(Settings.PREF_VERSION_CODE, 1).putFloat(Settings.PREF_FONT_SCALE, 1.2f).putBoolean(Settings.PREF_SHOW_NUMBER_ROW, true).commit()
+        val antes = p.all.toMap()
+        checkVersionUpgrade(c)
+        assertEquals(antes + (Settings.PREF_VERSION_CODE to helium314.keyboard.latin.BuildConfig.VERSION_CODE), p.all.toMap())
     }
 
     @Test fun risas() {

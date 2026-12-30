@@ -96,6 +96,11 @@ private object AppUpgrade {
                     file.delete()
             }
         }
+        // TotalKey empieza en HeliBoard 4.2 y numera desde 1: lo que sigue es para versiones de HeliBoard anteriores
+        if (BuildConfig.VERSION_CODE < 1000) {
+            prefs.edit { putInt(Settings.PREF_VERSION_CODE, BuildConfig.VERSION_CODE) }
+            return
+        }
         if (oldVersion <= 1000) { // upgrade old custom layouts name
             val oldShiftSymbolsFile = getCustomLayoutFile("custom.shift_symbols", context)
             if (oldShiftSymbolsFile.exists()) {
