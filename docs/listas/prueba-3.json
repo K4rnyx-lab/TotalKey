@@ -1,0 +1,121 @@
+{
+ "titulo": "TotalKey, prueba 3: lista de pruebas",
+ "sub": "Para el móvil Galaxy A55 · versión 0.3.0",
+ "intro": [
+  "Escribe en el recuadro amarillo **«bien»**, o lo que falla, lo que cambiarías o lo que se te ocurra.",
+  "Esta lista **sustituye a la de la prueba 2**: lleva lo que faltaba de aquella y lo nuevo.",
+  "Cuando una corrección salga mal, apunta **lo que escribiste, lo que puso y lo que querías**: con eso lo afino."
+ ],
+ "bloques": [
+  {
+   "titulo": "Instalar",
+   "pruebas": [
+    [
+     "Abre **TotalKey-prueba-3.apk** y pulsa **Actualizar**.",
+     "Se instala encima de la anterior y conserva tus ajustes. No hay que volver a activarlo."
+    ],
+    [
+     "Mira el icono en el menú de aplicaciones.",
+     "Es la T metida en una tecla, en color frambuesa."
+    ]
+   ]
+  },
+  {
+   "titulo": "Lo nuevo",
+   "pruebas": [
+    [
+     "Escribe **quiero mad** y pulsa espacio.",
+     "Pone **más**. Antes ponía Mad."
+    ],
+    [
+     "Escribe **la suger3ncia**, **t3lefono** y **v0y**, pulsando espacio después.",
+     "Quita el número y pone **sugerencia**, **teléfono** y **voy**."
+    ],
+    [
+     "Escribe **a55**, **mp3** y **10h**.",
+     "Las deja como están."
+    ],
+    [
+     "Escribe **hola juan** y pulsa espacio.",
+     "Pone **Juan**, con mayúscula."
+    ],
+    [
+     "Escribe algo en el buscador de Google.",
+     "Salen sugerencias arriba, pero la barra espaciadora no cambia nada sola."
+    ]
+   ]
+  },
+  {
+   "titulo": "Sugerencias",
+   "nota": "Es lo que más ha cambiado: ahora tiene en cuenta las dos palabras de delante.",
+   "pruebas": [
+    [
+     "Escribe **jajaja**, **jajajajaja** y **jejeje**, pulsando espacio después.",
+     "Las deja como están. Con **jaj** ya propone jajaja."
+    ],
+    [
+     "Escribe **porfa**, **finde**, **ok**, **holaaa** y **q tal**.",
+     "No las cambia por otra palabra."
+    ],
+    [
+     "Escribe **buenas** y pulsa espacio, sin escribir nada más.",
+     "Arriba salen palabras que suelen venir detrás, como **noches**. Al tocar una, salen las siguientes."
+    ],
+    [
+     "Escribe sin tildes: **donde esta el telefono** y después **esta casa**.",
+     "Pone **está** en la primera y deja **esta** en la segunda. También pone la tilde a **teléfono**."
+    ],
+    [
+     "Escribe deprisa una frase larga, sin corregir tú nada.",
+     "Arregla casi todas las erratas al pulsar espacio."
+    ],
+    [
+     "Escribe una palabra con una falta y mira arriba antes de pulsar espacio.",
+     "La palabra que va a poner la barra espaciadora está **en el centro, en azul y más gruesa**."
+    ],
+    [
+     "Cuando te corrija algo que no querías, pulsa **borrar** justo después.",
+     "Vuelve lo que habías escrito."
+    ],
+    [
+     "Escribe tres o cuatro veces un nombre o una palabra que no conozca.",
+     "La aprende y empieza a proponerla."
+    ]
+   ]
+  },
+  {
+   "titulo": "Aspecto",
+   "pruebas": [
+    [
+     "Mira las letras de las teclas.",
+     "Son más grandes y más gruesas, parecidas a las de tu Gboard."
+    ],
+    [
+     "En TotalKey, entra en **Apariencia** y mueve **Grosor de las letras**.",
+     "Cambia el grosor. Escribe aquí el porcentaje con el que te quedas."
+    ],
+    [
+     "Pon el móvil tumbado y toca para escribir.",
+     "El fondo llega a los dos bordes, sin la franja blanca junto a la cámara. Las teclas son más altas y están más juntas. **Mándame captura.**"
+    ],
+    [
+     "Gira el móvil hacia el otro lado.",
+     "Se ve igual de bien y ninguna tecla queda debajo de la cámara."
+    ],
+    [
+     "Tumbado, toca **PC** y abre los **cuadraditos**.",
+     "Todo cabe y se lee."
+    ]
+   ]
+  },
+  {
+   "titulo": "Para terminar",
+   "pruebas": [
+    [
+     "Úsalo un día entero en WhatsApp y Telegram.",
+     "Dime si ya acierta como Gboard, o en qué sigue peor."
+    ]
+   ]
+  }
+ ]
+}
