@@ -30,6 +30,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.core.view.ViewCompat;
 import androidx.annotation.Nullable;
 
 import helium314.keyboard.event.Event;
@@ -631,6 +632,17 @@ public final class KeyboardSwitcher {
         } catch (IllegalStateException e) {
             // in tests isInputViewShown returns true, but showWindow throws "IllegalStateException: Window token is not set yet."
         }
+    }
+
+    /** TotalKey: pone el tema nuevo sin cerrar y abrir el teclado, que se veía como un parpadeo */
+    public void cambiaDeTemaAqui() {
+        mThemeNeedsReload = true;
+        if (mLatinIME == null || mCurrentInputView == null) return;
+        final View antes = mCurrentInputView;
+        mLatinIME.renuevaElTema();
+        if (mCurrentInputView == antes) return;
+        reloadMainKeyboard();
+        ViewCompat.requestApplyInsets(mCurrentInputView);
     }
 
     // private SwitchActions implementation so e.g. setEmojiKeyboard can only be called via KeyboardState (avoid inconsistencies!)

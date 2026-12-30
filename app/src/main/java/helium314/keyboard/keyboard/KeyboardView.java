@@ -292,7 +292,7 @@ public class KeyboardView extends View {
 
         mShowsHints = Settings.getValues().mShowsHints;
         final float scale = Settings.getValues().mKeyboardHeightScale;
-        mIconScaleFactor = scale < 0.8f ? scale + 0.2f : 1f;
+        mIconScaleFactor = (scale < 0.8f ? scale + 0.2f : 1f) * es.k4rnyx.totalkey.Letra.escalaDeIconos(getResources());
         final Paint paint = mPaint;
         final Drawable background = getBackground();
         // Calculate clip region and set.
@@ -411,7 +411,7 @@ public class KeyboardView extends View {
         if (label != null) {
             paint.setTypeface(KeyboardTypeface.resolve(label, key.selectTypeface(params)));
             final boolean suelta = es.k4rnyx.totalkey.Letra.esLetraSuelta(this, label);
-            paint.setTextSize(key.selectTextSize(params) * mFontSizeMultiplier * (suelta ? es.k4rnyx.totalkey.Letra.TAMANO : 1f));
+            paint.setTextSize(key.selectTextSize(params) * mFontSizeMultiplier * (suelta ? es.k4rnyx.totalkey.Letra.tamano(getResources()) : 1f));
             final float labelCharHeight = TypefaceUtils.getReferenceCharHeight(paint);
             final float labelCharWidth = TypefaceUtils.getReferenceCharWidth(paint);
 
@@ -423,7 +423,7 @@ public class KeyboardView extends View {
                 // cada tipo de letra pone la coma a su altura: se mide el dibujo y se centra debajo de la carita
                 paint.getTextBounds(label, 0, label.length(), mTextoBounds);
                 labelBaseline = keyHeight * 0.71f - mTextoBounds.exactCenterY();
-            }
+            } else labelBaseline = es.k4rnyx.totalkey.Letra.colocaBase(this, paint, label, keyHeight, labelBaseline);
 
             // Horizontal label text alignment
             if (conCarita && baja) {

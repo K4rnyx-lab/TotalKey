@@ -226,6 +226,7 @@ public class SettingsValues {
         mUrlDetectionEnabled = prefs.getBoolean(Settings.PREF_URL_DETECTION, Defaults.PREF_URL_DETECTION);
         mAutoCorrectionEnabledPerUserSettings = prefs.getBoolean(Settings.PREF_AUTO_CORRECTION, Defaults.PREF_AUTO_CORRECTION);
         mAutoCorrectEnabled = mAutoCorrectionEnabledPerUserSettings
+                && !mInputAttributes.mEsBuscador
                 && (mInputAttributes.mInputTypeShouldAutoCorrect
                     // TotalKey: en los buscadores se propone, pero no se cambia sola ninguna palabra
                     || (!mInputAttributes.mIsPasswordField && (mInputAttributes.mInputType & InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS) == 0

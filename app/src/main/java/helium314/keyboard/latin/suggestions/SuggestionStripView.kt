@@ -174,6 +174,11 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
                 pinnedKeyInToolbar.background = enabledToolKeyBackground
         }
         actualizaBotonPc()
+        findViewById<ImageButton>(R.id.tk_boton_esconder).apply {
+            isVisible = es.k4rnyx.totalkey.Letra.esTableta(resources)
+            setImageDrawable(ContextCompat.getDrawable(context, R.drawable.tk_esconder)?.mutate()?.apply { setTint(colors.get(ColorType.KEY_TEXT)) })
+            setOnClickListener { listener.onCodeInput(KeyCode.IME_HIDE_UI, Constants.SUGGESTION_STRIP_COORDINATE, Constants.SUGGESTION_STRIP_COORDINATE, false) }
+        }
         toolbarExpandKey.background = null // los cuadraditos, sin círculo
         ponAtajos()
         toolbarContainer.doOnNextLayout {

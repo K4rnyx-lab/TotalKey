@@ -1432,6 +1432,7 @@ public class LatinIME extends InputMethodService implements
         if (KeyCode.VOICE_INPUT == event.getKeyCode()) {
             mRichImm.switchToShortcutIme(this);
         }
+        if (event.getCodePoint() > 0) mClipboardHistoryManager.seEmpiezaAEscribir();
         final InputTransaction completeInputTransaction =
                 mInputLogic.onCodeInput(mSettings.getCurrent(), event,
                         mKeyboardSwitcher.getKeyboardCapsMode(),
@@ -1826,6 +1827,15 @@ public class LatinIME extends InputMethodService implements
 
     // slightly modified from Simple Keyboard: https://github.com/rkkr/simple-keyboard/blob/master/app/src/main/java/rkr/simplekeyboard/inputmethod/latin/LatinIME.java
     @SuppressWarnings("deprecation")
+    /** TotalKey: rehace la vista del teclado con el tema nuevo, sin esconderlo */
+    public void renuevaElTema() {
+        mKeyboardSwitcher.updateKeyboardTheme(mDisplayContext);
+        if (mInputView != null && Settings.getValues().mIsFloatingKeyboard) FloatingKeyboardUtils.setFloating(mInputView);
+        clearNavigationBarColor();
+        setNavigationBarColor();
+        setNeutralSuggestionStrip();
+    }
+
     private void setNavigationBarColor() {
         final SettingsValues settingsValues = mSettings.getCurrent();
         if (!settingsValues.mCustomNavBarColor)

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TotalKey. Copyright (C) 2026 KnX. SPDX-License-Identifier: GPL-3.0-only -->
+<resources>
+    <dimen name="tk_pc_ancho">54dp</dimen>
+    <dimen name="tk_pc_alto">34dp</dimen>
+    <dimen name="tk_pc_letra">16sp</dimen>
+</resources>

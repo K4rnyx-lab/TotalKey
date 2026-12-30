@@ -7,6 +7,10 @@ import android.content.ClipDescription
 import android.content.ClipboardManager
 import android.content.Context
 import android.net.Uri
+import helium314.keyboard.latin.utils.dpToPx
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.InsetDrawable
+import android.os.Build
 import android.provider.OpenableColumns
 import android.text.InputType
 import android.text.TextUtils
@@ -63,6 +67,10 @@ class ClipboardHistoryManager(
         // Make sure we read clipboard content only if history settings is set
         if (latinIME.mSettings.current.mClipboardHistoryEnabled) {
             fetchPrimaryClip()
+        }
+        // borrar el portapapeles también avisa: solo cuenta si queda algo
+        if (!tempPrimaryClip && (clipboardManager.primaryClip?.itemCount ?: 0) > 0) {
+            horaDeCopiar = System.currentTimeMillis()
             dontShowCurrentSuggestion = false
         }
     }
@@ -209,7 +217,8 @@ class ClipboardHistoryManager(
         val hasText = clipData.description?.hasMimeType("text/*") == true
         val hasImage = clipData.description?.hasMimeType("image/*") == true && clipItem.uri != null
         if (!hasText && !hasImage) return null
-        val timeStamp = ClipboardManagerCompat.getClipTimestamp(clipData)
+        // Android 7 y anteriores no dicen cuándo se copió: sin apuntarlo aquí, parecería siempre recién copiado
+        val timeStamp = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) maxOf(ClipboardManagerCompat.getClipTimestamp(clipData), horaDeCopiar) else horaDeCopiar
         if (System.currentTimeMillis() - timeStamp > RECENT_TIME_MILLIS) return null
         val content = clipItem.coerceToText(latinIME)
 
@@ -260,11 +269,19 @@ class ClipboardHistoryManager(
         textView.setTextColor(colors.get(ColorType.KEY_TEXT))
         clipIcon?.let { colors.setColor(it, ColorType.CLIPBOARD_SUGGESTION_ICON) }
         colors.setColor(closeButton, ColorType.REMOVE_SUGGESTION_ICON)
-        colors.setBackground(binding.root, ColorType.CLIPBOARD_SUGGESTION_BACKGROUND)
+        // color directo en vez de un filtro: en Android 5 el filtro no hace nada y la pastilla salía blanca
+        val margen = 5.dpToPx(latinIME.resources)
+        binding.root.background = InsetDrawable(GradientDrawable().apply {
+            cornerRadius = 1000f
+            setColor(colors.get(ColorType.CLIPBOARD_SUGGESTION_BACKGROUND))
+        }, 0, margen, 0, margen)
 
         clipboardSuggestionView = binding.root
         return clipboardSuggestionView
     }
+
+    /** TotalKey: con la primera letra, lo copiado deja el sitio a las sugerencias hasta que se copie otra cosa */
+    fun seEmpiezaAEscribir() { dontShowCurrentSuggestion = true }
 
     private fun removeClipboardSuggestion() {
         dontShowCurrentSuggestion = true
@@ -282,8 +299,9 @@ class ClipboardHistoryManager(
 
         // avoid showing the current suggestion because it has been dismissed or pasted
         private var dontShowCurrentSuggestion: Boolean = false
+        private var horaDeCopiar = 0L
 
-        const val RECENT_TIME_MILLIS = 3 * 60 * 1000L // 3 minutes (for clipboard suggestions)
+        const val RECENT_TIME_MILLIS = 10 * 60 * 1000L // TotalKey: diez minutos, por si se cambia de pantalla antes de pegar
 
         private fun maySaveFromUri(uri: Uri?, context: Context): Boolean {
             val maxSize = context.prefs().getInt(Settings.PREF_CLIPBOARD_FILES_SIZE_LIMIT, Defaults.PREF_CLIPBOARD_FILES_SIZE_LIMIT)

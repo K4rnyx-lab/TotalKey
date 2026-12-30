@@ -45,6 +45,8 @@ public final class InputAttributes {
      */
     final public boolean mDisableGestureFloatingPreviewText;
     final public boolean mIsGeneralTextInput;
+    /** TotalKey: en un buscador se propone, pero no se cambia sola ninguna palabra */
+    final public boolean mEsBuscador;
     final public int mInputType;
     final private EditorInfo mEditorInfo;
     final private String mPackageNameForPrivateImeOptions;
@@ -56,6 +58,7 @@ public final class InputAttributes {
         mTargetApplicationPackageName = null != editorInfo ? editorInfo.packageName : null;
         mInputType = AppWorkarounds.INSTANCE.adjustInputType(null != editorInfo ? editorInfo.inputType : 0, mTargetApplicationPackageName);
         final int inputClass = mInputType & InputType.TYPE_MASK_CLASS;
+        mEsBuscador = esBuscador(editorInfo);
         mIsPasswordField = InputTypeUtils.isPasswordInputType(mInputType)
                 || InputTypeUtils.isVisiblePasswordInputType(mInputType);
         if (inputClass != InputType.TYPE_CLASS_TEXT) {
@@ -137,12 +140,16 @@ public final class InputAttributes {
             mNoLearning = false;
     }
 
+    private static boolean esBuscador(final EditorInfo e) {
+        return e != null && (e.imeOptions & EditorInfo.IME_MASK_ACTION) == EditorInfo.IME_ACTION_SEARCH;
+    }
+
     public boolean isTypeNull() {
         return InputType.TYPE_NULL == mInputType;
     }
 
     public boolean isSameInputType(final EditorInfo editorInfo) {
-        return editorInfo.inputType == mInputType && mEditorInfo != null
+        return editorInfo.inputType == mInputType && mEditorInfo != null && esBuscador(editorInfo) == mEsBuscador
                 && (mEditorInfo.imeOptions & EditorInfo.IME_FLAG_FORCE_ASCII) == (editorInfo.imeOptions & EditorInfo.IME_FLAG_FORCE_ASCII);
     }
 

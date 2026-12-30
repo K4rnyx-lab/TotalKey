@@ -65,15 +65,24 @@
         </LinearLayout>
         <TextView
             android:id="@+id/tk_boton_pc"
-            android:layout_width="40dp"
-            android:layout_height="28dp"
+            android:layout_width="@dimen/tk_pc_ancho"
+            android:layout_height="@dimen/tk_pc_alto"
             android:layout_gravity="center_vertical"
             android:layout_marginStart="4dp"
             android:layout_marginEnd="8dp"
             android:gravity="center"
             android:text="@string/tk_pc"
-            android:textSize="13sp"
+            android:textSize="@dimen/tk_pc_letra"
             android:textStyle="bold"
             android:contentDescription="@string/tk_pc_descripcion" />
+        <ImageButton
+            android:id="@+id/tk_boton_esconder"
+            android:layout_width="48dp"
+            android:layout_height="match_parent"
+            android:layout_marginEnd="6dp"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/tk_esconder"
+            android:scaleType="center"
+            android:visibility="gone" />
     </LinearLayout>
 </merge>

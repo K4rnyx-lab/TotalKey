@@ -1,0 +1,113 @@
+{
+ "titulo": "TotalKey, prueba 5: lista de pruebas",
+ "sub": "Para el móvil Galaxy A55 y la tableta P605 · versión 0.5.0",
+ "intro": [
+  "Escribe en el recuadro amarillo **«bien»**, o lo que falla, lo que cambiarías o lo que se te ocurra.",
+  "Solo lleva **lo que ha cambiado** con tus respuestas. Lo que diste por bueno no hace falta repetirlo.",
+  "Ve en orden. No hace falta hacerlo de una vez: puedes mandarme cada bloque cuando lo acabes.",
+  "Cuando una corrección salga mal, apunta **lo que escribiste, lo que puso y lo que querías**: con eso lo afino."
+ ],
+ "bloques": [
+  {
+   "titulo": "Instalar",
+   "pruebas": [
+    [
+     "Abre **TotalKey-prueba-5.apk** en el móvil y en la tableta y pulsa **Actualizar**.",
+     "Se instala encima y conserva tus ajustes."
+    ]
+   ]
+  },
+  {
+   "titulo": "Lo que fallaba, en el móvil",
+   "pruebas": [
+    [
+     "Cuadraditos → **Una mano, partido, flotante** → **Partido**, de pie y tumbado.",
+     "Las teclas se separan en dos mitades. Con **Normal** se vuelven a juntar."
+    ],
+    [
+     "Cuadraditos → **Tamaño** y toca los **+** y los **−**.",
+     "Ahora se ven las teclas debajo y cambian mientras tocas."
+    ],
+    [
+     "Cuadraditos → **Tema** y prueba varios.",
+     "Cambia el color sin que el teclado se cierre y se abra. **Dime si todavía parpadea.**"
+    ],
+    [
+     "Toca **?123** y después la tecla **1234**.",
+     "Los números grandes quedan centrados. **Mándame captura.**"
+    ],
+    [
+     "Pon el móvil tumbado.",
+     "Las letras ya no rozan el borde de abajo de las teclas. **Mándame captura.**"
+    ],
+    [
+     "Escribe **10h**, **5km** y **20h**, pulsando espacio después.",
+     "Se quedan como están."
+    ],
+    [
+     "Escribe una palabra con una falta en el buscador de Google.",
+     "Propone arriba, pero no la cambia sola."
+    ],
+    [
+     "Escribe **jaj** sin pulsar espacio. Después, **jajajajaja** y **jejeje** con espacio.",
+     "Con **jaj** propone jajaja. Las otras dos se quedan igual de largas."
+    ]
+   ]
+  },
+  {
+   "titulo": "Lo que pediste",
+   "pruebas": [
+    [
+     "Copia una palabra, vete a otra aplicación y vuelve a tocar para escribir.",
+     "Lo copiado sigue arriba hasta que escribes la primera letra o tocas la X. Se mantiene 10 minutos."
+    ],
+    [
+     "Selecciona texto y toca el icono nuevo de arriba, el teclado con una **flecha hacia abajo**.",
+     "El teclado se esconde y puedes seguir seleccionando hacia abajo."
+    ],
+    [
+     "Escribe dos veces la misma frase tuya. Después, empieza a escribirla por tercera vez.",
+     "Tras las primeras palabras, arriba sale la que tú pusiste la otra vez."
+    ],
+    [
+     "Tócalas una detrás de otra.",
+     "Puedes acabar la frase solo tocando arriba."
+    ]
+   ]
+  },
+  {
+   "titulo": "En la tableta P605",
+   "pruebas": [
+    [
+     "Toca para escribir y mira la barra de arriba.",
+     "Ya no sale la barra blanca: están los iconos y, al escribir, las sugerencias."
+    ],
+    [
+     "Copia una palabra y toca para escribir.",
+     "Sale en una pastilla oscura que se lee bien."
+    ],
+    [
+     "Toca el botón de **esconder**, a la derecha de **PC**.",
+     "El teclado se esconde. En la tableta está siempre a la vista."
+    ],
+    [
+     "Mira las letras y los dibujos de borrar, Mayús e Intro, de pie y tumbada.",
+     "Son más grandes que antes. **Mándame foto** y dime si los quieres mayores o menores."
+    ],
+    [
+     "Prueba **PC**, **Partido** y los números grandes.",
+     "Todo cabe y se lee."
+    ]
+   ]
+  },
+  {
+   "titulo": "Para terminar",
+   "pruebas": [
+    [
+     "Úsalo un día entero en WhatsApp, Telegram, el correo y el navegador.",
+     "Dime si acierta como Gboard y qué echas de menos."
+    ]
+   ]
+  }
+ ]
+}

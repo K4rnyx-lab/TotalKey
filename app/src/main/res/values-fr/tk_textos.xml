@@ -62,4 +62,5 @@
     <string name="tk_porta_encendido">Presse-papiers activé : vos copies sont gardées</string>
     <string name="tk_porta_apagado">Presse-papiers désactivé : vos copies ne sont plus gardées</string>
     <string name="tk_porta_vacio">Vos copies apparaîtront ici.\nTouchez un texte pour l’écrire, appuyez longuement pour l’épingler.</string>
+    <string name="tk_esconder">Masquer le clavier</string>
 </resources>

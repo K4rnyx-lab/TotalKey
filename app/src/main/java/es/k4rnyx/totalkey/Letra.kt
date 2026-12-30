@@ -2,7 +2,9 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package es.k4rnyx.totalkey
 
+import android.content.res.Resources
 import android.graphics.Paint
+import android.graphics.Rect
 import helium314.keyboard.keyboard.KeyboardView
 import helium314.keyboard.keyboard.PopupKeysKeyboardView
 import helium314.keyboard.keyboard.emoji.EmojiPageKeyboardView
@@ -11,7 +13,41 @@ import helium314.keyboard.latin.settings.Settings
 
 /** Letras de las teclas más grandes y con más cuerpo. Vale para cualquier letra del sistema, tenga o no negrita propia. */
 object Letra {
-    const val TAMANO = 1.2f
+    private const val TAMANO = 1.2f
+    private const val TAMANO_TABLETA = 1.35f
+
+    fun esTableta(res: Resources) = res.configuration.smallestScreenWidthDp >= 600
+    @JvmStatic fun tamano(res: Resources) = if (esTableta(res)) TAMANO_TABLETA else TAMANO
+    /** Borrar, Mayús e Intro miden lo mismo en todos los aparatos: en las teclas de una tableta se quedaban pequeños. */
+    @JvmStatic fun escalaDeIconos(res: Resources) = if (esTableta(res)) 1.4f else 1f
+
+    private val caja = Rect()
+
+    /**
+     * Cada letra del sistema pone los dibujos a su altura, y con algunas se salían por abajo. Los números se centran por
+     * su dibujo, todos a la vez para que queden en línea; lo demás solo se sube si llega demasiado al borde de la tecla.
+     */
+    @JvmStatic fun colocaBase(v: KeyboardView, p: Paint, rotulo: String, alto: Int, base: Float): Float {
+        if (v is EmojiPageKeyboardView || v is PopupKeysKeyboardView || rotulo.codePointCount(0, rotulo.length) != 1 || isEmoji(rotulo)) return base
+        val c = rotulo[0]
+        if (c in '0'..'9') {
+            p.getTextBounds(NUMEROS, 0, NUMEROS.length, caja)
+            val cabe = alto * 0.62f
+            if (caja.height() > cabe) {
+                p.textSize *= cabe / caja.height()
+                p.getTextBounds(NUMEROS, 0, NUMEROS.length, caja)
+            }
+            return alto / 2f - caja.exactCenterY()
+        }
+        val juntas = when { c.isLowerCase() -> "bdfgjpqy"; c.isUpperCase() -> "GJPQY"; else -> rotulo }
+        p.getTextBounds(juntas, 0, juntas.length, caja)
+        if (!c.isLetter()) return minOf(base, alto * 0.86f - caja.bottom)
+        val sube = minOf(base, alto * 0.94f - caja.bottom)
+        // en una tecla baja puede no haber sitio para los rabos y los palos: entonces, repartido
+        return if (sube + caja.top < alto * 0.06f) minOf(base, alto / 2f - caja.exactCenterY()) else sube
+    }
+    private const val NUMEROS = "0123456789"
+
     /** Cuánto engorda el trazo respecto al tamaño de la letra. */
     private const val GROSOR = .022f
 

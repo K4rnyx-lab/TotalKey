@@ -53,6 +53,8 @@ class PanelHerramientas @JvmOverloads constructor(ctx: Context, attrs: Attribute
         val dibujo: Drawable? = null,
         val grande: String? = null,
         val elegida: Boolean = false,
+        /** solo el rótulo, o solo el signo grande: para las casillas bajas */
+        val baja: Boolean = false,
         val alPulsar: (() -> Unit)?,
     )
 
@@ -94,15 +96,22 @@ class PanelHerramientas @JvmOverloads constructor(ctx: Context, attrs: Attribute
             // se acaba de cambiar el tema y el teclado se ha hecho de nuevo: se vuelve a donde estaba
             reabrir = null
             muestra(otra)
-        } else if (isVisible && layoutParams.height != alto) {
-            layoutParams.height = alto
+        } else if (isVisible && layoutParams.height != altoDe(pagina)) {
+            layoutParams.height = altoDe(pagina)
             requestLayout()
         }
     }
 
+    /** El de tamaño deja teclas a la vista, para ver cómo cambian. */
+    private fun altoDe(cual: Pagina) = if (cual != Pagina.TAMANO) alto else {
+        // hasta donde acaba una fila, para que no quede ninguna a medio tapar
+        val filas = teclado.keyboard?.sortedKeys?.map { it.y }?.distinct().orEmpty()
+        filas.filter { it >= 76 * dp }.minOrNull() ?: minOf(alto, (96 * dp).toInt())
+    }
+
     private fun muestra(cual: Pagina) {
         pagina = cual
-        if (alto > 0) layoutParams.height = alto
+        if (alto > 0) layoutParams.height = altoDe(cual)
         val fondo = colores.get(ColorType.MAIN_BACKGROUND)
         setBackgroundColor(fondo)
         removeAllViews()
@@ -125,7 +134,7 @@ class PanelHerramientas @JvmOverloads constructor(ctx: Context, attrs: Attribute
         }
         // con pocas casillas (dos idiomas, por ejemplo) no hace falta que sean enormes
         val filas = (casillas.size + columnas - 1) / columnas
-        repeat((if (tumbado) 2 else 3) - filas) {
+        if (cual != Pagina.TAMANO) repeat((if (tumbado) 2 else 3) - filas) {
             addView(android.view.View(context), LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f))
         }
         isVisible = true
@@ -153,7 +162,8 @@ class PanelHerramientas @JvmOverloads constructor(ctx: Context, attrs: Attribute
                     intArrayOf(ColorUtils.blendARGB(quieta, acento, 0.5f), quieta))
             }
             contentDescription = c.texto
-            if (c.grande != null) {
+            if (c.baja && c.grande == null) Unit
+            else if (c.grande != null) {
                 addView(TextView(context).apply {
                     text = c.grande
                     setTextColor(tinta)
@@ -168,7 +178,7 @@ class PanelHerramientas @JvmOverloads constructor(ctx: Context, attrs: Attribute
                     else setImageDrawable(ContextCompat.getDrawable(context, c.icono)?.mutate()?.apply { setTint(tinta) })
                 })
             }
-            addView(TextView(context).apply {
+            if (!c.baja || c.grande == null) addView(TextView(context).apply {
                 text = c.texto
                 setTextColor(tinta)
                 // en dp: este panel tiene un sitio fijo y con la letra del sistema muy grande se saldría
@@ -274,7 +284,7 @@ class PanelHerramientas @JvmOverloads constructor(ctx: Context, attrs: Attribute
     private fun ponTema(cambio: SharedPreferences.Editor.() -> Unit) {
         prefs.edit { cambio() }
         reabrir = Pagina.TEMA
-        teclado.setThemeNeedsReload()
+        teclado.cambiaDeTemaAqui()
     }
 
     private fun claveDeAlto(): Pair<String, Float> {
@@ -291,18 +301,20 @@ class PanelHerramientas @JvmOverloads constructor(ctx: Context, attrs: Attribute
             prefs.edit { putFloat(k, ((v * 20).roundToInt() / 20f).coerceIn(min, max)) }
             aplicaTamano()
         }
+        val enDos = if (tumbado) "  " else "\n"
+        fun signo(texto: Int, g: String, k: String, v: Float) = Casilla(t(texto), grande = g, baja = true) { pon(k, v, 0.5f, 1.5f) }
         return listOf(
-            volver(),
-            Casilla(t(R.string.tk_teclas_menos), grande = "−") { pon(clave, teclas - 0.05f, 0.5f, 1.5f) },
-            Casilla(t(R.string.tk_teclas), grande = por(teclas), alPulsar = null),
-            Casilla(t(R.string.tk_teclas_mas), grande = "+") { pon(clave, teclas + 0.05f, 0.5f, 1.5f) },
-            Casilla(t(R.string.tk_como_al_principio), R.drawable.tk_deshacer) {
+            Casilla(t(R.string.tk_volver), baja = true) { muestra(Pagina.PRINCIPAL) },
+            signo(R.string.tk_teclas_menos, "−", clave, teclas - 0.05f),
+            Casilla(t(R.string.tk_teclas) + enDos + por(teclas), baja = true, alPulsar = null),
+            signo(R.string.tk_teclas_mas, "+", clave, teclas + 0.05f),
+            Casilla(t(R.string.tk_como_al_principio), baja = true) {
                 prefs.edit { remove(clave); remove(Settings.PREF_FONT_SCALE) }
                 aplicaTamano()
             },
-            Casilla(t(R.string.tk_letra_menos), grande = "−") { pon(Settings.PREF_FONT_SCALE, letra - 0.05f, 0.5f, 1.5f) },
-            Casilla(t(R.string.tk_letra), grande = por(letra), alPulsar = null),
-            Casilla(t(R.string.tk_letra_mas), grande = "+") { pon(Settings.PREF_FONT_SCALE, letra + 0.05f, 0.5f, 1.5f) },
+            signo(R.string.tk_letra_menos, "−", Settings.PREF_FONT_SCALE, letra - 0.05f),
+            Casilla(t(R.string.tk_letra) + enDos + por(letra), baja = true, alPulsar = null),
+            signo(R.string.tk_letra_mas, "+", Settings.PREF_FONT_SCALE, letra + 0.05f),
         )
     }
 

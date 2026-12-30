@@ -62,4 +62,5 @@
     <string name="tk_porta_encendido">Clipboard on: what you copy is kept</string>
     <string name="tk_porta_apagado">Clipboard off: what you copy is no longer kept</string>
     <string name="tk_porta_vacio">What you copy will appear here.\nTap a text to type it, hold it to pin it.</string>
+    <string name="tk_esconder">Hide keyboard</string>
 </resources>

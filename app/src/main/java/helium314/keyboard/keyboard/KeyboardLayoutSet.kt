@@ -135,6 +135,7 @@ class KeyboardLayoutSet internal constructor(private val mContext: Context, priv
             // TODO: Consolidate those with {@link InputAttributes}.
             params.editorInfo = editorInfo
             params.settingsValues = settingsValues
+            params.isSplitLayoutEnabled = settingsValues?.mIsSplitKeyboardEnabled == true // TotalKey: faltaba, y «Partido» no hacía nada
         }
 
         fun setKeyboardGeometry(keyboardWidth: Int, keyboardHeight: Int): Builder {

@@ -59,6 +59,35 @@ class FrasesTest {
         assertTrue(raro("él", "con") < raro("él", "todo"))
     }
 
+    @Test fun recuerdaLoQueUnoEscribe() {
+        val a = File.createTempFile("memoria", ".tsv").also { it.delete() }
+        val m = Memoria(a)
+        fun con(ctx: NgramContext, escrito: String, vararg lista: SuggestedWordInfo) = lista.toMutableList()
+            .also { f.mejora(escrito, ctx, Dictionary.DICTIONARY_USER_TYPED, it, m) }.sortedByDescending { it.mScore }.map { it.mWord }
+        assertTrue("guitarrico" !in con(tras("ensayo", "del"), ""))
+        m.aprende(tras("ensayo", "del"), "guitarrico")
+        assertTrue("guitarrico" in con(tras("ensayo", "del"), "").take(3)) // una vez ya basta con las dos palabras delante
+        assertTrue("guitarrico" !in con(tras("salida", "del"), "").take(6))
+        m.aprende(tras("ensayo", "del"), "guitarrico")
+        assertEquals("guitarrico", con(tras("ensayo", "del"), "").first())
+        assertTrue("guitarrico" in con(tras("salida", "del"), "").take(6))
+        assertTrue("guitarrico" in con(tras("ensayo", "del"), "gui"))
+        m.aprende(tras("mi"), "correo@example.org"); m.aprende(tras("mi"), "1234")
+        assertTrue(m.previstas(tras("mi")).isEmpty())
+        Memoria.espera()
+        assertEquals(2, Memoria(a).previstas(tras("ensayo", "del")).first().veces) // sigue al volver a encender
+        m.olvidaLoUltimo("guitarrico")
+        assertEquals(1, m.previstas(tras("ensayo", "del")).first().veces)
+        m.olvida("Guitarrico")
+        assertTrue(m.previstas(tras("ensayo", "del")).isEmpty())
+        Memoria.espera()
+        assertTrue(Memoria(a).previstas(tras("ensayo", "del")).isEmpty())
+        repeat(3) { m.aprende(NgramContext.BEGINNING_OF_SENTENCE, "buenas") }
+        assertEquals("buenas", con(NgramContext.BEGINNING_OF_SENTENCE, "").first())
+        m.borraTodo(); Memoria.espera()
+        assertTrue(!a.exists())
+    }
+
     @Test fun soloCorrigeLoParecido() {
         assertTrue(Frases.cerca("vmbiar", "cambiar"))
         assertTrue(Frases.cerca("ocmo", "cómo"))
@@ -79,11 +108,12 @@ class FrasesTest {
     /** Los buscadores piden al teclado que no sugiera; como Gboard, se propone igual, pero sin cambiar nada solo. */
     @Test fun enLosBuscadoresSeProponeSinCorregir() {
         val c = org.robolectric.RuntimeEnvironment.getApplication()
-        fun con(tipo: Int) = SettingsValues(c, c.prefs(), c.resources,
-            InputAttributes(EditorInfo().apply { inputType = tipo; packageName = "prueba" }, false, c.packageName))
+        fun con(tipo: Int, accion: Int = 0) = SettingsValues(c, c.prefs(), c.resources,
+            InputAttributes(EditorInfo().apply { inputType = tipo; imeOptions = accion; packageName = "prueba" }, false, c.packageName))
         val texto = InputType.TYPE_CLASS_TEXT
         con(texto or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS).let { assertTrue(it.mSuggestionsEnabled && it.needsToLookupSuggestions() && !it.mAutoCorrectEnabled) }
         con(texto).let { assertTrue(it.mSuggestionsEnabled && it.mAutoCorrectEnabled) }
+        con(texto, EditorInfo.IME_ACTION_SEARCH).let { assertTrue(it.mSuggestionsEnabled && !it.mAutoCorrectEnabled) }
         con(texto or InputType.TYPE_TEXT_VARIATION_PASSWORD).let { assertTrue(!it.mSuggestionsEnabled && !it.needsToLookupSuggestions() && !it.mAutoCorrectEnabled) }
     }
 
@@ -100,6 +130,10 @@ class FrasesTest {
     @Test fun risas() {
         assertEquals("jajaja", Risas.de("jajaja"))
         assertEquals("jajaja", Risas.de("jajaj"))
+        assertEquals("jajaja", Risas.de("jaj"))
+        assertEquals("jejeje", Risas.de("jejeje"))
+        assertEquals("jajajajaja", Risas.de("jajajajaja"))
+        assertEquals("jajajaja", Risas.de("jajsjsja"))
         assertEquals("jajajaja", Risas.de("jajsjaja"))
         assertEquals("jejejeje", Risas.de("Jejejeje"))
         for (p in listOf("jaja" to "jaja", "baja" to null, "trabajaja" to null, "jarja" to null, "hola" to null, "juanjo" to null))

@@ -388,6 +388,7 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
         // We don't add words with 0-frequency (assuming they would be profanity etc.).
         val isValid = mainFreq > 0
         UserHistoryDictionary.addToDictionary(userHistoryDictionary, ngramContext, wordToUse, isValid, timeStampInSeconds)
+        dictionaryGroup.memoria()?.aprende(ngramContext, wordToUse)
     }
 
     private fun addToPersonalDictionaryIfInvalidButInHistory(word: String) {
@@ -475,6 +476,8 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
         if (event != DictionaryFacilitator.UnlearnEvent.BACKSPACE) {
             currentlyPreferredDictionaryGroup.getSubDict(Dictionary.TYPE_USER_HISTORY)?.removeUnigramEntryDynamically(word)
         }
+        // TotalKey: solo si se ha deshecho una corrección; borrar para escribir otra cosa no es olvidar la palabra
+        if (event == DictionaryFacilitator.UnlearnEvent.REVERT) currentlyPreferredDictionaryGroup.memoria()?.olvidaLoUltimo(word)
 
         // Update the spelling cache after unlearning. Words that are removed from user history
         // and appear in no other language model are not considered valid.
@@ -557,7 +560,8 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
             }
         }
         if (!composedData.mIsBatchMode)
-            dictGroup.frases()?.mejora(composedData.mTypedWord, ngramContext, dictGroup.getDict(Dictionary.TYPE_MAIN), suggestions)
+            dictGroup.frases()?.mejora(composedData.mTypedWord, ngramContext, dictGroup.getDict(Dictionary.TYPE_MAIN), suggestions,
+                if (dictGroup.hasDict(Dictionary.TYPE_USER_HISTORY)) dictGroup.memoria() else null)
         return suggestions
     }
 
@@ -593,6 +597,7 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
     override fun clearUserHistoryDictionary(context: Context) {
         for (dictionaryGroup in dictionaryGroups) {
             dictionaryGroup.getSubDict(Dictionary.TYPE_USER_HISTORY)?.clear()
+            dictionaryGroup.memoria()?.borraTodo()
         }
     }
 
@@ -712,10 +717,12 @@ private class DictionaryGroup(
     private val contextoApp = context?.applicationContext
 
     /** qué palabras van juntas en esta lengua, si se sabe; solo con diccionario principal, para no proponer en una lengua sin él */
+    fun memoria() = contextoApp?.let { es.k4rnyx.totalkey.Memoria.de(it) }
     fun frases() = if (mainDict == null) null else contextoApp?.let { es.k4rnyx.totalkey.Frases.para(locale, it) }
 
     /** Removes a word from all dictionaries in this group. If the word is in a read-only dictionary, it is blacklisted. */
     fun removeWord(word: String) {
+        memoria()?.olvida(word)
         // remove from user history
         getSubDict(Dictionary.TYPE_USER_HISTORY)?.removeUnigramEntryDynamically(word)
 

@@ -51,7 +51,7 @@ class TotalKeyTest {
         val app = RuntimeEnvironment.getApplication()
         shadowOf(app).grantPermissions(app.packageName + ".DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION") // Android 6 en Robolectric
         ime = Robolectric.setupService(LatinIME::class.java)
-        ime.prefs().edit { remove(Settings.PREF_SHOW_PC_KEYS); putString(Settings.PREF_THEME_COLORS, tema) }
+        ime.prefs().edit { remove(Settings.PREF_SHOW_PC_KEYS); remove(Settings.PREF_FONT_SCALE); putString(Settings.PREF_THEME_COLORS, tema) }
         switcher.setThemeNeedsReload()
         vista = switcher.onCreateInputView(ime, false)
         ime.setInputView(vista)
@@ -227,6 +227,92 @@ class TotalKeyTest {
         captura("porta-$n-5")
     }
 
+    @Test fun partidoMovil() = partido("movil")
+    @Config(qualifiers = MOVIL_TUMBADO) @Test fun partidoMovilTumbado() = partido("movil-h")
+    @Config(qualifiers = TABLETA_TUMBADA) @Test fun partidoTableta() = partido("tableta-h")
+
+    private fun partido(n: String) {
+        abre()
+        fun hueco() = switcher.keyboard!!.run { getKey('y'.code)!!.x - getKey('t'.code)!!.let { it.x + it.width } }
+        val antes = hueco()
+        fun elige(p: Int) {
+            switcher.alternaHerramientas(); casilla(R.string.tk_posicion).performClick(); casilla(p).performClick()
+            ShadowLooper.idleMainLooper()
+        }
+        elige(R.string.tk_pos_partido)
+        captura("partido-$n")
+        assertTrue(hueco() > antes + switcher.keyboard!!.mOccupiedWidth / 12, "no se parte: $antes ${hueco()}")
+        boton().performClick(); ShadowLooper.idleMainLooper()
+        captura("partido-$n-pc")
+        boton().performClick(); ShadowLooper.idleMainLooper()
+        elige(R.string.tk_pos_normal)
+        assertEquals(antes, hueco())
+    }
+
+    @Test fun elTamanoSeVeEnLasTeclas() {
+        abre()
+        val alto = switcher.keyboard!!.mOccupiedHeight
+        switcher.alternaHerramientas()
+        casilla(R.string.tk_tamano).performClick()
+        captura("tamano-1")
+        assertTrue(panel().height < switcher.mainKeyboardView.height / 2)
+        val mas = (0 until 2).map { (panel().getChildAt(it) as ViewGroup).getChildAt(3) }
+        mas[0].performClick()
+        ShadowLooper.idleMainLooper()
+        assertTrue(switcher.keyboard!!.mOccupiedHeight > alto)
+        repeat(5) { (panel().getChildAt(1) as ViewGroup).getChildAt(3).performClick() }
+        captura("tamano-2")
+    }
+
+    @Test fun cambiarDeTemaNoEscondeElTeclado() {
+        abre()
+        switcher.alternaHerramientas()
+        casilla(R.string.tk_tema).performClick()
+        casilla(R.string.tk_tema_rosa).performClick()
+        ShadowLooper.idleMainLooper()
+        vista = generateSequence(switcher.mainKeyboardView as View) { it.parent as? View }.first { it is helium314.keyboard.latin.InputView }
+        assertEquals(View.VISIBLE, panel().visibility)
+        assertNotNull(casilla(R.string.tk_tema_rosa))
+        captura("tema-en-el-sitio")
+    }
+
+    @Test fun numerosGrandes() {
+        abre()
+        switcher.alternaHerramientas(); switcher.cierraHerramientas()
+        pon(KeyCode.NUMPAD)
+        captura("numeros")
+    }
+
+    @Test fun loCopiadoSeQuedaHastaEscribir() = loCopiado("copiado")
+    @Config(qualifiers = TABLETA_TUMBADA, sdk = [23, 35]) @Test fun loCopiadoEnLaTableta() = loCopiado("copiado-tableta")
+
+    private fun loCopiado(n: String) {
+        abre()
+        val franja = vista.findViewById<ViewGroup>(R.id.suggestions_strip)
+        fun hay() = textos(franja).any { it.text.toString() == "Calle Mayor, 12" }
+        ime.setNeutralSuggestionStrip()
+        assertTrue(!hay())
+        val porta = ime.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+        porta.setPrimaryClip(android.content.ClipData.newPlainText("", "Calle Mayor, 12"))
+        ime.setNeutralSuggestionStrip()
+        assertTrue(hay())
+        captura(n)
+        ime.setNeutralSuggestionStrip()
+        assertTrue(hay())
+        toca('h'.code)
+        ShadowLooper.idleMainLooper()
+        ime.setNeutralSuggestionStrip()
+        assertTrue(!hay())
+    }
+
+    @Test fun losNumerosNoSeCorrigen() {
+        abre()
+        ShadowInputMethodService.reset()
+        for (c in "10h ") toca(c.code)
+        ShadowLooper.idleMainLooper()
+        assertEquals("10h ", ShadowInputMethodService.text)
+    }
+
     @Test fun escribirDaTexto() {
         abre()
         ShadowInputMethodService.reset()
@@ -239,7 +325,7 @@ class TotalKeyTest {
         val franja = vista.findViewById<ViewGroup>(R.id.suggestions_strip)
         val tira = vista.findViewById<SuggestionStripView>(R.id.suggestion_strip_view)
         fun rotulos() = (0 until franja.childCount).mapNotNull { franja.getChildAt(it).contentDescription?.toString() }
-        val atajos = listOf("Ajustes", "Portapapeles", "Dictar")
+        val atajos = listOf("Ajustes", "Portapapeles", "Dictar", "Esconder el teclado")
         fun palabras(estilo: Int) = SuggestedWords(listOf("ho", "hola", "hora", "hoy").mapTo(ArrayList()) {
             SuggestedWords.SuggestedWordInfo(it, "", 1000, SuggestedWords.SuggestedWordInfo.KIND_CORRECTION, helium314.keyboard.latin.dictionary.Dictionary.DICTIONARY_USER_TYPED, 0, 0)
         }, null, null, false, false, false, estilo, 1)

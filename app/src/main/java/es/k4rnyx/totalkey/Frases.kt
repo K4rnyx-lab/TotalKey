@@ -163,10 +163,16 @@ class Frases(private val b: ByteBuffer) {
     fun suelta(x: Int) = u8(uni + x)
 
     /** Reordena lo que propone el motor según las palabras de delante; sin nada escrito, propone la siguiente. */
-    fun mejora(escrito: String, ctx: NgramContext, dic: Dictionary?, lista: MutableList<SuggestedWordInfo>) {
+    fun mejora(escrito: String, ctx: NgramContext, dic: Dictionary?, lista: MutableList<SuggestedWordInfo>, memoria: Memoria? = null) {
         val d = delante(ctx)
         if (escrito.isEmpty()) {
             if (dic == null) return
+            // lo que uno ya ha escrito aquí otras veces va por delante de lo que suele escribir la gente
+            memoria?.previstas(ctx)?.forEachIndexed { i, m ->
+                val sitio = when { m.dos && m.veces >= 2 -> 600; m.dos -> 250; m.veces >= 3 -> 260; else -> 215 }
+                if (!malsonante(m.palabra)) lista.add(SuggestedWordInfo(m.palabra, "", sitio - i, SuggestedWordInfo.KIND_PREDICTION, dic,
+                    SuggestedWordInfo.NOT_AN_INDEX, SuggestedWordInfo.NOT_A_CONFIDENCE))
+            }
             for ((x, r) in d.probables(12)) if (!malsonante(escrita(x))) lista.add(SuggestedWordInfo(escrita(x), "", (255 - r * 8 / 12).coerceAtLeast(1),
                 SuggestedWordInfo.KIND_PREDICTION, dic, SuggestedWordInfo.NOT_AN_INDEX, SuggestedWordInfo.NOT_A_CONFIDENCE))
             return
@@ -188,9 +194,13 @@ class Frases(private val b: ByteBuffer) {
             var aqui = d
             for (p in s.mWord.split(' ')) {
                 val x = numero(p.lowercase(LENGUA))
-                if (x == NADA) { antes = 0; ahora = 0; break }
+                val mia = if (' ' in s.mWord) null else memoria?.rareza(ctx, p)
+                if (x == NADA) {
+                    if (mia == null) { antes = 0; ahora = 0 } else { antes = DESCONOCIDA; ahora = minOf(DESCONOCIDA, mia) }
+                    break
+                }
                 antes += suelta(x)
-                ahora += aqui.rareza(x)
+                ahora += aqui.rareza(x).let { if (mia == null) it else minOf(it, mia) }
                 aqui = aqui.siguiente(x)
             }
             // «ttodos», «parraa»: una tecla que ha entrado dos veces es de las erratas más corrientes
@@ -199,6 +209,12 @@ class Frases(private val b: ByteBuffer) {
             val puntos = (s.mScore + doble + peso * POR_BIT * (antes - ahora) / 12 / reparto).toLong().coerceIn(-2_000_000_000L, 2_000_000_000L).toInt()
             lista[i] = SuggestedWordInfo(s.mWord, s.mPrevWordsContext, puntos, s.mKindAndFlags, s.mSourceDict,
                 s.mIndexOfTouchPointOfSecondWord, s.mAutoCommitFirstWordConfidence)
+        }
+        // lo empezado que ya se escribió otra vez detrás de estas palabras
+        if (dic != null) memoria?.previstas(ctx, escrito)?.take(2)?.forEach { m ->
+            if (!malsonante(m.palabra) && lista.none { it.mWord.equals(m.palabra, true) })
+                lista.add(SuggestedWordInfo(m.palabra, "", 500_000 + 50_000 * m.veces.coerceAtMost(6), SuggestedWordInfo.KIND_COMPLETION, dic,
+                    SuggestedWordInfo.NOT_AN_INDEX, SuggestedWordInfo.NOT_A_CONFIDENCE))
         }
         // «mad» existe, como nombre (Mad), pero casi siempre es «más»: que no gane solo por tener las mismas letras
         val mejor = lista.filter { !it.isExactMatch && it.isAppropriateForAutoCorrection && !malsonante(it.mWord) && cerca(escrito, it.mWord) }
@@ -215,6 +231,8 @@ class Frases(private val b: ByteBuffer) {
         const val NADA = 0
         const val PRINCIPIO = 1
         private const val TAB = 9
+        /** Rareza de una palabra que no está en el archivo. */
+        private const val DESCONOCIDA = 210
         private val LENGUA = Locale.forLanguageTag("es")
 
         /** Lo que baja la puntuación del motor por cada bit de rareza, antes de repartirlo por el largo de lo escrito. */
