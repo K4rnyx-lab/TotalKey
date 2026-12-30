@@ -14,6 +14,7 @@
   ]},
   {"titulo": "Escribir", "pruebas": [
    ["Escribe un par de frases como siempre.", "Las teclas tienen buen tamaño y aciertas igual que con Gboard."],
+   ["Toca un cuadro vacío y mira la barra de arriba antes de escribir.", "Salen los cuadraditos, **Ajustes**, **Portapapeles** y **Dictar**. Con la primera letra desaparecen y salen las sugerencias."],
    ["Mira la barra de arriba mientras escribes y toca una palabra.", "Salen tres sugerencias y la que tocas se pone sola."],
    ["Escribe una palabra con una falta y pulsa espacio.", "La corrige o te propone la buena."],
    ["Mantén el dedo en la **a**, la **n** o la **e**.", "Sale el símbolo de la esquina y las letras con tilde."],

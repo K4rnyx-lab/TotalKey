@@ -30,6 +30,7 @@ import android.widget.TextView
 import androidx.core.view.doOnNextLayout
 import androidx.core.view.isVisible
 import androidx.core.content.ContextCompat
+import es.k4rnyx.totalkey.Atajos
 import es.k4rnyx.totalkey.TeclasPC
 import helium314.keyboard.event.HapticEvent
 import helium314.keyboard.keyboard.KeyboardSwitcher
@@ -173,6 +174,8 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
                 pinnedKeyInToolbar.background = enabledToolKeyBackground
         }
         actualizaBotonPc()
+        toolbarExpandKey.background = null // los cuadraditos, sin círculo
+        ponAtajos()
         toolbarContainer.doOnNextLayout {
             // set min with of the toolbar so the weight of the toolbar keys actually does something
             // todo: results in requestLayout() improperly called by android.widget.LinearLayout during layout: running second layout pass
@@ -246,13 +249,26 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         toolbarExpandKey.scaleX = (if (toolbarVisible) -1f else 1f) * direction
     }
 
+    /** TotalKey: no hay nada escrito delante del cursor */
+    @JvmField var campoVacio = true
+
+    private fun ponAtajos() = Atajos.pon(suggestionsStrip) {
+        listener.onCodeInput(it, Constants.SUGGESTION_STRIP_COORDINATE, Constants.SUGGESTION_STRIP_COORDINATE, false)
+    }
+
     fun setSuggestions(suggestions: SuggestedWords, isRtlLanguage: Boolean) {
         clear()
         setRtl(isRtlLanguage)
         suggestedWords = suggestions
-        startIndexOfMoreSuggestions = layoutHelper.layoutAndReturnStartIndexOfMoreSuggestions(
-            context, suggestedWords, suggestionsStrip, this
-        )
+        // TotalKey: hasta que se escribe hay atajos a la vista; con la primera letra dejan el sitio a las sugerencias
+        if (Atajos.tocan(suggestions, campoVacio)) {
+            startIndexOfMoreSuggestions = 0
+            ponAtajos()
+        } else {
+            startIndexOfMoreSuggestions = layoutHelper.layoutAndReturnStartIndexOfMoreSuggestions(
+                context, suggestedWords, suggestionsStrip, this
+            )
+        }
         isExternalSuggestionVisible = false
         updateKeys()
     }

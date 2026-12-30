@@ -168,6 +168,28 @@ class TotalKeyTest {
         assertEquals("ho", ShadowInputMethodService.text)
     }
 
+    @Test fun losAtajosSeVanAlEscribir() {
+        abre()
+        val franja = vista.findViewById<ViewGroup>(R.id.suggestions_strip)
+        val tira = vista.findViewById<SuggestionStripView>(R.id.suggestion_strip_view)
+        fun rotulos() = (0 until franja.childCount).mapNotNull { franja.getChildAt(it).contentDescription?.toString() }
+        val atajos = listOf("Ajustes", "Portapapeles", "Dictar")
+        fun palabras(estilo: Int) = SuggestedWords(listOf("ho", "hola", "hora", "hoy").mapTo(ArrayList()) {
+            SuggestedWords.SuggestedWordInfo(it, "", 1000, SuggestedWords.SuggestedWordInfo.KIND_CORRECTION, helium314.keyboard.latin.dictionary.Dictionary.DICTIONARY_USER_TYPED, 0, 0)
+        }, null, null, false, false, false, estilo, 1)
+        assertEquals(atajos, rotulos())
+        tira.setSuggestions(palabras(SuggestedWords.INPUT_STYLE_BEGINNING_OF_SENTENCE_PREDICTION), false)
+        assertEquals(atajos, rotulos()) // aún no se ha escrito nada
+        captura("atajos")
+        tira.campoVacio = false
+        tira.setSuggestions(palabras(SuggestedWords.INPUT_STYLE_TYPING), false)
+        assertTrue(textos(franja).any { it.text.toString() == "hola" })
+        assertTrue(rotulos().none { it in atajos })
+        captura("atajos2")
+        tira.setSuggestions(SuggestedWords.getEmptyInstance(), false)
+        assertEquals(atajos, rotulos())
+    }
+
     @Test fun lasTresSugerenciasSeVenConElPanelAbierto() {
         abre()
         val lista = listOf("cas", "casa", "casas", "caso").mapTo(ArrayList()) {

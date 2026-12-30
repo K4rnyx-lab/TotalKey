@@ -4,7 +4,7 @@
     android:width="24dp" android:height="24dp"
     android:viewportWidth="24" android:viewportHeight="24">
     <path
-        android:pathData="M3,7H13 M18,7H21 M13,7A2.5,2.5 0 1 0 18,7A2.5,2.5 0 1 0 13,7 M3,17H6 M11,17H21 M6,17A2.5,2.5 0 1 0 11,17A2.5,2.5 0 1 0 6,17"
+        android:pathData="M10.29,5.62 L10.40,2.94 L13.60,2.94 L13.71,5.62 L15.30,6.28 L17.28,4.46 L19.54,6.72 L17.72,8.70 L18.38,10.29 L21.06,10.40 L21.06,13.60 L18.38,13.71 L17.72,15.30 L19.54,17.28 L17.28,19.54 L15.30,17.72 L13.71,18.38 L13.60,21.06 L10.40,21.06 L10.29,18.38 L8.70,17.72 L6.72,19.54 L4.46,17.28 L6.28,15.30 L5.62,13.71 L2.94,13.60 L2.94,10.40 L5.62,10.29 L6.28,8.70 L4.46,6.72 L6.72,4.46 L8.70,6.28Z M9,12A3,3 0 1 0 15,12A3,3 0 1 0 9,12"
         android:strokeColor="#FFFFFF"
         android:strokeWidth="1.8"
         android:strokeLineCap="round"
