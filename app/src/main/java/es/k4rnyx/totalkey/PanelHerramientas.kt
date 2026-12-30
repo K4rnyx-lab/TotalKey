@@ -35,6 +35,7 @@ import helium314.keyboard.latin.settings.Defaults
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.settings.createPrefKeyForBooleanSettings
 import helium314.keyboard.latin.settings.findIndexOfDefaultSetting
+import helium314.keyboard.latin.suggestions.SuggestionStripView
 import helium314.keyboard.latin.utils.FoldableUtils
 import helium314.keyboard.latin.utils.SubtypeLocaleUtils.displayName
 import helium314.keyboard.latin.utils.SubtypeSettings
@@ -80,6 +81,7 @@ class PanelHerramientas @JvmOverloads constructor(ctx: Context, attrs: Attribute
         reabrir = null
         if (!isVisible) return
         isVisible = false
+        avisa(false)
         removeAllViews()
     }
 
@@ -127,7 +129,12 @@ class PanelHerramientas @JvmOverloads constructor(ctx: Context, attrs: Attribute
             addView(android.view.View(context), LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f))
         }
         isVisible = true
+        avisa(true)
         bringToFront()
+    }
+
+    private fun avisa(abierto: Boolean) {
+        rootView.findViewById<SuggestionStripView>(R.id.suggestion_strip_view)?.panelAbierto = abierto
     }
 
     private fun vista(c: Casilla): LinearLayout {

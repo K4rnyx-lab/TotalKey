@@ -45,6 +45,26 @@ class ClipboardAdapter(
 
     override fun getItemCount() = clipboardHistoryManager?.getHistorySize() ?: 0
 
+    /** TotalKey: los que se han elegido con el lápiz; null si no se está eligiendo */
+    var elegidos: Set<Long>? = null
+        @SuppressLint("NotifyDataSetChanged")
+        set(value) {
+            if (field == value) return
+            field = value
+            notifyDataSetChanged()
+        }
+    var alElegir: () -> Unit = {}
+
+    fun todos(): Set<Long> = (0 until itemCount).mapNotNullTo(HashSet()) { getItem(it)?.id }
+
+    /** @return si se está eligiendo, y por tanto el toque no ha de escribir el texto */
+    private fun elige(id: Long): Boolean {
+        val ya = elegidos ?: return false
+        elegidos = if (id in ya) ya - id else ya + id
+        alElegir()
+        return true
+    }
+
     inner class ViewHolder(
             view: View
     ) : RecyclerView.ViewHolder(view), View.OnClickListener, View.OnTouchListener, View.OnLongClickListener {
@@ -85,6 +105,19 @@ class ClipboardAdapter(
             } else {
                 contentTextView.text = historyEntry.text?.take(1000) // truncate displayed text for performance reasons
             }
+            itemView.findViewById<ImageView>(R.id.tk_marca).apply {
+                val ids = elegidos
+                visibility = if (ids == null) View.GONE else View.VISIBLE
+                val si = ids != null && historyEntry.id in ids
+                val colores = Settings.getValues().mColors
+                val dp = resources.displayMetrics.density
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    shape = android.graphics.drawable.GradientDrawable.OVAL
+                    if (si) setColor(colores.get(ColorType.ACTION_KEY_BACKGROUND)) else setStroke((1.5f * dp).toInt(), itemTextColor)
+                }
+                setImageResource(if (si) R.drawable.tk_hecho else 0)
+                setColorFilter(colores.get(ColorType.ACTION_KEY_ICON))
+            }
             pinnedIconView.visibility = if (historyEntry.isPinned) View.VISIBLE else View.GONE
             contentImageView.visibility = if (historyEntry.filename != null) View.VISIBLE else View.GONE
             contentTextView.visibility = if (contentTextView.text.isNullOrEmpty()) View.GONE else View.VISIBLE
@@ -99,11 +132,11 @@ class ClipboardAdapter(
         }
 
         override fun onClick(view: View) {
-            keyEventListener.onKeyUp(view.tag as Long)
+            if (!elige(view.tag as Long)) keyEventListener.onKeyUp(view.tag as Long)
         }
 
         override fun onLongClick(view: View): Boolean {
-            clipboardHistoryManager?.toggleClipPinned(view.tag as Long)
+            if (!elige(view.tag as Long)) clipboardHistoryManager?.toggleClipPinned(view.tag as Long)
             return true
         }
     }

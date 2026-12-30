@@ -50,4 +50,16 @@
     <string name="tk_creado_por">Created by</string>
     <string name="tk_basado_en">Based on</string>
     <string name="tk_grosor">Thickness of the letters</string>
+    <string name="tk_cerrar">Close</string>
+    <string name="tk_elegir">Select several</string>
+    <string name="tk_elegir_todos">Select all</string>
+    <string name="tk_fijar">Pin or unpin</string>
+    <string name="tk_borrar">Delete</string>
+    <string name="tk_cancelar">Cancel</string>
+    <string name="tk_elegidos">%d selected</string>
+    <string name="tk_elige">Choose texts</string>
+    <string name="tk_borrar_n">Delete %d?</string>
+    <string name="tk_porta_encendido">Clipboard on: what you copy is kept</string>
+    <string name="tk_porta_apagado">Clipboard off: what you copy is no longer kept</string>
+    <string name="tk_porta_vacio">What you copy will appear here.\nTap a text to type it, hold it to pin it.</string>
 </resources>

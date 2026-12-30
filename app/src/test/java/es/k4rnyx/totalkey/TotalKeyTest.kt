@@ -161,6 +161,72 @@ class TotalKeyTest {
         assertEquals(View.GONE, panel().visibility)
     }
 
+    /** Tumbado, con la cámara a un lado y la barra de Android al otro, las teclas han de caber enteras entre las dos. */
+    @Config(qualifiers = MOVIL_TUMBADO, sdk = [35]) @Test fun juntoALaCamara() {
+        abre()
+        val izq = 89; val der = 126; val abajo = 40
+        vista.dispatchApplyWindowInsets(android.view.WindowInsets.Builder()
+            .setInsets(android.view.WindowInsets.Type.displayCutout(), android.graphics.Insets.of(izq, 0, 0, 0))
+            .setInsets(android.view.WindowInsets.Type.navigationBars(), android.graphics.Insets.of(0, 0, der, abajo)).build())
+        coloca()
+        val marco = vista.findViewById<View>(R.id.main_keyboard_frame)
+        assertEquals(izq to der, marco.paddingLeft to marco.paddingRight)
+        val teclas = switcher.mainKeyboardView
+        assertEquals(0 to 0, teclas.paddingLeft to teclas.paddingRight)
+        assertEquals(abajo, teclas.paddingBottom)
+        captura("camara")
+    }
+
+    @Test fun portapapelesDePie() = portapapeles("v")
+    @Config(qualifiers = MOVIL_TUMBADO) @Test fun portapapelesTumbado() = portapapeles("h")
+
+    /** Abrir, elegir varios, fijar, borrar (preguntando antes), apagar y volver. */
+    private fun portapapeles(n: String) {
+        abre()
+        ime.prefs().edit { remove(Settings.PREF_ENABLE_CLIPBOARD_HISTORY) }
+        val dao = helium314.keyboard.latin.database.ClipboardDao.getInstance(ime)!!
+        listOf("Calle Mayor, 12", "Ensayo el jueves a las ocho en el local", "https://www.example.org").forEachIndexed { i, t -> dao.addClip(System.currentTimeMillis() + i, false, t) }
+        fun cabecera() = vista.findViewById<ViewGroup>(R.id.clipboard_strip).getChildAt(0) as ViewGroup
+        fun boton(t: Int) = (0 until cabecera().childCount).map { cabecera().getChildAt(it) }
+            .first { it.contentDescription == ime.getString(t) || (it as? TextView)?.text == ime.getString(t) }
+        val lista = vista.findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.clipboard_list)
+        fun entrada(i: Int): View { coloca(); return lista.findViewHolderForAdapterPosition(i)!!.itemView }
+        pon(KeyCode.CLIPBOARD)
+        captura("porta-$n-1")
+        assertEquals(3, lista.adapter!!.itemCount)
+        boton(R.string.tk_elegir).performClick()
+        entrada(0).performClick()
+        entrada(1).performClick()
+        captura("porta-$n-2")
+        boton(R.string.tk_fijar).performClick()
+        assertEquals(2, dao.getAll().count { it.isPinned })
+        boton(R.string.tk_elegir).performClick()
+        entrada(2).performClick()
+        boton(R.string.tk_borrar).performClick()
+        captura("porta-$n-3")
+        assertEquals(3, dao.count()) // todavía pregunta
+        boton(R.string.tk_cancelar).performClick()
+        assertEquals(3, dao.count())
+        boton(R.string.tk_borrar).performClick()
+        boton(R.string.tk_borrar).performClick()
+        assertEquals(2, dao.count())
+        captura("porta-$n-4")
+        boton(R.string.tk_porta_encendido).performClick()
+        assertEquals(2, dao.count())
+        boton(R.string.tk_volver).performClick()
+        ShadowLooper.idleMainLooper()
+        assertTrue(!switcher.isShowingClipboardHistory)
+        ShadowLooper.idleMainLooper()
+        pon(KeyCode.CLIPBOARD) // apagado también se abre, para poder encenderlo
+        assertNotNull(boton(R.string.tk_porta_apagado))
+        boton(R.string.tk_elegir).performClick()
+        boton(R.string.tk_elegir_todos).performClick()
+        boton(R.string.tk_borrar).performClick()
+        boton(R.string.tk_borrar).performClick()
+        assertEquals(0, dao.count())
+        captura("porta-$n-5")
+    }
+
     @Test fun escribirDaTexto() {
         abre()
         ShadowInputMethodService.reset()

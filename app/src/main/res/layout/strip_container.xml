@@ -26,15 +26,16 @@
         style="?attr/suggestionStripViewStyle" />
     <HorizontalScrollView
         android:id="@+id/clipboard_strip_scroll_view"
+        android:fillViewport="true"
+        android:scrollbars="none"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         style="?attr/suggestionStripViewStyle"
         android:scrollbarThumbHorizontal="@color/toolbar_scrollbar" >
         <LinearLayout
             android:id="@+id/clipboard_strip"
-            android:layout_width="wrap_content"
-            android:layout_height="match_parent"
-            android:layout_gravity="end" >
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" >
             <!-- empty view to move buttons to the right -->
             <View
                 android:layout_width="0dp"

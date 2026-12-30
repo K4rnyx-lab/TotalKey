@@ -23,22 +23,14 @@ object Bordes {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
                 else WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
         }
-        vista.addOnLayoutChangeListener { v, _, _, _, _, _, _, _, _ -> ajusta(v) }
-    }
-
-    private fun ajusta(vista: View) {
         val marco = vista.findViewById<View>(R.id.main_keyboard_frame) ?: return
-        val quita = ViewCompat.getRootWindowInsets(vista)
-            ?.getInsetsIgnoringVisibility(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
-        var izq = 0
-        var der = 0
-        if (quita != null && !Settings.getValues().mIsFloatingKeyboard) {
-            // Android ya aparta parte según la versión: solo se añade lo que falte
-            val sitio = IntArray(2).also { vista.getLocationInWindow(it) }
-            izq = (quita.left - sitio[0]).coerceAtLeast(0)
-            der = (quita.right - (vista.rootView.width - sitio[0] - vista.width)).coerceAtLeast(0)
+        ViewCompat.setOnApplyWindowInsetsListener(marco) { v, huecos ->
+            // Android ya puede haber apartado parte (la barra, por ejemplo): aquí solo llega lo que falta
+            val quita = huecos.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+            val flota = Settings.getValues().mIsFloatingKeyboard
+            v.setPadding(if (flota) 0 else quita.left, v.paddingTop, if (flota) 0 else quita.right, v.paddingBottom)
+            // las teclas también apartan los huecos por su cuenta: sin quitarlos de aquí, se descontarían dos veces
+            huecos.inset(quita.left, 0, quita.right, 0)
         }
-        if (marco.paddingLeft != izq || marco.paddingRight != der)
-            marco.post { marco.setPadding(izq, marco.paddingTop, der, marco.paddingBottom) }
     }
 }

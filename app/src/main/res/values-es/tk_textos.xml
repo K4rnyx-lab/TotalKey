@@ -50,4 +50,16 @@
     <string name="tk_creado_por">Creado por</string>
     <string name="tk_basado_en">Basado en</string>
     <string name="tk_grosor">Grosor de las letras</string>
+    <string name="tk_cerrar">Cerrar</string>
+    <string name="tk_elegir">Elegir varios</string>
+    <string name="tk_elegir_todos">Elegirlos todos</string>
+    <string name="tk_fijar">Fijar o soltar</string>
+    <string name="tk_borrar">Borrar</string>
+    <string name="tk_cancelar">Cancelar</string>
+    <string name="tk_elegidos">%d elegidos</string>
+    <string name="tk_elige">Elige textos</string>
+    <string name="tk_borrar_n">¿Borrar %d?</string>
+    <string name="tk_porta_encendido">Portapapeles encendido: guarda lo que copies</string>
+    <string name="tk_porta_apagado">Portapapeles apagado: lo que copies ya no se guarda</string>
+    <string name="tk_porta_vacio">Aquí aparecerá lo que copies.\nToca un texto para escribirlo y mantenlo pulsado para fijarlo.</string>
 </resources>

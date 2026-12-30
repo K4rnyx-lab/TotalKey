@@ -242,7 +242,7 @@ Nouveau dictionnaire:
     <string name="settings_category_clipboard_history">Historique du presse-papier</string>
     <string name="settings_no_limit">Sans limite</string>
     <string name="clipboard_history_retention_time">Temps de rétention de l\'historique</string>
-    <string name="enable_clipboard_history_summary">Si désactivé, l\'appui sur la touche presse-papier collera l’éventuel contenu du presse-papier</string>
+    <string name="enable_clipboard_history_summary">Si désactivé, vos copies ne sont plus gardées</string>
     <string name="enable_clipboard_history">Activer l\'historique</string>
     <string name="abbreviation_unit_minutes">%s min.</string>
     <string name="subtype_akkhor_bn_BD">%s (Akkhor)</string>

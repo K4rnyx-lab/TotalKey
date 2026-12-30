@@ -122,7 +122,7 @@
     <string name="clipboard_history_retention_time">Tiempo de retención del historial</string>
     <string name="abbreviation_unit_minutes">%s min</string>
     <string name="subtype_akkhor_bn_BD">%s (Akkhor)</string>
-    <string name="enable_clipboard_history_summary">Si se desactiva, la tecla del portapapeles pegará el contenido disponible si lo hay</string>
+    <string name="enable_clipboard_history_summary">Si se desactiva, lo que copies ya no se guarda</string>
     <string name="autospace_after_punctuation">Espacio automático tras puntuación</string>
     <string name="autospace_after_punctuation_summary">Inserta automáticamente un espacio después de los signos de puntuación al escribir una palabra nueva</string>
     <string name="auto_correction_confidence">Sensibilidad de la autocorrección</string>

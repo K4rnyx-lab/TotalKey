@@ -99,6 +99,7 @@ public class KeyboardView extends View {
     private final Canvas mOffscreenCanvas = new Canvas();
     @NonNull
     private final Paint mPaint = new Paint();
+    private final Rect mTextoBounds = new Rect();
     private final Paint.FontMetrics mFontMetrics = new Paint.FontMetrics();
 
     public KeyboardView(final Context context, final AttributeSet attrs) {
@@ -418,7 +419,11 @@ public class KeyboardView extends View {
             labelBaseline = centerY + labelCharHeight / 2.0f;
             final boolean conCarita = mShowsHints && es.k4rnyx.totalkey.TeclasPC.INSTANCE.llevaCarita(key);
             final boolean baja = keyHeight < keyWidth * 0.75f;
-            if (conCarita && !baja) labelBaseline += keyHeight * 0.2f;
+            if (conCarita && !baja) {
+                // cada tipo de letra pone la coma a su altura: se mide el dibujo y se centra debajo de la carita
+                paint.getTextBounds(label, 0, label.length(), mTextoBounds);
+                labelBaseline = keyHeight * 0.71f - mTextoBounds.exactCenterY();
+            }
 
             // Horizontal label text alignment
             if (conCarita && baja) {

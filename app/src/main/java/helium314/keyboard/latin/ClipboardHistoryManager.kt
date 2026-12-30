@@ -148,6 +148,22 @@ class ClipboardHistoryManager(
         removeClipboardSuggestion()
     }
 
+    /** TotalKey: fija los elegidos; si ya lo estaban todos, los suelta */
+    fun fija(ids: Set<Long>) {
+        val suelta = ids.all { getHistoryEntryContent(it)?.isPinned == true }
+        ids.filter { getHistoryEntryContent(it)?.isPinned == suelta }.forEach { toggleClipPinned(it) }
+    }
+
+    /** TotalKey: borra los elegidos. Si uno es lo último que se copió, también se quita de Android: si no, volvería a salir. */
+    fun borra(ids: Set<Long>) {
+        val ultimo = getPrimaryClipIfText()
+        if (ultimo != null && ids.any { getHistoryEntryContent(it)?.text == ultimo }) {
+            ClipboardManagerCompat.clearPrimaryClip(clipboardManager)
+            removeClipboardSuggestion()
+        }
+        clipboardDao?.borra(ids)
+    }
+
     fun canRemove(index: Int) = clipboardDao?.isPinned(index) == false
 
     fun removeEntry(index: Int) {

@@ -43,4 +43,13 @@
             android:maxLines="4"/>
     </LinearLayout>
 
+    <ImageView
+        android:id="@+id/tk_marca"
+        android:layout_width="20dp"
+        android:layout_height="20dp"
+        android:layout_marginVertical="5dp"
+        android:layout_marginEnd="8dp"
+        android:visibility="gone"
+        android:importantForAccessibility="no" />
+
 </LinearLayout>

@@ -180,6 +180,9 @@ class ClipboardDao private constructor(private val db: Database) {
         delete(listOf(cache[index]))
     }
 
+    /** TotalKey: quien lo llama avisa a la lista de que ha cambiado entera */
+    fun borra(ids: Set<Long>) = delete(cache.filter { it.id in ids })
+
     private fun delete(entries: List<ClipboardHistoryEntry>) = synchronized(this) {
         if (entries.isEmpty()) return@synchronized
         cache.removeAll(entries)

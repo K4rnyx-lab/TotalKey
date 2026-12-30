@@ -532,6 +532,17 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         pinnedKeys.findViewWithTag<View>(ToolbarKey.VOICE)?.isVisible = show
     }
 
+    private val iconoCerrar by lazy { ContextCompat.getDrawable(context, R.drawable.tk_cerrar)?.mutate() }
+
+    /** TotalKey: con el panel abierto, los cuadraditos son una X que lo cierra */
+    var panelAbierto = false
+        set(value) {
+            if (field == value) return
+            field = value
+            toolbarExpandKey.contentDescription = context.getString(if (value) R.string.tk_cerrar else R.string.more_keys_strip_description)
+            updateKeys()
+        }
+
     private fun updateKeys() {
         updateVoiceKey()
         val settingsValues = Settings.getValues()
@@ -541,7 +552,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
             toolbarExpandKey.setImageDrawable(incognitoIcon)
             toolbarExpandKey.isVisible = true
         } else {
-            toolbarExpandKey.setImageDrawable(toolbarArrowIcon)
+            toolbarExpandKey.setImageDrawable(if (panelAbierto) iconoCerrar else toolbarArrowIcon)
             toolbarExpandKey.isVisible = toolbarIsExpandable
         }
 
