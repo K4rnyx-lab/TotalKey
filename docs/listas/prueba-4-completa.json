@@ -1,0 +1,202 @@
+{
+ "titulo": "TotalKey, prueba 4: todas las pruebas",
+ "sub": "Para el móvil Galaxy A55 · versión 0.4.0",
+ "intro": [
+  "Escribe en el recuadro amarillo **«bien»**, o lo que falla, lo que cambiarías o lo que se te ocurra.",
+  "Este documento **sustituye a todas las listas anteriores**: solo tienes que hacer este.",
+  "Ve en orden. No hace falta hacerlo de una vez: puedes mandarme cada bloque cuando lo acabes.",
+  "Cuando una corrección salga mal, apunta **lo que escribiste, lo que puso y lo que querías**: con eso lo afino."
+ ],
+ "bloques": [
+  {
+   "titulo": "Instalar",
+   "pruebas": [
+    [
+     "Abre **TotalKey-prueba-4.apk** y pulsa **Actualizar**.",
+     "Se instala encima de la anterior y conserva tus ajustes. No hay que volver a activarlo."
+    ],
+    [
+     "Mira el icono en el menú de aplicaciones.",
+     "Es la T metida en una tecla, en color frambuesa."
+    ]
+   ]
+  },
+  {
+   "titulo": "Lo nuevo",
+   "pruebas": [
+    [
+     "Pon el móvil tumbado y toca para escribir.",
+     "Se ven **todas** las teclas: el 0, la P, la Ñ, borrar e Intro ya no se cortan. **Mándame captura.**"
+    ],
+    [
+     "Gira el móvil hacia el otro lado.",
+     "También caben todas y ninguna queda debajo de la cámara."
+    ],
+    [
+     "Con el móvil de pie, mira la tecla de la **coma** y la **carita**.",
+     "La coma queda dentro de su tecla, sin tocar el borde."
+    ],
+    [
+     "Toca los **cuadraditos** y luego la **X**.",
+     "Se abre el panel, los cuadraditos se vuelven una X y al tocarla vuelven las teclas."
+    ],
+    [
+     "Copia dos o tres textos de un chat y toca el icono del **portapapeles**.",
+     "Salen en tarjetas, con el título arriba y una **flecha** para volver. Al tocar uno, se escribe."
+    ],
+    [
+     "Toca el **lápiz**, elige dos y toca la **chincheta**.",
+     "Se quedan fijos arriba, con su chincheta azul."
+    ],
+    [
+     "Toca el **lápiz**, elige uno y toca la **papelera**.",
+     "Pregunta **¿Borrar 1?** y no lo borra hasta que tocas **Borrar**."
+    ],
+    [
+     "Toca el **interruptor**, copia otro texto y vuelve al portapapeles.",
+     "El texto nuevo no se ha guardado. Enciéndelo otra vez al terminar."
+    ]
+   ]
+  },
+  {
+   "titulo": "Palabras corregidas",
+   "pruebas": [
+    [
+     "Escribe **quiero mad** y pulsa espacio.",
+     "Pone **más**. Antes ponía Mad."
+    ],
+    [
+     "Escribe **la suger3ncia**, **t3lefono** y **v0y**, pulsando espacio después.",
+     "Quita el número y pone **sugerencia**, **teléfono** y **voy**."
+    ],
+    [
+     "Escribe **a55**, **mp3** y **10h**.",
+     "Las deja como están."
+    ],
+    [
+     "Escribe **hola juan** y pulsa espacio.",
+     "Pone **Juan**, con mayúscula."
+    ],
+    [
+     "Escribe algo en el buscador de Google.",
+     "Salen sugerencias arriba, pero la barra espaciadora no cambia nada sola."
+    ]
+   ]
+  },
+  {
+   "titulo": "Sugerencias",
+   "nota": "Es lo más importante: tiene en cuenta las dos palabras de delante.",
+   "pruebas": [
+    [
+     "Escribe **jajaja**, **jajajajaja** y **jejeje**, pulsando espacio después.",
+     "Las deja como están. Con **jaj** ya propone jajaja."
+    ],
+    [
+     "Escribe **porfa**, **finde**, **ok**, **holaaa** y **q tal**.",
+     "No las cambia por otra palabra."
+    ],
+    [
+     "Escribe **buenas** y pulsa espacio, sin escribir nada más.",
+     "Arriba salen palabras que suelen venir detrás, como **noches**. Al tocar una, salen las siguientes."
+    ],
+    [
+     "Escribe sin tildes: **donde esta el telefono** y después **esta casa**.",
+     "Pone **está** en la primera y deja **esta** en la segunda. También pone la tilde a **teléfono**."
+    ],
+    [
+     "Escribe deprisa una frase larga, sin corregir tú nada.",
+     "Arregla casi todas las erratas al pulsar espacio."
+    ],
+    [
+     "Escribe una palabra con una falta y mira arriba antes de pulsar espacio.",
+     "La palabra que va a poner la barra espaciadora está **en el centro, en azul y más gruesa**."
+    ],
+    [
+     "Cuando te corrija algo que no querías, pulsa **borrar** justo después.",
+     "Vuelve lo que habías escrito."
+    ],
+    [
+     "Escribe tres o cuatro veces un nombre o una palabra que no conozca.",
+     "La aprende y empieza a proponerla."
+    ]
+   ]
+  },
+  {
+   "titulo": "Aspecto",
+   "pruebas": [
+    [
+     "Mira las letras de las teclas.",
+     "Son más grandes y más gruesas, parecidas a las de tu Gboard."
+    ],
+    [
+     "En TotalKey, entra en **Apariencia** y mueve **Grosor de las letras**.",
+     "Cambia el grosor. Escribe aquí el porcentaje con el que te quedas."
+    ]
+   ]
+  },
+  {
+   "titulo": "Teclas de PC",
+   "pruebas": [
+    [
+     "Toca el botón **PC** de arriba a la derecha.",
+     "Salen tres filas azuladas y el botón se pone azul. Las letras no cambian de tamaño."
+    ],
+    [
+     "Escribe algo y usa las flechas, **Inicio**, **Fin** y **Supr**.",
+     "El cursor se mueve y Supr borra hacia delante."
+    ],
+    [
+     "Toca **Ctrl** y después la **a**. Después **Ctrl** y la **c**.",
+     "Ctrl se queda azul hasta la tecla siguiente. Selecciona todo y copia."
+    ],
+    [
+     "Toca **Mayús** y después una flecha.",
+     "Selecciona el texto."
+    ],
+    [
+     "Con las teclas de PC a la vista, pon el móvil **tumbado** y abre también los **cuadraditos**.",
+     "Esc, F1 a F12, Insert y Supr ocupan el sitio de los números, y el resto va junto al espacio. Todo cabe y se lee."
+    ],
+    [
+     "Toca **PC** otra vez.",
+     "Se esconden y vuelve el teclado normal."
+    ]
+   ]
+  },
+  {
+   "titulo": "Herramientas",
+   "nota": "Todas están en el panel de los cuadraditos.",
+   "pruebas": [
+    [
+     "Entra en **Tema** y prueba varios.",
+     "Cambia en el momento. Dime cuál te gusta y si alguno se lee mal."
+    ],
+    [
+     "Entra en **Tamaño** y sube o baja las teclas y la letra.",
+     "Cambian en el momento. Escribe aquí el porcentaje con el que te quedas."
+    ],
+    [
+     "Prueba **Una mano, partido, flotante** y vuelve a **Normal**.",
+     "Cada una coloca el teclado como dice."
+    ],
+    [
+     "Prueba **Copiar y mover**, **Emoticonos**, **Deshacer** y **Rehacer**.",
+     "Cada una hace lo que dice."
+    ],
+    [
+     "Prueba **Dictar**.",
+     "Abre el dictado de Google, si está activado en el móvil. Si no, sale un aviso."
+    ]
+   ]
+  },
+  {
+   "titulo": "Para terminar",
+   "pruebas": [
+    [
+     "Úsalo un día entero en WhatsApp, Telegram, el correo y el navegador.",
+     "Dime si ya acierta como Gboard, en qué sigue peor y qué echas de menos."
+    ]
+   ]
+  }
+ ]
+}
