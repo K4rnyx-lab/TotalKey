@@ -2,6 +2,10 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package es.k4rnyx.totalkey
 
+import android.text.InputType
+import android.view.inputmethod.EditorInfo
+import helium314.keyboard.latin.InputAttributes
+import helium314.keyboard.latin.settings.SettingsValues
 import helium314.keyboard.latin.NgramContext
 import helium314.keyboard.latin.checkVersionUpgrade
 import helium314.keyboard.latin.settings.Settings
@@ -70,6 +74,17 @@ class FrasesTest {
         val antes = p.all.toMap()
         checkVersionUpgrade(c)
         assertEquals(antes + (Settings.PREF_VERSION_CODE to helium314.keyboard.latin.BuildConfig.VERSION_CODE), p.all.toMap())
+    }
+
+    /** Los buscadores piden al teclado que no sugiera; como Gboard, se propone igual, pero sin cambiar nada solo. */
+    @Test fun enLosBuscadoresSeProponeSinCorregir() {
+        val c = org.robolectric.RuntimeEnvironment.getApplication()
+        fun con(tipo: Int) = SettingsValues(c, c.prefs(), c.resources,
+            InputAttributes(EditorInfo().apply { inputType = tipo; packageName = "prueba" }, false, c.packageName))
+        val texto = InputType.TYPE_CLASS_TEXT
+        con(texto or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS).let { assertTrue(it.mSuggestionsEnabled && it.needsToLookupSuggestions() && !it.mAutoCorrectEnabled) }
+        con(texto).let { assertTrue(it.mSuggestionsEnabled && it.mAutoCorrectEnabled) }
+        con(texto or InputType.TYPE_TEXT_VARIATION_PASSWORD).let { assertTrue(!it.mSuggestionsEnabled && !it.needsToLookupSuggestions() && !it.mAutoCorrectEnabled) }
     }
 
     @Test fun risas() {
