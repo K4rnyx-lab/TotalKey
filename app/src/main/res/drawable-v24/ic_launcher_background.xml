@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- TotalKey. Copyright (C) 2026 KnX. SPDX-License-Identifier: GPL-3.0-only -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
-    <solid android:color="#2456A6" />
+    <gradient android:angle="270" android:startColor="#E04F8E" android:endColor="#9A2560" />
 </shape>

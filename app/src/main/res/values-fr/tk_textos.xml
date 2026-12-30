@@ -49,4 +49,5 @@
     <string name="tk_mas_idiomas">Plus de langues</string>
     <string name="tk_creado_por">Créé par</string>
     <string name="tk_basado_en">Basé sur</string>
+    <string name="tk_grosor">Épaisseur des lettres</string>
 </resources>

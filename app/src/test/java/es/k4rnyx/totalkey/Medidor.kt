@@ -1,0 +1,150 @@
+// TotalKey. Creado por KnX & Claude (Anthropic). Copyright (C) 2026 KnX.
+// SPDX-License-Identifier: GPL-3.0-only
+package es.k4rnyx.totalkey
+
+import androidx.core.content.edit
+import helium314.keyboard.event.Event
+import helium314.keyboard.keyboard.Keyboard
+import helium314.keyboard.keyboard.KeyboardSwitcher
+import helium314.keyboard.latin.CapsMode
+import helium314.keyboard.latin.DictionaryFacilitatorImpl
+import helium314.keyboard.latin.LatinIME
+import helium314.keyboard.latin.NgramContext
+import helium314.keyboard.latin.Suggest
+import helium314.keyboard.latin.SuggestedWords
+import helium314.keyboard.latin.WordComposer
+import helium314.keyboard.latin.settings.Settings
+import helium314.keyboard.latin.utils.prefs
+import org.junit.Assume
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowLooper
+import java.io.File
+import java.util.Locale
+import java.util.Random
+import java.util.concurrent.TimeUnit
+import kotlin.test.Test
+import kotlin.test.assertTrue
+
+/**
+ * Mide las sugerencias con el teclado de verdad: escribe frases con dedos imprecisos y sin tildes y cuenta aciertos.
+ * Necesita el motor compilado para el ordenador (MEDIR_LIB) y un archivo de frases por línea (MEDIR, varios con «:»).
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(shadows = [helium314.keyboard.ShadowInputMethodService::class], qualifiers = TotalKeyTest.MOVIL)
+class Medidor {
+    private var azar = Random(5)
+    private val salida = StringBuilder()
+
+    @Test fun mide() {
+        val lib = System.getenv("MEDIR_LIB")
+        Assume.assumeTrue(lib != null)
+        System.load(lib)
+        val ime = Robolectric.setupService(LatinIME::class.java)
+        ime.prefs().edit { putBoolean(Settings.PREF_KEY_USE_PERSONALIZED_DICTS, false); putBoolean(Settings.PREF_MORE_AUTO_CORRECTION, true) }
+        val sw = KeyboardSwitcher.getInstance()
+        ime.setInputView(sw.onCreateInputView(ime, false))
+        sw.reloadMainKeyboard()
+        ShadowLooper.idleMainLooper()
+        val teclado = sw.keyboard!!
+        val dic = DictionaryFacilitatorImpl()
+        dic.resetDictionaries(ime, Locale.forLanguageTag("es"), false, false, false, true, "", null)
+        dic.waitForLoadingMainDictionaries(20, TimeUnit.SECONDS)
+        for (i in 1..100) if (!dic.hasAtLeastOneInitializedMainDictionary()) { Thread.sleep(50); ShadowLooper.idleMainLooper() }
+        assertTrue(dic.hasAtLeastOneInitializedMainDictionary())
+        val suggest = Suggest(dic)
+        suggest.setAutoCorrectionThreshold(Settings.getValues().mAutoCorrectionThreshold)
+        val max = System.getenv("MEDIR_FRASES")?.toInt() ?: 300
+        System.getenv("MEDIR_MODELO")?.let { Frases.pon(File(it)) }
+        for (v in (System.getenv("MEDIR_VALORES") ?: "").split(";")) {
+            val n = v.split(",").mapNotNull { it.toFloatOrNull() }
+            if (n.size >= 4) {
+                Frases.peso = n[0]; Frases.margenTilde = n[1].toInt() * 1000; Frases.margenOtra = n[2].toInt() * 1000
+                suggest.setAutoCorrectionThreshold(n[3])
+            }
+            salida.append("== $v (umbral ${Settings.getValues().mAutoCorrectionThreshold})\n")
+            for (f in System.getenv("MEDIR")!!.split(":")) { azar = Random(5); suggest.clearNextWordSuggestionsCache(); mide(File(f), max, teclado, suggest) }
+        }
+        File(System.getenv("MEDIR_SALIDA") ?: "/dev/stdout").writeText(salida.toString())
+    }
+
+    private class Toque(val c: Char, val x: Int, val y: Int)
+
+    /** Dónde caen los dedos al escribir [palabra], con errores normales. */
+    private fun toques(palabra: String, k: Keyboard): List<Toque> {
+        val letras = palabra.map { SIN[it] ?: it }.toMutableList()
+        var i = 0
+        while (i < letras.size) {
+            val r = azar.nextFloat()
+            if (letras.size > 3 && r < .006f && i > 0) { letras.removeAt(i); continue }
+            if (letras.size > 3 && r < .012f && i + 1 < letras.size) { val t = letras[i]; letras[i] = letras[i + 1]; letras[i + 1] = t; i++ }
+            else if (letras.size > 2 && r < .016f) { letras.add(i, letras[i]); i++ }
+            i++
+        }
+        return letras.map { c ->
+            val t = k.getKey(c.code) ?: error("sin tecla $c")
+            val x = t.x + t.width / 2 + (azar.nextGaussian() * t.width * .23).toInt()
+            val y = t.y + t.height / 2 + (azar.nextGaussian() * t.height * .2).toInt()
+            val cae = k.getNearestKeys(x.coerceIn(0, k.mOccupiedWidth - 1), y.coerceIn(0, k.mOccupiedHeight - 1))
+                .filter { it.code.toChar().isLetter() }
+                .minByOrNull { it.squaredDistanceToEdge(x, y) } ?: t
+            Toque(cae.code.toChar(), x, y)
+        }
+    }
+
+    private fun mide(f: File, max: Int, k: Keyboard, s: Suggest) {
+        var palabras = 0; var bien = 0; var malEscritas = 0; var arregladas = 0; var estropeadas = 0
+        var tildes = 0; var tildesBien = 0; var siguiente = 0; var letras = 0; var pulsaciones = 0; var tres = 0; var nanos = 0L; var veces = 0
+        val fallos = StringBuilder()
+        fun pide(wc: WordComposer, ctx: NgramContext): SuggestedWords {
+            val t = System.nanoTime()
+            val r = s.getSuggestedWords(wc, ctx, k, Settings.getValues().mSettingsValuesForSuggestion, true, SuggestedWords.INPUT_STYLE_TYPING, 0)
+            nanos += System.nanoTime() - t; veces++
+            return r
+        }
+        // lo mismo que enseña la franja: la palabra escrita no ocupa sitio, salvo que vaya a corregirse
+        fun franja(r: SuggestedWords) = (0 until r.size()).map { r.getWord(it).lowercase() }
+            .let { if (r.isEmpty || r.isPrediction) it else it.drop(1) }.distinct().take(3)
+        for (frase in f.readLines().take(max)) {
+            var ctx = NgramContext.BEGINNING_OF_SENTENCE
+            for (trozo in frase.split(Regex("\\s+"))) {
+                val p = trozo.trim { !it.isLetterOrDigit() }.lowercase()
+                if (p.isEmpty() || !p.all { it in 'a'..'z' || it in SIN || it == 'ñ' }) { ctx = NgramContext.EMPTY_PREV_WORDS_INFO; continue }
+                palabras++
+                letras += p.length + 1
+                val wc = WordComposer()
+                if (franja(pide(wc, ctx)).contains(p)) { siguiente++; tres++; pulsaciones++ ; }
+                val tq = toques(p, k)
+                var r: SuggestedWords? = null
+                var pillada = franja(pide(wc, ctx)).contains(p)
+                for ((n, t) in tq.withIndex()) {
+                    wc.applyProcessedEvent(wc.processEvent(Event.createSoftwareKeypressEvent(t.c.code, 0, t.x, t.y, false)))
+                    wc.adviseCapitalizedModeBeforeFetchingSuggestions(CapsMode.OFF)
+                    r = pide(wc, ctx)
+                    if (!pillada && franja(r).contains(p)) { pillada = true; tres++; pulsaciones += n + 2 }
+                }
+                val escrita = tq.joinToString("") { it.c.toString() }
+                val puesta = (if (r!!.mWillAutoCorrect) r.getWord(SuggestedWords.INDEX_OF_AUTO_CORRECTION) else escrita).lowercase()
+                if (!pillada) pulsaciones += p.length + 1
+                val limpia = p.map { SIN[it] ?: it }.joinToString("")
+                val ok = puesta == p
+                if (ok) bien++ else fallos.append("$ctx".take(0)).append("$p\t$escrita\t$puesta\t${franja(r).joinToString(",")}\n")
+                if (escrita != limpia) { malEscritas++; if (ok) arregladas++ }
+                else if (limpia != p) { tildes++; if (ok) tildesBien++ }
+                else if (!ok) estropeadas++
+                ctx = if (trozo.last() in ".?!…:") NgramContext.BEGINNING_OF_SENTENCE else ctx.getNextNgramContext(NgramContext.WordInfo(p))
+            }
+        }
+        fun pc(a: Int, b: Int) = "%.1f%%".format(100.0 * a / b)
+        salida.append("${f.name}: $palabras palabras | al pulsar espacio ${pc(bien, palabras)} | erratas arregladas ${pc(arregladas, malEscritas)} de $malEscritas | " +
+            "tildes puestas ${pc(tildesBien, tildes)} de $tildes | bien escritas y estropeadas ${pc(estropeadas, palabras - malEscritas - tildes)} | " +
+            "siguiente adivinada ${pc(siguiente, palabras)} | sale entre las tres ${pc(tres, palabras)} | pulsaciones ahorradas ${pc(letras - pulsaciones, letras)} | " + "%.2f ms\n".format(nanos / 1e6 / veces))
+        System.getenv("MEDIR_FALLOS")?.let { File(it, f.nameWithoutExtension + ".tsv").writeText(fallos.toString()) }
+    }
+
+    companion object {
+        val SIN = mapOf('á' to 'a', 'é' to 'e', 'í' to 'i', 'ó' to 'o', 'ú' to 'u', 'ü' to 'u')
+    }
+}

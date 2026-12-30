@@ -1,0 +1,73 @@
+// TotalKey. Creado por KnX & Claude (Anthropic). Copyright (C) 2026 KnX.
+// SPDX-License-Identifier: GPL-3.0-only
+package es.k4rnyx.totalkey
+
+import helium314.keyboard.latin.NgramContext
+import helium314.keyboard.latin.NgramContext.WordInfo
+import helium314.keyboard.latin.SuggestedWords.SuggestedWordInfo
+import helium314.keyboard.latin.dictionary.Dictionary
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import java.io.File
+import java.io.FileInputStream
+import java.nio.channels.FileChannel
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+@RunWith(RobolectricTestRunner::class)
+class FrasesTest {
+    private val f = File("src/main/assets/frases/es.frases").let { a ->
+        Frases(FileInputStream(a).use { it.channel.map(FileChannel.MapMode.READ_ONLY, 0, a.length()) })
+    }
+
+    /** Las palabras de delante, en el orden en que se escriben. */
+    private fun tras(vararg p: String) = NgramContext(*p.reversed().map { WordInfo(it) }.toTypedArray())
+    private fun propone(ctx: NgramContext) = ArrayList<SuggestedWordInfo>()
+        .also { f.mejora("", ctx, Dictionary.DICTIONARY_USER_TYPED, it) }.map { it.mWord }
+
+    @Test fun lasPalabrasDeChatEstan() {
+        for (p in "jajaja jejeje porfa finde wasap whatsapp ok vale tablet pendrive q xq guitarrico".split(' '))
+            assertTrue(f.numero(p) != Frases.NADA, "falta $p")
+        assertEquals("WhatsApp", f.escrita(f.numero("whatsapp")))
+        assertEquals("Zaragoza", f.escrita(f.numero("zaragoza")))
+        assertEquals(Frases.NADA, f.numero("vmbiar"))
+    }
+
+    @Test fun proponeLoQueSueleVenir() {
+        assertTrue("noches" in propone(tras("buenas")).take(3), propone(tras("buenas")).toString())
+        assertTrue("favor" in propone(tras("por")).take(6), propone(tras("por")).toString())
+        assertTrue("días" in propone(tras("buenos")).take(3), propone(tras("buenos")).toString())
+        assertEquals(propone(tras("por")).size, propone(tras("por")).toSet().size)
+        assertTrue(propone(NgramContext.BEGINNING_OF_SENTENCE).isNotEmpty())
+        assertTrue(propone(NgramContext.EMPTY_PREV_WORDS_INFO).isNotEmpty())
+        assertTrue(propone(tras("vmbiar")).isNotEmpty())
+    }
+
+    @Test fun lasTildesSegunLoDeDelante() {
+        fun raro(p: String, vararg antes: String) = f.delante(tras(*antes)).rareza(f.numero(p))
+        assertTrue(raro("está", "dónde") < raro("esta", "dónde"))
+        assertTrue(raro("esta", "en") < raro("está", "en"))
+        assertTrue(raro("él", "con") < raro("él", "todo"))
+    }
+
+    @Test fun soloCorrigeLoParecido() {
+        assertTrue(Frases.cerca("vmbiar", "cambiar"))
+        assertTrue(Frases.cerca("ocmo", "cómo"))
+        assertTrue(Frases.cerca("alser", "al ser"))
+        assertTrue(!Frases.cerca("pendrive", "pendejos"))
+        assertTrue(!Frases.cerca("preec", "preexista"))
+    }
+
+    @Test fun risas() {
+        assertEquals("jajaja", Risas.de("jajaja"))
+        assertEquals("jajaja", Risas.de("jajaj"))
+        assertEquals("jajajaja", Risas.de("jajsjaja"))
+        assertEquals("jejejeje", Risas.de("Jejejeje"))
+        for (p in listOf("jaja" to "jaja", "baja" to null, "trabajaja" to null, "jarja" to null, "hola" to null, "juanjo" to null))
+            assertEquals(p.second, Risas.de(p.first), p.first)
+        assertTrue(Risas.alargada("holaaa")); assertTrue(Risas.alargada("siiii")); assertTrue(!Risas.alargada("leer"))
+        assertNull(Risas.de(""))
+    }
+}

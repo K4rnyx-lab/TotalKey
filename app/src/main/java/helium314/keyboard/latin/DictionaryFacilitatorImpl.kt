@@ -556,6 +556,8 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
                 suggestions.add(info)
             }
         }
+        if (!composedData.mIsBatchMode)
+            dictGroup.frases()?.mejora(composedData.mTypedWord, ngramContext, dictGroup.getDict(Dictionary.TYPE_MAIN), suggestions)
         return suggestions
     }
 
@@ -707,6 +709,10 @@ private class DictionaryGroup(
     context: Context? = null
 ) {
     private val subDicts: ConcurrentHashMap<String, ExpandableBinaryDictionary> = ConcurrentHashMap(subDicts)
+    private val contextoApp = context?.applicationContext
+
+    /** qué palabras van juntas en esta lengua, si se sabe; solo con diccionario principal, para no proponer en una lengua sin él */
+    fun frases() = if (mainDict == null) null else contextoApp?.let { es.k4rnyx.totalkey.Frases.para(locale, it) }
 
     /** Removes a word from all dictionaries in this group. If the word is in a read-only dictionary, it is blacklisted. */
     fun removeWord(word: String) {

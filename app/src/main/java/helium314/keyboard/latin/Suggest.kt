@@ -171,11 +171,15 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
         val consideredWord = typedWordString.dropLast(trailingSingleQuotesCount)
         val firstAndTypedEmptyInfos by lazy { getEmptyWordSuggestions() }
 
+        // con las palabras de delante se sabe mejor si una palabra que existe es la que se quería («que» o «qué»)
+        val segunFrases = es.k4rnyx.totalkey.Frases.cambia(mDictionaryFacilitator.currentLocale, consideredWord, typedWordInfo, firstSuggestionInContainer)
         val scoreLimit = Settings.getValues().mScoreLimitForAutocorrect
         // We allow auto-correction if whitelisting is not required or the word is whitelisted,
         // or if the word had more than one char and was not suggested.
         val allowsToBeAutoCorrected: Boolean
-        if (SHOULD_AUTO_CORRECT_USING_NON_WHITE_LISTED_SUGGESTION
+        if (segunFrases != null) {
+            allowsToBeAutoCorrected = segunFrases
+        } else if (SHOULD_AUTO_CORRECT_USING_NON_WHITE_LISTED_SUGGESTION
                 || firstSuggestionInContainer?.isKindOf(SuggestedWordInfo.KIND_WHITELIST) == true
                 || (consideredWord.length > 1
                     && typedWordInfo?.mSourceDict == null // more than 1 letter and not in dictionary
@@ -220,12 +224,14 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
         ) {
             hasAutoCorrection = false
         } else {
+            if (segunFrases != null) return segunFrases to segunFrases
             val firstSuggestion = firstSuggestionInContainer ?: suggestionResults.first()
             if (suggestionResults.mFirstSuggestionExceedsConfidenceThreshold && firstOccurrenceOfTypedWordInSuggestions != 0) {
                 // mFirstSuggestionExceedsConfidenceThreshold is always set to false, so currently this branch is useless
                 return true to true
             }
-            if (!AutoCorrectionUtils.suggestionExceedsThreshold(firstSuggestion, consideredWord, mAutoCorrectionThreshold)) {
+            if (!AutoCorrectionUtils.suggestionExceedsThreshold(firstSuggestion, consideredWord,
+                    es.k4rnyx.totalkey.Frases.umbral(mDictionaryFacilitator.currentLocale, mAutoCorrectionThreshold))) {
                 // Score is too low for autocorrect
                 // todo: maybe also do something here depending on ngram context?
                 return true to false

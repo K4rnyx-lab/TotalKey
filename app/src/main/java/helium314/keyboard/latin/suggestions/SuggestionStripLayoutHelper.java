@@ -121,7 +121,10 @@ final class SuggestionStripLayoutHelper {
         final Colors colors = Settings.getValues().mColors;
         mColorValidTypedWord = colors.get(ColorType.SUGGESTION_VALID_WORD);
         mColorTypedWord = colors.get(ColorType.SUGGESTION_TYPED_WORD);
-        mColorAutoCorrect = colors.get(ColorType.SUGGESTION_AUTO_CORRECT);
+        // lo que va a escribir la barra espaciadora se distingue de un vistazo, si el color se lee bien sobre el fondo
+        final int destacado = colors.get(ColorType.ACTION_KEY_BACKGROUND) | 0xFF000000;
+        mColorAutoCorrect = androidx.core.graphics.ColorUtils.calculateContrast(destacado,
+                colors.get(ColorType.STRIP_BACKGROUND) | 0xFF000000) >= 3 ? destacado : colors.get(ColorType.SUGGESTION_AUTO_CORRECT);
         mColorSuggested = colors.get(ColorType.SUGGESTED_WORD);
         final int colorMoreSuggestionsHint = colors.get(ColorType.MORE_SUGGESTIONS_HINT);
 

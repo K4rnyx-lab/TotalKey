@@ -409,7 +409,8 @@ public class KeyboardView extends View {
         }
         if (label != null) {
             paint.setTypeface(KeyboardTypeface.resolve(label, key.selectTypeface(params)));
-            paint.setTextSize(key.selectTextSize(params) * mFontSizeMultiplier);
+            final boolean suelta = es.k4rnyx.totalkey.Letra.esLetraSuelta(this, label);
+            paint.setTextSize(key.selectTextSize(params) * mFontSizeMultiplier * (suelta ? es.k4rnyx.totalkey.Letra.TAMANO : 1f));
             final float labelCharHeight = TypefaceUtils.getReferenceCharHeight(paint);
             final float labelCharWidth = TypefaceUtils.getReferenceCharWidth(paint);
 
@@ -473,7 +474,9 @@ public class KeyboardView extends View {
                 paint.clearShadowLayer();
             }
             blendAlpha(paint, params.mAnimAlpha);
+            es.k4rnyx.totalkey.Letra.engorda(paint, label, this);
             canvas.drawText(label, 0, label.length(), labelX, labelBaseline, paint);
+            es.k4rnyx.totalkey.Letra.normal(paint);
             // Turn off drop shadow and reset x-scale.
             paint.clearShadowLayer();
             paint.setTextScaleX(1.0f);

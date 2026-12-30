@@ -774,6 +774,7 @@ public class LatinIME extends InputMethodService implements
         mInputView = view;
         mInsetsUpdater = ViewOutlineProviderUtilsKt.setInsetsOutlineProvider(view);
         KtxKt.updateSoftInputWindowLayoutParameters(this, mInputView);
+        es.k4rnyx.totalkey.Bordes.INSTANCE.prepara(getWindow().getWindow(), view);
         updateSuggestionStripView(view);
     }
 
@@ -1228,7 +1229,7 @@ public class LatinIME extends InputMethodService implements
         if (visibleKeyboardView.isShown()) {
             int touchLeft = 0;
             int touchTop = mKeyboardSwitcher.isShowingPopupKeysPanel() ? 0 : visibleTopY;
-            int touchRight = visibleKeyboardView.getWidth();
+            int touchRight = Math.max(visibleKeyboardView.getWidth(), mInputView.getWidth());
             int touchBottom = inputHeight + EXTENDED_TOUCHABLE_REGION_HEIGHT; // Extend touchable region below the keyboard.
             if (mSettings.getCurrent().mIsFloatingKeyboard) {
                 var xy = FloatingKeyboardUtils.readPosition(this, Integer.MAX_VALUE, Integer.MAX_VALUE);

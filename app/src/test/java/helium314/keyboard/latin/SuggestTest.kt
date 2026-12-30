@@ -466,6 +466,8 @@ class SuggestTest {
     }
 
     @Test fun `suggestions use manual caps modes`() {
+        // TotalKey: en este teclado la opción viene encendida; la prueba cuenta con que esté apagada
+        latinIME.prefs().edit { putBoolean(Settings.PREF_MORE_AUTO_CORRECTION, false) }
         // added in https://github.com/HeliBorg/HeliBoard/pull/1807 / cb0eae695f0cbd061e5bbcc416d6e14d18d869d8
         // manual caps mode can be set any time, even if there are already suggestions
         // on the phone this will give different suggestions because there is different proximityInfo (coming from keyboard, which is different when shifted)

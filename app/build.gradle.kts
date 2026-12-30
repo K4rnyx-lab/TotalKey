@@ -13,8 +13,8 @@ android {
         applicationId = "es.k4rnyx.totalkey"
         minSdk = 21
         targetSdk = 37
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.2.0"
         ndk {
             abiFilters.clear()
             abiFilters.addAll(listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64"))
@@ -86,6 +86,10 @@ android {
         }
     }
     ndkVersion = "28.2.13676358"
+
+    androidResources {
+        noCompress += "frases" // se lee del propio APK, sin sacarlo a memoria
+    }
 
     packaging {
         jniLibs {
