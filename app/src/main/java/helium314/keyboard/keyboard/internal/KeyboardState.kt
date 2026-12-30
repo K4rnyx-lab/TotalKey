@@ -318,6 +318,8 @@ class KeyboardState(private val switchActions: SwitchActions) {
             // Don't update when pressing or chording
             return
         }
+        // TotalKey: mientras se selecciona con Mayús + flechas, Mayús no se suelta sola
+        if (shiftMode == ShiftMode.MANUAL && es.k4rnyx.totalkey.TeclasPC.seleccionando) return
         if (shiftMode != ShiftMode.LOCKED) {
             // todo: it's annoying when this happens in manual shift, but in order to block it we would
             //  need to know whether this is an update for typing a letter that pops manual shift or

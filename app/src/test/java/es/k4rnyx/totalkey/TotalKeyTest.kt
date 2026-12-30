@@ -4,6 +4,7 @@ package es.k4rnyx.totalkey
 
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
@@ -85,10 +86,13 @@ class TotalKeyTest {
         ShadowLooper.idleMainLooper()
     }
 
+    private var reloj = 0L
+
     private fun toca(code: Int) {
+        reloj += 200 // más cerca, el teclado lo toma por un rebote del dedo
         val k = switcher.keyboard!!.getKey(code)!!
         for (a in listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP))
-            switcher.mainKeyboardView.onTouchEvent(MotionEvent.obtain(0, 0, a, k.x + k.width / 2f, k.y + k.height / 2f, 0))
+            switcher.mainKeyboardView.onTouchEvent(MotionEvent.obtain(reloj, reloj, a, k.x + k.width / 2f, k.y + k.height / 2f, 0))
     }
 
     private fun filas() = switcher.keyboard!!.sortedKeys.groupBy { it.y }.toSortedMap().values.toList()
@@ -187,6 +191,42 @@ class TotalKeyTest {
         assertTrue(switcher.keyboard!!.getKey(KeyCode.CTRL)!!.isLockedKey)
         toca('c'.code)
         assertTrue(!switcher.keyboard!!.getKey(KeyCode.CTRL)!!.isLockedKey)
+    }
+
+    private fun teclasMandadas() = ShadowInputMethodService.teclas
+        .map { (if (it.action == KeyEvent.ACTION_DOWN) "+" else "-") + it.keyCode + (if (it.isShiftPressed) "s" else "") + (if (it.isCtrlPressed) "c" else "") }
+        .also { ShadowInputMethodService.teclas.clear() }
+
+    @Test fun loQueMandanLasTeclasDePC() {
+        abre()
+        boton().performClick()
+        ShadowLooper.idleMainLooper()
+        teclasMandadas()
+        val esperadas = mapOf(KeyCode.ESCAPE to KeyEvent.KEYCODE_ESCAPE, KeyCode.TAB to KeyEvent.KEYCODE_TAB, KeyCode.INSERT to KeyEvent.KEYCODE_INSERT, KeyCode.FORWARD_DELETE to KeyEvent.KEYCODE_FORWARD_DEL,
+            KeyCode.MOVE_START_OF_LINE to KeyEvent.KEYCODE_MOVE_HOME, KeyCode.MOVE_END_OF_LINE to KeyEvent.KEYCODE_MOVE_END, KeyCode.PAGE_UP to KeyEvent.KEYCODE_PAGE_UP,
+            KeyCode.PAGE_DOWN to KeyEvent.KEYCODE_PAGE_DOWN, KeyCode.ARROW_LEFT to KeyEvent.KEYCODE_DPAD_LEFT, KeyCode.ARROW_RIGHT to KeyEvent.KEYCODE_DPAD_RIGHT,
+            KeyCode.ARROW_UP to KeyEvent.KEYCODE_DPAD_UP, KeyCode.ARROW_DOWN to KeyEvent.KEYCODE_DPAD_DOWN) + (1..12).associate { (KeyCode.F1 - it + 1) to (KeyEvent.KEYCODE_F1 + it - 1) }
+        for ((c, n) in esperadas) {
+            pon(c)
+            assertEquals(listOf("+$n", "-$n"), teclasMandadas())
+        }
+        toca(KeyCode.CTRL); toca('c'.code)
+        assertEquals(KeyEvent.KEYCODE_C.let { listOf("+${it}c", "-${it}c") }, teclasMandadas())
+    }
+
+    @Test fun mayusYFlechasSeleccionan() {
+        abre()
+        boton().performClick()
+        ShadowLooper.idleMainLooper()
+        teclasMandadas()
+        toca(KeyCode.SHIFT)
+        val una = KeyEvent.KEYCODE_SHIFT_LEFT.let { m -> KeyEvent.KEYCODE_DPAD_RIGHT.let { d -> listOf("+${m}s", "+${d}s", "-${d}s", "-$m") } }
+        repeat(3) {
+            toca(KeyCode.ARROW_RIGHT)
+            switcher.updateShiftState(0, null) // lo que pasa cuando la aplicación avisa de que el cursor se ha movido
+            ShadowLooper.idleMainLooper()
+            assertEquals(una, teclasMandadas(), "flecha ${it + 1}")
+        }
     }
 
     @Test fun temas() {

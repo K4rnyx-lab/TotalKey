@@ -126,6 +126,7 @@ class ShadowDictionaryFacilitatorImpl {
 @Implements(InputMethodService::class)
 class ShadowInputMethodService {
     companion object {
+        val teclas = mutableListOf<KeyEvent>()
         var batchEdit = 0
         var text = ""
         var selectionStart = 0
@@ -276,6 +277,7 @@ class ShadowInputMethodService {
             return true
         }
         override fun sendKeyEvent(p0: KeyEvent): Boolean {
+            teclas += p0
             if (p0.action != KeyEvent.ACTION_DOWN) return true // only change the text on key down, like RichInputConnection does
             if (p0.keyCode == KeyEvent.KEYCODE_DEL) {
                 if (selectionEnd == 0) return true // nothing to delete

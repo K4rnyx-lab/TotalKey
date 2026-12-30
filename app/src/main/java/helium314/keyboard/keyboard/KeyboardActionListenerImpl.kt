@@ -149,8 +149,10 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
 //            else Event.createSoftwareKeypressEvent(primaryCode, metaState, mkv.getKeyX(x), mkv.getKeyY(y), isKeyRepeat)
             // TotalKey: con las teclas de PC a la vista, Mayús + flechas selecciona y Ctrl + Mayús + letra funciona como en un ordenador
             val kbId = mkv.keyboard?.mId
-            val meta = if (kbId?.pcKeysEnabled == true && kbId.element.isAlphabetShiftedManually
-                    && (metaState != 0 || TeclasPC.mueveElCursor(primaryCode))) metaState or KeyEvent.META_SHIFT_ON
+            val conMayus = kbId?.pcKeysEnabled == true && kbId.element.isAlphabetShiftedManually
+            TeclasPC.seleccionando = conMayus && TeclasPC.mueveElCursor(primaryCode)
+            val meta = if (TeclasPC.seleccionando || conMayus && metaState != 0)
+                    metaState or KeyEvent.META_SHIFT_ON or KeyEvent.META_SHIFT_LEFT_ON
                 else metaState
             Event.createSoftwareKeypressEvent(primaryCode, meta, mkv.getKeyX(x), mkv.getKeyY(y), isKeyRepeat)
         }

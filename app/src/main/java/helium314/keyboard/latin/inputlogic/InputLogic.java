@@ -2281,12 +2281,22 @@ public final class InputLogic {
      * @param metaState the meta state to send inside the key event, e.g. KeyEvent.META_CTRL_ON
      */
     public void sendDownUpKeyEventWithMetaState(final int keyCode, final int metaState) {
+        // TotalKey: los cuadros de texto de Android solo seleccionan si ven pulsada la propia tecla Mayús
+        final boolean conMayus = (metaState & KeyEvent.META_SHIFT_ON) != 0 && es.k4rnyx.totalkey.TeclasPC.INSTANCE.esMovimiento(keyCode);
+        if (conMayus) sendOneKeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_SHIFT_LEFT, metaState);
         final long eventTime = SystemClock.uptimeMillis();
         mConnection.sendKeyEvent(new KeyEvent(eventTime, eventTime,
                 KeyEvent.ACTION_DOWN, keyCode, 0, metaState, KeyCharacterMap.VIRTUAL_KEYBOARD, 0,
                 KeyEvent.FLAG_SOFT_KEYBOARD | KeyEvent.FLAG_KEEP_TOUCH_MODE));
         mConnection.sendKeyEvent(new KeyEvent(SystemClock.uptimeMillis(), eventTime,
                 KeyEvent.ACTION_UP, keyCode, 0, metaState, KeyCharacterMap.VIRTUAL_KEYBOARD, 0,
+                KeyEvent.FLAG_SOFT_KEYBOARD | KeyEvent.FLAG_KEEP_TOUCH_MODE));
+        if (conMayus) sendOneKeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_SHIFT_LEFT, metaState & ~KeyEvent.META_SHIFT_MASK);
+    }
+
+    private void sendOneKeyEvent(final int action, final int keyCode, final int metaState) {
+        final long now = SystemClock.uptimeMillis();
+        mConnection.sendKeyEvent(new KeyEvent(now, now, action, keyCode, 0, metaState, KeyCharacterMap.VIRTUAL_KEYBOARD, 0,
                 KeyEvent.FLAG_SOFT_KEYBOARD | KeyEvent.FLAG_KEEP_TOUCH_MODE));
     }
 

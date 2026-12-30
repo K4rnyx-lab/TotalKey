@@ -1,0 +1,45 @@
+{
+ "titulo": "TotalKey, prueba 1: lista de pruebas",
+ "sub": "Para el móvil Galaxy A55 · versión 0.1.0",
+ "intro": [
+  "Escribe en el recuadro amarillo **«bien»**, o lo que falla, lo que cambiarías o lo que se te ocurra.",
+  "Puedes parar en cualquier bloque y mandarme el documento a medias. Los recuadros vacíos cuentan como sin probar.",
+  "Tu Gboard sigue instalado: puedes volver a él cuando quieras con el botoncito de teclado que sale abajo a la derecha al escribir."
+ ],
+ "bloques": [
+  {"titulo": "Instalar y activar", "pruebas": [
+   ["Abre **TotalKey-prueba-1.apk** y pulsa **Instalar**.", "Se instala. Si Android avisa de que es de origen desconocido, dale permiso."],
+   ["Abre **TotalKey** desde el menú de aplicaciones y sigue sus pasos: activarlo en la lista de teclados y elegirlo.", "Android avisa de que un teclado puede ver lo que escribes: sale con cualquier teclado. TotalKey no tiene permiso de Internet."],
+   ["Abre una nota o un mensaje y toca para escribir.", "Sale TotalKey con el fondo oscuro, la fila de números y los símbolos en las esquinas."]
+  ]},
+  {"titulo": "Escribir", "pruebas": [
+   ["Escribe un par de frases como siempre.", "Las teclas tienen buen tamaño y aciertas igual que con Gboard."],
+   ["Mira la barra de arriba mientras escribes y toca una palabra.", "Salen tres sugerencias y la que tocas se pone sola."],
+   ["Escribe una palabra con una falta y pulsa espacio.", "La corrige o te propone la buena."],
+   ["Mantén el dedo en la **a**, la **n** o la **e**.", "Sale el símbolo de la esquina y las letras con tilde."],
+   ["Mantén el dedo en la **coma**.", "Salen los emoticonos y el portapapeles."],
+   ["Toca **?123**, después **=\\<** y vuelve con **ABC**.", "Están los mismos símbolos que en Gboard."],
+   ["Mira la letra de las teclas.", "Es la que tienes puesta en el móvil (Cool Jazz). Si no lo es, dímelo."]
+  ]},
+  {"titulo": "Teclas de PC", "pruebas": [
+   ["Toca el botón **PC** de arriba a la derecha.", "Salen tres filas azuladas y el botón se pone azul. Las letras no cambian de tamaño."],
+   ["Escribe algo y usa las flechas, **Inicio**, **Fin** y **Supr**.", "El cursor se mueve y Supr borra hacia delante."],
+   ["Toca **Ctrl** y después la **a**. Después **Ctrl** y la **c**.", "Ctrl se queda azul hasta la tecla siguiente. Selecciona todo y copia."],
+   ["Toca **Mayús** y después una flecha.", "Selecciona el texto."],
+   ["Pon el móvil tumbado con las teclas de PC a la vista.", "Esc, F1 a F12, Insert y Supr ocupan el sitio de los números, y el resto va junto al espacio."],
+   ["Toca **PC** otra vez.", "Se esconden y vuelve el teclado normal."]
+  ]},
+  {"titulo": "Herramientas", "nota": "Se abren con el botón de los cuadraditos, arriba a la izquierda.", "pruebas": [
+   ["Toca los **cuadraditos**.", "Las doce casillas ocupan el sitio de las teclas y las sugerencias siguen arriba. Se cierra con el mismo botón."],
+   ["Entra en **Tema** y prueba varios.", "Cambia en el momento. Dime cuál te gusta y si alguno se lee mal."],
+   ["Entra en **Tamaño** y sube o baja las teclas y la letra.", "Cambian en el momento. Escribe aquí el porcentaje con el que te quedas."],
+   ["Prueba **Una mano, partido, flotante** y vuelve a **Normal**.", "Cada una coloca el teclado como dice."],
+   ["Prueba **Portapapeles**, **Copiar y mover**, **Emoticonos**, **Deshacer** y **Rehacer**.", "Cada una hace lo que dice."],
+   ["Prueba **Dictar**.", "Abre el dictado de Google, si está activado en el móvil. Si no, sale un aviso."]
+  ]},
+  {"titulo": "Para terminar", "pruebas": [
+   ["Úsalo un día con WhatsApp, el correo y el navegador.", "Apunta lo que eches de menos de Gboard."],
+   ["Mira el icono de la aplicación.", "Dime si te gusta o prefieres que te dibuje otros."]
+  ]}
+ ]
+}

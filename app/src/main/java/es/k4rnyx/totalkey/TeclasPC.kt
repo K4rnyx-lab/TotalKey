@@ -12,6 +12,7 @@ import android.graphics.Paint
 import android.graphics.Typeface
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
+import android.view.KeyEvent
 import android.widget.TextView
 import androidx.core.content.edit
 import androidx.core.graphics.ColorUtils
@@ -79,6 +80,15 @@ object TeclasPC {
     fun mueveElCursor(codigo: Int) = when (codigo) {
         KeyCode.ARROW_LEFT, KeyCode.ARROW_UP, KeyCode.ARROW_DOWN, KeyCode.ARROW_RIGHT,
         KeyCode.MOVE_START_OF_LINE, KeyCode.MOVE_END_OF_LINE, KeyCode.PAGE_UP, KeyCode.PAGE_DOWN -> true
+        else -> false
+    }
+
+    /** Verdadero desde que se pulsa Mayús + flecha hasta que se pulsa otra cosa. */
+    @JvmField var seleccionando = false
+
+    fun esMovimiento(teclaAndroid: Int) = when (teclaAndroid) {
+        KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN,
+        KeyEvent.KEYCODE_MOVE_HOME, KeyEvent.KEYCODE_MOVE_END, KeyEvent.KEYCODE_PAGE_UP, KeyEvent.KEYCODE_PAGE_DOWN -> true
         else -> false
     }
 
