@@ -10,11 +10,11 @@ android {
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "helium314.keyboard"
+        applicationId = "es.k4rnyx.totalkey"
         minSdk = 21
         targetSdk = 37
-        versionCode = 4201
-        versionName = "4.2"
+        versionCode = 1
+        versionName = "0.1.0"
         ndk {
             abiFilters.clear()
             abiFilters.addAll(listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64"))
@@ -28,6 +28,8 @@ android {
             isShrinkResources = false
             isDebuggable = false
             isJniDebuggable = false
+            // con la clave local de quien compila (~/.android), que nunca está en el repositorio
+            signingConfig = signingConfigs.getByName("debug")
         }
         create("nouserlib") { // same as release, but does not allow the user to provide a library
             isMinifyEnabled = true
@@ -66,7 +68,7 @@ android {
             }
             variant.outputs.forEach { output ->
                 if (output is com.android.build.api.variant.impl.VariantOutputImpl) {
-                    output.outputFileName = "HeliBoard_${defaultConfig.versionName}-${variant.buildType}.apk"
+                    output.outputFileName = "TotalKey-${defaultConfig.versionName}-${variant.buildType}.apk"
                 }
             }
         }
@@ -83,7 +85,7 @@ android {
             path = File("src/main/jni/Android.mk")
         }
     }
-    ndkVersion = "28.0.13004108"
+    ndkVersion = "28.2.13676358"
 
     packaging {
         jniLibs {
@@ -112,6 +114,8 @@ android {
     namespace = "helium314.keyboard.latin"
     lint {
         abortOnError = true
+        // el propio lint se rompe al analizar KeyboardParser.kt (fallo de la herramienta, ya con HeliBoard sin tocar)
+        checkReleaseBuilds = false
     }
 }
 

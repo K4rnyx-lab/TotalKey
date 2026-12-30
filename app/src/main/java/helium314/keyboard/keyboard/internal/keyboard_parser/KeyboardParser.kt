@@ -2,6 +2,7 @@
 package helium314.keyboard.keyboard.internal.keyboard_parser
 
 import android.content.Context
+import es.k4rnyx.totalkey.TeclasPC
 import android.content.res.Configuration
 import helium314.keyboard.latin.utils.Log
 import helium314.keyboard.keyboard.Key
@@ -42,6 +43,9 @@ class KeyboardParser(private val params: KeyboardParams, private val context: Co
         params.mId.element.isAlphaOrSymbol -> Key.LABEL_FLAGS_DISABLE_HINT_LABEL
         else -> 0
     }
+
+    /** TotalKey: filas de teclas de PC puestas encima de las demás */
+    private var pcRows = 0
 
     fun parseLayout(): ArrayList<ArrayList<KeyParams>> {
         params.readAttributes(context, null)
@@ -85,8 +89,17 @@ class KeyboardParser(private val params: KeyboardParams, private val context: Co
             keysInRows.forEachIndexed { i, row ->
                 row.forEach { it.mHeight *= if (i == keysInRows.lastIndex) bottomRowScale else otherRowScale }
             }
+            if (pcRows > 0) {
+                // las filas de PC son algo más bajas; el resto conserva su tamaño (el alto total ya cuenta con ellas)
+                val normal = keysInRows.size / (keysInRows.size - pcRows + pcRows * TeclasPC.ALTO_FILA)
+                keysInRows.forEachIndexed { i, row ->
+                    row.forEach { it.mHeight *= if (i < pcRows) normal * TeclasPC.ALTO_FILA else normal }
+                }
+            }
         }
 
+        if (params.mId.pcKeysEnabled && params.mId.element.isAlphaOrSymbol)
+            TeclasPC.marca(keysInRows)
         return keysInRows
     }
 
@@ -109,11 +122,19 @@ class KeyboardParser(private val params: KeyboardParams, private val context: Co
                     if (Settings.getValues().mShowNumberRowHints) 0 else Key.LABEL_FLAGS_DISABLE_HINT_LABEL
             baseKeys.add(0, numberRow.mapTo(mutableListOf()) { it.copy(newLabelFlags = newLabelFlags) })
         }
+        val pcMode = if (element.isAlphaOrSymbol) TeclasPC.modo(params.mId, context.resources) else TeclasPC.Modo.NINGUNO
+        if (pcMode == TeclasPC.Modo.EN_LUGAR_DE_NUMEROS && params.mId.numberRowEnabled)
+            baseKeys.removeAt(0)
         if (!params.mAllowRedundantPopupKeys)
             params.baseKeys = baseKeys.flatMap { row -> row.map { it.toKeyParams(params) } }
 
         val allFunctionalKeys = LayoutParser.parseLayout(LayoutType.FUNCTIONAL, params, context)
+        val conIntro = allFunctionalKeys.last().any { it.label == KeyLabel.ACTION }
+        TeclasPC.filaDeAbajo(pcMode, context, conIntro)?.let { allFunctionalKeys[allFunctionalKeys.lastIndex] = it }
         adjustBottomFunctionalRowAndBaseKeys(allFunctionalKeys, baseKeys)
+        val pcKeys = TeclasPC.filasDeArriba(pcMode, context)
+        baseKeys.addAll(0, pcKeys)
+        pcRows = if (pcMode == TeclasPC.Modo.EN_LUGAR_DE_NUMEROS && params.mId.numberRowEnabled) 0 else pcKeys.size
 
         if (allFunctionalKeys.none { it.singleOrNull()?.isKeyPlaceholder() == true })
             // add a placeholder so splitAt does what we really want
@@ -135,7 +156,7 @@ class KeyboardParser(private val params: KeyboardParams, private val context: Co
             }
 
             // build list of functional keys of same size as baseKeys
-            val functionalKeysFromTop = functionalKeysTop.getOrNull(i) ?: emptyList()
+            val functionalKeysFromTop = functionalKeysTop.getOrNull(i - pcKeys.size) ?: emptyList()
             val functionalKeysFromBottom = functionalKeysBottom.getOrNull(i - bottomIndexOffset) ?: emptyList()
             functionalKeys.add(getFunctionalKeysBySide(functionalKeysFromTop, functionalKeysFromBottom))
 

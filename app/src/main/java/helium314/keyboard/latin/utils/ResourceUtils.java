@@ -73,7 +73,10 @@ public final class ResourceUtils {
             return settingsValues.mFloatingHeight;
         }
         int defaultKeyboardHeight = getDefaultKeyboardHeight(res, settingsValues.mShowsNumberRow);
-        return (int)(defaultKeyboardHeight * settingsValues.mKeyboardHeightScale);
+        final float pc = es.k4rnyx.totalkey.TeclasPC.INSTANCE.factorDeAlto(settingsValues, res);
+        // nunca más de dos tercios de la pantalla, para que se vea lo que se escribe
+        return (int)Math.min(defaultKeyboardHeight * settingsValues.mKeyboardHeightScale * pc,
+                Math.max(defaultKeyboardHeight * settingsValues.mKeyboardHeightScale, res.getDisplayMetrics().heightPixels * 0.62f));
     }
 
     public static int getDefaultKeyboardHeight(final Resources res, final boolean showsNumberRow) {

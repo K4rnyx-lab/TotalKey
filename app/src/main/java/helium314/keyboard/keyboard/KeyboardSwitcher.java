@@ -67,6 +67,7 @@ public final class KeyboardSwitcher {
 
     private InputView mCurrentInputView;
     private KeyboardWrapperView mKeyboardViewWrapper;
+    private es.k4rnyx.totalkey.PanelHerramientas mHerramientas;
     private View mMainKeyboardFrame;
     private MainKeyboardView mKeyboardView;
     private EmojiPalettesView mEmojiPalettesView;
@@ -346,6 +347,21 @@ public final class KeyboardSwitcher {
         reloadKeyboard();
     }
 
+    /** TotalKey: abre o cierra el panel de los cuadraditos, que ocupa el sitio de las teclas */
+    public void alternaHerramientas() {
+        if (mCurrentInputView == null) return;
+        if (mHerramientas.getVisibility() == View.VISIBLE) {
+            mHerramientas.cierra();
+            return;
+        }
+        if (isShowingEmojiPalettes() || isShowingClipboardHistory()) resetKeyboardStateToAlphabet();
+        mHerramientas.abre(mLatinIME);
+    }
+
+    public void cierraHerramientas() {
+        if (mCurrentInputView != null) mHerramientas.cierra();
+    }
+
     public void toggleSplitKeyboardMode() {
         final Settings settings = Settings.getInstance();
         settings.writeSplitKeyboardEnabled(
@@ -555,6 +571,7 @@ public final class KeyboardSwitcher {
 
         mKeyboardViewWrapper = mCurrentInputView.findViewById(R.id.keyboard_view_wrapper);
         mKeyboardViewWrapper.setKeyboardActionListener(mLatinIME.mKeyboardActionListener);
+        mHerramientas = mCurrentInputView.findViewById(R.id.tk_herramientas);
         mKeyboardView = mCurrentInputView.findViewById(R.id.keyboard_view);
         mKeyboardView.setHardwareAcceleratedDrawingEnabled(isHardwareAcceleratedDrawingEnabled);
         mKeyboardView.setKeyboardActionListener(mLatinIME.mKeyboardActionListener);
@@ -652,6 +669,7 @@ public final class KeyboardSwitcher {
             // @see #getVisibleKeyboardView() and
             // @see LatinIME#onComputeInset(android.inputmethodservice.InputMethodService.Insets)
             mKeyboardView.setVisibility(View.GONE);
+            mHerramientas.cierra();
             mSuggestionStripView.setVisibility(View.GONE);
             mStripContainer.setVisibility(getSecondaryStripVisibility());
             mClipboardStripScrollView.setVisibility(View.GONE);
@@ -672,6 +690,7 @@ public final class KeyboardSwitcher {
             // @see #getVisibleKeyboardView() and
             // @see LatinIME#onComputeInset(android.inputmethodservice.InputMethodService.Insets)
             mKeyboardView.setVisibility(View.GONE);
+            mHerramientas.cierra();
             mEmojiTabStripView.setVisibility(View.GONE);
             mSuggestionStripView.setVisibility(View.GONE);
             mStripContainer.setVisibility(getSecondaryStripVisibility());
@@ -765,6 +784,9 @@ public final class KeyboardSwitcher {
             Keyboard newKeyboard = mKeyboardLayoutSet.getKeyboard(keyboardElement);
             keyboardView.setKeyboard(newKeyboard);
             mCurrentInputView.setKeyboardTopPadding(newKeyboard.mTopPadding);
+            if (mLatinIME.mKeyboardActionListener instanceof KeyboardActionListenerImpl escucha) escucha.repintaEnganchadas();
+            if (mSuggestionStripView != null) mSuggestionStripView.actualizaBotonPc();
+            mHerramientas.alCambiarElTeclado(mLatinIME, newKeyboard.mOccupiedHeight);
             keyboardView.setKeyPreviewPopupEnabled(currentSettingsValues.mKeyPreviewPopupOn);
             keyboardView.updateShortcutKey(mRichImm.isShortcutImeReady());
             boolean subtypeChanged = (oldKeyboard == null) || !newKeyboard.mId.getSubtype().equals(oldKeyboard.mId.getSubtype());

@@ -36,6 +36,12 @@
             android:id="@+id/clipboard_history_view"
             layout="@layout/clipboard_history_view" />
 
+        <es.k4rnyx.totalkey.PanelHerramientas
+            android:id="@+id/tk_herramientas"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:visibility="gone" />
+
         <ImageButton
             android:id="@+id/btn_stop_one_handed_mode"
             android:contentDescription="@string/label_stop_onehanded_mode_key"
@@ -65,7 +71,7 @@
 
         <ImageView
             android:id="@+id/backgroundGatheringIndicator"
-            android:visibility="visible"
+            android:visibility="gone"
             android:layout_width="16dp"
             android:layout_height="16dp"
             android:src="@drawable/btn_keyboard_key_action_normal_lxx_base"

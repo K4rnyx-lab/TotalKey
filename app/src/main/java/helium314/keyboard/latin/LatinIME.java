@@ -1735,6 +1735,11 @@ public class LatinIME extends InputMethodService implements
     }
 
     void launchSettings() {
+        launchSettings(null);
+    }
+
+    /** TotalKey: abre los ajustes directamente en una pantalla */
+    public void launchSettings(@Nullable final String destino) {
         mInputLogic.commitTyped(mSettings.getCurrent(), LastComposedWord.NOT_A_SEPARATOR);
         requestHideSelf(0);
         final MainKeyboardView mainKeyboardView = mKeyboardSwitcher.getMainKeyboardView();
@@ -1743,6 +1748,7 @@ public class LatinIME extends InputMethodService implements
         }
         final Intent intent = new Intent();
         intent.setClass(LatinIME.this, SettingsActivity2.class);
+        if (destino != null) intent.putExtra("destino", destino);
         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK
                 | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED
                 | Intent.FLAG_ACTIVITY_CLEAR_TOP);

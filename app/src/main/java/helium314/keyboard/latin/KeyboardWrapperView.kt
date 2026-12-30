@@ -138,6 +138,7 @@ class KeyboardWrapperView @JvmOverloads constructor(
 
         val isLeftGravity = oneHandedGravity == Gravity.LEFT
         val width = right - left
+        findViewById<View>(R.id.tk_herramientas)?.let { it.layout(0, 0, width, it.measuredHeight) }
         val keyboardView = KeyboardSwitcher.getInstance().visibleKeyboardView
         val spareWidth = width - keyboardView.measuredWidth
 

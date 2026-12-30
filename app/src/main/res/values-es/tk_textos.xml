@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TotalKey. Copyright (C) 2026 KnX. SPDX-License-Identifier: GPL-3.0-only -->
+<resources>
+    <string name="tk_pc">PC</string>
+    <string name="tk_pc_descripcion">Enseñar o esconder las teclas de PC</string>
+    <string name="tk_esc">Esc</string>
+    <string name="tk_supr">Supr</string>
+    <string name="tk_insert">Insert</string>
+    <string name="tk_inicio">Inicio</string>
+    <string name="tk_fin">Fin</string>
+    <string name="tk_repag">Re Pág</string>
+    <string name="tk_avpag">Av Pág</string>
+    <string name="tk_ajustes">Ajustes</string>
+    <string name="tk_portapapeles">Portapapeles</string>
+    <string name="tk_copiar_y_mover">Copiar y mover</string>
+    <string name="tk_emoticonos">Emoticonos</string>
+    <string name="tk_deshacer">Deshacer</string>
+    <string name="tk_rehacer">Rehacer</string>
+    <string name="tk_dictar">Dictar</string>
+    <string name="tk_diccionario">Diccionario</string>
+    <string name="tk_tema">Tema</string>
+    <string name="tk_tamano">Tamaño</string>
+    <string name="tk_idioma">Idioma</string>
+    <string name="tk_posicion">Una mano, partido, flotante</string>
+    <string name="tk_volver">Volver</string>
+    <string name="tk_sin_dictado">En este aparato no hay ningún dictado por voz instalado</string>
+    <string name="tk_tema_sistema">Según el sistema</string>
+    <string name="tk_tema_claro">Claro</string>
+    <string name="tk_tema_oscuro">Oscuro</string>
+    <string name="tk_tema_negro">Negro</string>
+    <string name="tk_tema_azul">Azul</string>
+    <string name="tk_tema_violeta">Violeta</string>
+    <string name="tk_tema_rosa">Rosa</string>
+    <string name="tk_tema_arena">Arena</string>
+    <string name="tk_tema_bosque">Bosque</string>
+    <string name="tk_tema_chocolate">Chocolate</string>
+    <string name="tk_tema_foto">Foto y más</string>
+    <string name="tk_teclas_menos">Teclas más bajas</string>
+    <string name="tk_teclas">Teclas</string>
+    <string name="tk_teclas_mas">Teclas más altas</string>
+    <string name="tk_como_al_principio">Como al principio</string>
+    <string name="tk_letra_menos">Letra más pequeña</string>
+    <string name="tk_letra">Letra</string>
+    <string name="tk_letra_mas">Letra más grande</string>
+    <string name="tk_pos_normal">Normal</string>
+    <string name="tk_pos_una_mano">Una mano</string>
+    <string name="tk_pos_partido">Partido</string>
+    <string name="tk_pos_flotante">Flotante</string>
+    <string name="tk_mas_idiomas">Más idiomas</string>
+    <string name="tk_creado_por">Creado por</string>
+    <string name="tk_basado_en">Basado en</string>
+</resources>

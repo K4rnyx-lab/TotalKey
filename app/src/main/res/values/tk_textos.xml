@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TotalKey. Copyright (C) 2026 KnX. SPDX-License-Identifier: GPL-3.0-only -->
+<resources>
+    <string name="tk_pc">PC</string>
+    <string name="tk_pc_descripcion">Show or hide the PC keys</string>
+    <string name="tk_esc">Esc</string>
+    <string name="tk_supr">Del</string>
+    <string name="tk_insert">Insert</string>
+    <string name="tk_inicio">Home</string>
+    <string name="tk_fin">End</string>
+    <string name="tk_repag">Pg Up</string>
+    <string name="tk_avpag">Pg Dn</string>
+    <string name="tk_ajustes">Settings</string>
+    <string name="tk_portapapeles">Clipboard</string>
+    <string name="tk_copiar_y_mover">Copy and move</string>
+    <string name="tk_emoticonos">Emoji</string>
+    <string name="tk_deshacer">Undo</string>
+    <string name="tk_rehacer">Redo</string>
+    <string name="tk_dictar">Dictate</string>
+    <string name="tk_diccionario">Dictionary</string>
+    <string name="tk_tema">Theme</string>
+    <string name="tk_tamano">Size</string>
+    <string name="tk_idioma">Language</string>
+    <string name="tk_posicion">One hand, split, floating</string>
+    <string name="tk_volver">Back</string>
+    <string name="tk_sin_dictado">No voice typing is installed on this device</string>
+    <string name="tk_tema_sistema">Same as system</string>
+    <string name="tk_tema_claro">Light</string>
+    <string name="tk_tema_oscuro">Dark</string>
+    <string name="tk_tema_negro">Black</string>
+    <string name="tk_tema_azul">Blue</string>
+    <string name="tk_tema_violeta">Violet</string>
+    <string name="tk_tema_rosa">Pink</string>
+    <string name="tk_tema_arena">Sand</string>
+    <string name="tk_tema_bosque">Forest</string>
+    <string name="tk_tema_chocolate">Chocolate</string>
+    <string name="tk_tema_foto">Photo and more</string>
+    <string name="tk_teclas_menos">Smaller keys</string>
+    <string name="tk_teclas">Keys</string>
+    <string name="tk_teclas_mas">Bigger keys</string>
+    <string name="tk_como_al_principio">As at first</string>
+    <string name="tk_letra_menos">Smaller letters</string>
+    <string name="tk_letra">Letters</string>
+    <string name="tk_letra_mas">Bigger letters</string>
+    <string name="tk_pos_normal">Normal</string>
+    <string name="tk_pos_una_mano">One hand</string>
+    <string name="tk_pos_partido">Split</string>
+    <string name="tk_pos_flotante">Floating</string>
+    <string name="tk_mas_idiomas">More languages</string>
+    <string name="tk_creado_por">Created by</string>
+    <string name="tk_basado_en">Based on</string>
+</resources>

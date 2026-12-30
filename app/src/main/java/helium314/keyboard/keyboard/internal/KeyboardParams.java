@@ -245,7 +245,8 @@ public class KeyboardParams {
             mRelativeVerticalGap = keyboardAttr.getFraction(
                     R.styleable.Keyboard_verticalGap, 1, 1, 0) * sv.mKeyGapScale;
             mHorizontalGap = (int) (mRelativeHorizontalGap * width);
-            mVerticalGap = (int) (mRelativeVerticalGap * height);
+            // TotalKey: con las filas de PC el teclado es más alto, pero la separación entre teclas ha de ser la misma
+            mVerticalGap = (int) (mRelativeVerticalGap * height / es.k4rnyx.totalkey.TeclasPC.INSTANCE.factorDeAlto(sv, context.getResources()));
 
             mBaseHeight = mOccupiedHeight - mTopPadding - mBottomPadding + mVerticalGap;
             mDefaultRowHeight = ResourceUtils.getDimensionOrFraction(keyboardAttr,

@@ -152,6 +152,8 @@ public final class Settings implements SharedPreferences.OnSharedPreferenceChang
     public static final String PREF_ONE_HANDED_SCALE_PREFIX = "one_handed_mode_scale";
 
     public static final String PREF_SHOW_NUMBER_ROW = "show_number_row";
+    /** TotalKey: teclas de PC a la vista (Esc, F1-F12, Ctrl, flechas...) */
+    public static final String PREF_SHOW_PC_KEYS = "show_pc_keys";
     public static final String PREF_SHOW_NUMBER_ROW_IN_SYMBOLS = "show_number_row_in_symbols";
     public static final String PREF_LOCALIZED_NUMBER_ROW = "localized_number_row";
     public static final String PREF_SHOW_NUMBER_ROW_HINTS = "show_number_row_hints";
@@ -354,7 +356,7 @@ public final class Settings implements SharedPreferences.OnSharedPreferenceChang
     }
 
     public static ToolbarMode readToolbarMode(final SharedPreferences prefs) {
-        return ToolbarMode.valueOf(prefs.getString(PREF_TOOLBAR_MODE, Defaults.PREF_TOOLBAR_MODE));
+        return ToolbarMode.EXPANDABLE; // TotalKey: sugerencias siempre a la vista y herramientas en su panel
     }
 
     public static KeyboardActionListener.SwipeAction readHorizontalSpaceSwipe(SharedPreferences prefs) {

@@ -57,7 +57,7 @@ fun AboutScreen(
         SettingsWithoutKey.LICENSE,
         SettingsWithoutKey.HIDDEN_FEATURES,
         SettingsWithoutKey.GITHUB_WIKI,
-        SettingsWithoutKey.COMMUNITY_LINKS,
+        SettingsWithoutKey.TOTALKEY_BASE,
         SettingsWithoutKey.GITHUB,
         SettingsWithoutKey.SAVE_LOG,
     )
@@ -72,7 +72,7 @@ fun createAboutSettings(context: Context) = listOf(
     Setting(context, SettingsWithoutKey.APP, R.string.english_ime_name, R.string.app_slogan) {
         Preference(
             name = it.title,
-            description = it.description,
+            description = "${stringResource(R.string.tk_creado_por)} KnX & Claude (Anthropic)\nCopyright © 2026 KnX",
             onClick = { },
             icon = R.mipmap.ic_launcher_round
         )
@@ -161,6 +161,15 @@ fun createAboutSettings(context: Context) = listOf(
             icon = R.drawable.ic_settings_about_community
         )
      },
+    Setting(context, SettingsWithoutKey.TOTALKEY_BASE, R.string.tk_basado_en) {
+        val ctx = LocalContext.current
+        Preference(
+            name = it.title,
+            description = "HeliBoard 4.2 (Helium314 & contributors), OpenBoard, Android Open Source Project",
+            onClick = { ctx.startActivity(Intent(Intent.ACTION_VIEW, Links.HELIBOARD.toUri())) },
+            icon = R.drawable.ic_settings_about_community
+        )
+    },
     Setting(context, SettingsWithoutKey.GITHUB, R.string.about_github_link) {
         val ctx = LocalContext.current
         Preference(

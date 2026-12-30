@@ -155,7 +155,7 @@ private constructor(val themeId: Int, @JvmField val mStyleId: Int) {
                 THEME_LIGHT -> DefaultColors(
                     themeStyle,
                     hasBorders,
-                    ContextCompat.getColor(context, R.color.gesture_trail_color_lxx_light),
+                    "#1A73E8".toColorInt(),
                     ContextCompat.getColor(context, R.color.keyboard_background_lxx_light_border),
                     ContextCompat.getColor(context, R.color.key_background_normal_lxx_light_border),
                     ContextCompat.getColor(context, R.color.key_background_functional_lxx_light_border),
@@ -167,13 +167,13 @@ private constructor(val themeId: Int, @JvmField val mStyleId: Int) {
                 THEME_DARK -> DefaultColors(
                     themeStyle,
                     hasBorders,
-                    ContextCompat.getColor(context, R.color.gesture_trail_color_lxx_dark),
-                    "#263238".toColorInt(),
-                    "#364248".toColorInt(),
-                    "#2d393f".toColorInt(),
-                    "#364248".toColorInt(),
-                    ContextCompat.getColor(context, R.color.key_text_color_lxx_dark),
-                    ContextCompat.getColor(context, R.color.key_hint_letter_color_lxx_dark),
+                    "#5e97f6".toColorInt(),
+                    "#292d31".toColorInt(),
+                    "#4a4d4f".toColorInt(),
+                    "#373b3f".toColorInt(),
+                    "#4a4d4f".toColorInt(),
+                    Color.WHITE,
+                    "#c9ccd0".toColorInt(),
                     keyboardBackground = backgroundImage
                 )
                 THEME_HOLO_WHITE -> DefaultColors(
@@ -205,11 +205,11 @@ private constructor(val themeId: Int, @JvmField val mStyleId: Int) {
                 THEME_BLACK -> DefaultColors(
                     themeStyle,
                     hasBorders,
-                    ContextCompat.getColor(context, R.color.gesture_trail_color_lxx_dark),
+                    "#5e97f6".toColorInt(),
                     ContextCompat.getColor(context, R.color.background_amoled_black),
-                    ContextCompat.getColor(context, R.color.background_amoled_dark),
-                    ContextCompat.getColor(context, R.color.background_amoled_dark),
-                    ContextCompat.getColor(context, R.color.background_amoled_dark),
+                    "#26282b".toColorInt(),
+                    "#17191b".toColorInt(),
+                    "#26282b".toColorInt(),
                     ContextCompat.getColor(context, R.color.key_text_color_lxx_dark),
                     ContextCompat.getColor(context, R.color.key_hint_letter_color_lxx_dark),
                     keyboardBackground = backgroundImage

@@ -1,0 +1,209 @@
+// TotalKey. Creado por KnX & Claude (Anthropic). Copyright (C) 2026 KnX.
+// SPDX-License-Identifier: GPL-3.0-only
+package es.k4rnyx.totalkey
+
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.view.MotionEvent
+import android.view.View
+import android.view.ViewGroup
+import android.widget.TextView
+import androidx.core.content.edit
+import helium314.keyboard.ShadowInputMethodService
+import helium314.keyboard.keyboard.Key
+import helium314.keyboard.keyboard.KeyboardElement
+import helium314.keyboard.keyboard.KeyboardSwitcher
+import helium314.keyboard.keyboard.KeyboardTheme
+import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode
+import helium314.keyboard.latin.LatinIME
+import helium314.keyboard.latin.R
+import helium314.keyboard.latin.SuggestedWords
+import helium314.keyboard.latin.settings.Settings
+import helium314.keyboard.latin.suggestions.SuggestionStripView
+import helium314.keyboard.latin.utils.prefs
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowLooper
+import java.io.File
+import kotlin.math.abs
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+/** Con CAPTURAS=/carpeta guarda además cómo se ve. */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(shadows = [ShadowInputMethodService::class], qualifiers = TotalKeyTest.MOVIL)
+class TotalKeyTest {
+    private val switcher = KeyboardSwitcher.getInstance()
+    private lateinit var ime: LatinIME
+    private lateinit var vista: View
+
+    private fun abre(tema: String = KeyboardTheme.THEME_DARK) {
+        val app = RuntimeEnvironment.getApplication()
+        shadowOf(app).grantPermissions(app.packageName + ".DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION") // Android 6 en Robolectric
+        ime = Robolectric.setupService(LatinIME::class.java)
+        ime.prefs().edit { remove(Settings.PREF_SHOW_PC_KEYS); putString(Settings.PREF_THEME_COLORS, tema) }
+        switcher.setThemeNeedsReload()
+        vista = switcher.onCreateInputView(ime, false)
+        ime.setInputView(vista)
+        switcher.reloadMainKeyboard()
+        ShadowLooper.idleMainLooper()
+        coloca()
+    }
+
+    private fun coloca() {
+        fun todas(v: View) { // fuera de una ventana de verdad los avisos de recolocar no suben solos
+            v.forceLayout()
+            if (v is ViewGroup) for (i in 0 until v.childCount) todas(v.getChildAt(i))
+        }
+        todas(vista)
+        val dm = ime.resources.displayMetrics
+        vista.measure(View.MeasureSpec.makeMeasureSpec(dm.widthPixels, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(dm.heightPixels, View.MeasureSpec.AT_MOST))
+        vista.layout(0, 0, vista.measuredWidth, vista.measuredHeight)
+    }
+
+    private fun captura(nombre: String) {
+        coloca()
+        val dir = System.getenv("CAPTURAS") ?: return
+        val b = Bitmap.createBitmap(vista.width, vista.height, Bitmap.Config.ARGB_8888)
+        textos(vista).forEach { it.onPreDraw() } // en una ventana de verdad lo hace Android: centra los textos de una línea
+        vista.draw(Canvas(b))
+        File(dir, "$nombre.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    private fun pon(code: Int) {
+        ime.mKeyboardActionListener.onCodeInput(code, -2, -2, false)
+        ShadowLooper.idleMainLooper()
+    }
+
+    private fun toca(code: Int) {
+        val k = switcher.keyboard!!.getKey(code)!!
+        for (a in listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP))
+            switcher.mainKeyboardView.onTouchEvent(MotionEvent.obtain(0, 0, a, k.x + k.width / 2f, k.y + k.height / 2f, 0))
+    }
+
+    private fun filas() = switcher.keyboard!!.sortedKeys.groupBy { it.y }.toSortedMap().values.toList()
+    private fun boton() = vista.findViewById<TextView>(R.id.tk_boton_pc)
+    private fun panel() = vista.findViewById<PanelHerramientas>(R.id.tk_herramientas)
+
+    private fun textos(v: View): List<TextView> =
+        if (v is ViewGroup) (0 until v.childCount).flatMap { textos(v.getChildAt(it)) } else listOfNotNull(v as? TextView)
+
+    private fun casilla(texto: Int) = textos(panel()).first { it.text == ime.getString(texto) }.parent as View
+
+    @Config(qualifiers = MOVIL) @Test fun movilDePie() = repasa("movil-v", 3)
+    @Config(qualifiers = MOVIL_TUMBADO) @Test fun movilTumbado() = repasa("movil-h", 0)
+    @Config(qualifiers = TABLETA) @Test fun tabletaDePie() = repasa("tableta-v", 3)
+    @Config(qualifiers = TABLETA_TUMBADA) @Test fun tabletaTumbada() = repasa("tableta-h", 1)
+    @Config(qualifiers = MOVIL, sdk = [23]) @Test fun android5() = repasa("android5", 3)
+
+    private fun repasa(nombre: String, filasDeMas: Int) {
+        abre()
+        assertEquals(5, filas().size)
+        assertNull(switcher.keyboard!!.getKey(KeyCode.ESCAPE))
+        val altoDeQ = switcher.keyboard!!.getKey('q'.code)!!.height
+        assertTrue(boton().isShown || boton().visibility == View.VISIBLE)
+        captura("$nombre-1")
+        boton().performClick()
+        ShadowLooper.idleMainLooper()
+        assertEquals(5 + filasDeMas, filas().size)
+        val pc = listOf(KeyCode.ESCAPE, KeyCode.TAB, KeyCode.CTRL, KeyCode.ALT, KeyCode.INSERT, KeyCode.FORWARD_DELETE,
+            KeyCode.MOVE_START_OF_LINE, KeyCode.MOVE_END_OF_LINE, KeyCode.PAGE_UP, KeyCode.PAGE_DOWN, KeyCode.ARROW_LEFT,
+            KeyCode.ARROW_RIGHT, KeyCode.ARROW_UP, KeyCode.ARROW_DOWN) + (KeyCode.F12..KeyCode.F1)
+        for (c in pc) assertEquals(Key.BACKGROUND_TYPE_PC, assertNotNull(switcher.keyboard!!.getKey(c), "falta $c").backgroundType)
+        // ninguna tecla se sale ni se pisa con la de al lado
+        filas().forEach { f ->
+            assertTrue(f.last().x + f.last().width <= switcher.keyboard!!.mOccupiedWidth + 1)
+            f.zipWithNext { a, b -> assertTrue(a.x + a.width <= b.x + 1, "se pisan ${a.label} y ${b.label}") }
+        }
+        assertTrue(abs(switcher.keyboard!!.getKey('q'.code)!!.height - altoDeQ) <= altoDeQ / 8, "las letras cambian de alto")
+        assertNotNull(switcher.keyboard!!.sortedKeys.firstOrNull { it.backgroundType == Key.BACKGROUND_TYPE_ACTION }, "falta Intro")
+        captura("$nombre-2")
+        pon(KeyCode.CTRL)
+        assertTrue(switcher.keyboard!!.getKey(KeyCode.CTRL)!!.isLockedKey)
+        captura("$nombre-3")
+        pon(KeyCode.CTRL)
+        pon(KeyCode.SYMBOL)
+        captura("$nombre-4")
+        toca(KeyCode.SHIFT)
+        assertEquals(KeyboardElement.SYMBOLS_SHIFTED, switcher.keyboard!!.mId.element)
+        captura("$nombre-4b")
+        pon(KeyCode.ALPHA)
+        assertTrue(switcher.keyboard!!.mId.element.isAlphabet)
+        boton().performClick()
+        ShadowLooper.idleMainLooper()
+        assertEquals(5, filas().size)
+        switcher.alternaHerramientas()
+        assertEquals(View.VISIBLE, panel().visibility)
+        captura("$nombre-5")
+        // ningún rótulo del panel se corta
+        textos(panel()).forEach { t -> assertTrue(t.layout.lineCount <= 2 && t.layout.getEllipsisCount(t.layout.lineCount - 1) == 0, "no cabe ${t.text}") }
+        assertEquals(switcher.keyboard!!.mOccupiedHeight, panel().height)
+        for ((i, p) in listOf(R.string.tk_tema, R.string.tk_tamano, R.string.tk_posicion, R.string.tk_idioma).withIndex()) {
+            casilla(p).performClick()
+            captura("$nombre-${6 + i}")
+            casilla(R.string.tk_volver).performClick()
+        }
+        switcher.alternaHerramientas()
+        assertEquals(View.GONE, panel().visibility)
+    }
+
+    @Test fun escribirDaTexto() {
+        abre()
+        ShadowInputMethodService.reset()
+        toca('h'.code); toca('o'.code)
+        assertEquals("ho", ShadowInputMethodService.text)
+    }
+
+    @Test fun lasTresSugerenciasSeVenConElPanelAbierto() {
+        abre()
+        val lista = listOf("cas", "casa", "casas", "caso").mapTo(ArrayList()) {
+            SuggestedWords.SuggestedWordInfo(it, "", 1000, SuggestedWords.SuggestedWordInfo.KIND_CORRECTION, helium314.keyboard.latin.dictionary.Dictionary.DICTIONARY_USER_TYPED, 0, 0)
+        }
+        coloca()
+        vista.findViewById<SuggestionStripView>(R.id.suggestion_strip_view)
+            .setSuggestions(SuggestedWords(lista, null, lista[0], false, false, false, SuggestedWords.INPUT_STYLE_TYPING, 1), false)
+        switcher.alternaHerramientas()
+        captura("sugerencias")
+        val vistas = textos(vista).filter { it.isShown || it.width > 0 }.map { it.text.toString() }
+        for (p in listOf("casa", "casas", "caso")) assertTrue(p in vistas, "no se ve $p en $vistas")
+        assertEquals(View.VISIBLE, panel().visibility)
+    }
+
+    @Test fun ctrlSeSueltaTrasLaTecla() {
+        abre()
+        boton().performClick()
+        ShadowLooper.idleMainLooper()
+        toca(KeyCode.CTRL)
+        assertTrue(switcher.keyboard!!.getKey(KeyCode.CTRL)!!.isLockedKey)
+        toca('c'.code)
+        assertTrue(!switcher.keyboard!!.getKey(KeyCode.CTRL)!!.isLockedKey)
+    }
+
+    @Test fun temas() {
+        abre()
+        for (t in listOf(KeyboardTheme.THEME_LIGHT, KeyboardTheme.THEME_BLACK, KeyboardTheme.THEME_OCEAN, KeyboardTheme.THEME_PINK,
+                KeyboardTheme.THEME_FOREST, KeyboardTheme.THEME_VIOLETTE, KeyboardTheme.THEME_SAND, KeyboardTheme.THEME_CHOCOLATE)) {
+            abre(t)
+            boton().performClick()
+            ShadowLooper.idleMainLooper()
+            captura("tema-$t")
+        }
+    }
+
+    companion object {
+        const val MOVIL = "es-w411dp-h891dp-normal-long-notround-port-notnight-420dpi"
+        const val MOVIL_TUMBADO = "es-w891dp-h411dp-normal-long-notround-land-notnight-420dpi"
+        const val TABLETA = "es-w800dp-h1280dp-xlarge-notlong-notround-port-notnight-320dpi"
+        const val TABLETA_TUMBADA = "es-w1280dp-h800dp-xlarge-notlong-notround-land-notnight-320dpi"
+    }
+}

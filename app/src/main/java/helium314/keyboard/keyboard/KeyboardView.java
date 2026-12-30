@@ -61,6 +61,8 @@ public class KeyboardView extends View {
     private final Drawable mFunctionalKeyBackground;
     private final Drawable mActionKeyBackground;
     private final Drawable mSpacebarBackground;
+    private final Drawable mPcKeyBackground;
+    private final Drawable mPillBackground;
     private final float mSpacebarIconWidthRatio;
     private final Rect mKeyBackgroundPadding = new Rect();
     private static final float KET_TEXT_SHADOW_RADIUS_DISABLED = -1.0f;
@@ -123,6 +125,8 @@ public class KeyboardView extends View {
         else
             mActionKeyBackground = mColors.selectAndColorDrawable(keyboardViewAttr, ColorType.ACTION_KEY_BACKGROUND);
 
+        mPcKeyBackground = es.k4rnyx.totalkey.TeclasPC.INSTANCE.fondo(mColors, getResources());
+        mPillBackground = es.k4rnyx.totalkey.TeclasPC.INSTANCE.fondoPastilla(mColors);
         mSpacebarIconWidthRatio = keyboardViewAttr.getFloat(
                 R.styleable.KeyboardView_spacebarIconWidthRatio, 1.0f);
         mKeyHintLetterPadding = keyboardViewAttr.getDimension(
@@ -340,8 +344,16 @@ public class KeyboardView extends View {
         params.mAnimAlpha = Constants.Color.ALPHA_OPAQUE;
 
         if (!key.isSpacer()) {
-            final Drawable background = key.selectBackgroundDrawable(
+            Drawable background = key.selectBackgroundDrawable(
                     mKeyBackground, mFunctionalKeyBackground, mSpacebarBackground, mActionKeyBackground);
+            if (key.getBackgroundType() == Key.BACKGROUND_TYPE_PC) {
+                mPcKeyBackground.setState(background.getState());
+                background = mPcKeyBackground;
+            } else if (mPillBackground != null && key.hasFunctionalBackground()
+                    && (key.getCode() == KeyCode.SYMBOL_ALPHA || key.getCode() == KeyCode.ALPHA)) {
+                mPillBackground.setState(background.getState());
+                background = mPillBackground;
+            }
             onDrawKeyBackground(key, canvas, background);
         }
         onDrawKeyTopVisuals(key, canvas, paint, params);
@@ -390,6 +402,11 @@ public class KeyboardView extends View {
         float labelX = centerX;
         float labelBaseline = centerY;
         final String label = key.getLabel();
+        if (label != null && key.getBackgroundType() == Key.BACKGROUND_TYPE_PC) {
+            es.k4rnyx.totalkey.TeclasPC.INSTANCE.pintaTexto(canvas, paint, label, keyWidth, keyHeight,
+                    key.selectTypeface(params), key.isLockedKey(), mColors);
+            return;
+        }
         if (label != null) {
             paint.setTypeface(KeyboardTypeface.resolve(label, key.selectTypeface(params)));
             paint.setTextSize(key.selectTextSize(params) * mFontSizeMultiplier);
@@ -398,9 +415,16 @@ public class KeyboardView extends View {
 
             // Vertical label text alignment.
             labelBaseline = centerY + labelCharHeight / 2.0f;
+            final boolean conCarita = mShowsHints && es.k4rnyx.totalkey.TeclasPC.INSTANCE.llevaCarita(key);
+            final boolean baja = keyHeight < keyWidth * 0.75f;
+            if (conCarita && !baja) labelBaseline += keyHeight * 0.2f;
 
             // Horizontal label text alignment
-            if (key.isAlignLabelOffCenter() && mShowsHints) {
+            if (conCarita && baja) {
+                // tecla ancha y baja: la carita y la coma, una al lado de la otra
+                labelX = centerX + keyWidth * 0.17f;
+                paint.setTextAlign(Align.CENTER);
+            } else if (key.isAlignLabelOffCenter() && mShowsHints) {
                 // The label is placed off center of the key. Currently used only on "phone number" layout
                 // to have letter hints shown nicely. We don't want to align it off center if hints are off.
                 // use a non-negative number to avoid label starting left of the letter for high keyboard scale on holo phone layout
@@ -459,7 +483,16 @@ public class KeyboardView extends View {
         String hintLabel = key.getHintLabel();
         Drawable hintIcon = (keyboard == null || !mShowsHints || hintLabel != null) ? null
                         : key.getHintIcon(keyboard.mIconsSet, params.mAnimAlpha);
-        if (hintLabel != null && mShowsHints) {
+        final boolean conCarita = keyboard != null && mShowsHints && es.k4rnyx.totalkey.TeclasPC.INSTANCE.llevaCarita(key);
+        if (conCarita) hintIcon = keyboard.mIconsSet.getIconDrawable("emoji_normal_key");
+        if (conCarita && hintIcon != null) {
+            // TotalKey: la carita encima de la coma, como en el teclado de Google
+            final boolean baja = keyHeight < keyWidth * 0.75f;
+            final int lado = (int) (baja ? keyHeight * 0.5f : Math.min(keyWidth * 0.42f, keyHeight * 0.38f));
+            hintIcon.setColorFilter(key.selectHintTextColor(params), PorterDuff.Mode.MULTIPLY);
+            drawIcon(canvas, hintIcon, (int) ((keyWidth - lado) / 2 - (baja ? keyWidth * 0.17f : 0)),
+                    (int) (baja ? (keyHeight - lado) / 2f : keyHeight * 0.14f), lado, lado);
+        } else if (hintLabel != null && mShowsHints) {
             paint.setTextSize(key.selectHintTextSize(params) * mHintFontSizeMultiplier);
             paint.setColor(key.selectHintTextColor(params));
             // TODO: Should add a way to specify type face for hint letters
@@ -467,7 +500,7 @@ public class KeyboardView extends View {
             blendAlpha(paint, params.mAnimAlpha);
             final float labelCharHeight = TypefaceUtils.getReferenceCharHeight(paint);
             final float labelCharWidth = TypefaceUtils.getReferenceCharWidth(paint);
-            final boolean isFunctionalKeyAndRoundedStyle = mColors.getThemeStyle().equals(STYLE_ROUNDED) && key.hasFunctionalBackground();
+            final boolean isFunctionalKeyAndRoundedStyle = false; // TotalKey: solo ?123 e Intro son redondas
             final float hintX, hintBaseline;
             if (key.hasHintLabel()) {
                 // The hint label is placed just right of the key label. Used mainly on

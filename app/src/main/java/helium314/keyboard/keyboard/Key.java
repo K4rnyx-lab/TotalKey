@@ -138,6 +138,8 @@ public class Key implements Comparable<Key> {
     public static final int BACKGROUND_TYPE_FUNCTIONAL = 2;
     public static final int BACKGROUND_TYPE_ACTION = 3;
     public static final int BACKGROUND_TYPE_SPACEBAR = 4;
+    /** TotalKey: tecla de PC (Esc, F1, Ctrl...) */
+    public static final int BACKGROUND_TYPE_PC = 5;
 
     private final int mActionFlags;
     private static final int ACTION_FLAGS_IS_REPEATABLE = 0x01;
@@ -470,6 +472,7 @@ public class Key implements Comparable<Key> {
             case BACKGROUND_TYPE_FUNCTIONAL -> "functional";
             case BACKGROUND_TYPE_ACTION -> "action";
             case BACKGROUND_TYPE_SPACEBAR -> "spacebar";
+            case BACKGROUND_TYPE_PC -> "pc";
             default -> null;
         };
     }
@@ -916,6 +919,8 @@ public class Key implements Comparable<Key> {
             new KeyBackgroundState(android.R.attr.state_active),
             // 4: BACKGROUND_TYPE_SPACEBAR
             new KeyBackgroundState(),
+            // 5: BACKGROUND_TYPE_PC
+            new KeyBackgroundState(),
         };
     }
 
@@ -942,6 +947,10 @@ public class Key implements Comparable<Key> {
         final int[] state = KeyBackgroundState.STATES[mBackgroundType].getState(mPressed || mLocked);
         background.setState(state);
         return background;
+    }
+
+    public final boolean isLockedKey() {
+        return mLocked;
     }
 
     public final boolean hasActionKeyPopups() {
@@ -999,7 +1008,7 @@ public class Key implements Comparable<Key> {
         @Nullable public final String mIconName;
         @Nullable public final PopupKeySpec[] mPopupKeys;
         public final int mPopupKeysColumnAndFlags;
-        public final int mBackgroundType;
+        public int mBackgroundType; // no es final: TeclasPC lo cambia
         public final int mActionFlags;
         @Nullable public final KeyVisualAttributes mKeyVisualAttributes;
         @Nullable final OptionalAttributes mOptionalAttributes;
@@ -1191,7 +1200,7 @@ public class Key implements Comparable<Key> {
                 actionFlags |= ACTION_FLAGS_NO_KEY_PREVIEW;
             switch (mCode) {
             case KeyCode.DELETE, KeyCode.ARROW_LEFT, KeyCode.ARROW_RIGHT, KeyCode.ARROW_UP, KeyCode.ARROW_DOWN,
-                    KeyCode.WORD_LEFT, KeyCode.WORD_RIGHT, KeyCode.PAGE_UP, KeyCode.PAGE_DOWN:
+                    KeyCode.WORD_LEFT, KeyCode.WORD_RIGHT, KeyCode.PAGE_UP, KeyCode.PAGE_DOWN, KeyCode.FORWARD_DELETE:
                 // repeating is disabled if a key is configured with pop-ups
                 if (mPopupKeys == null)
                     actionFlags |= ACTION_FLAGS_IS_REPEATABLE;

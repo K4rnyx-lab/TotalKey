@@ -320,7 +320,7 @@ class ShadowInputMethodService {
         override fun performEditorAction(p0: Int): Boolean = TODO("Not yet implemented")
         override fun performContextMenuAction(p0: Int): Boolean = TODO("Not yet implemented")
         override fun clearMetaKeyStates(p0: Int): Boolean = TODO("Not yet implemented")
-        override fun reportFullscreenMode(p0: Boolean): Boolean = TODO("Not yet implemented")
+        override fun reportFullscreenMode(p0: Boolean): Boolean = true
         override fun performPrivateCommand(p0: String?, p1: Bundle?): Boolean = TODO("Not yet implemented")
         override fun getHandler(): Handler = TODO("Not yet implemented")
         override fun closeConnection() = TODO("Not yet implemented")

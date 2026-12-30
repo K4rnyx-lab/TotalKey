@@ -4,6 +4,7 @@ package helium314.keyboard.keyboard
 import android.text.InputType
 import android.util.SparseArray
 import android.view.KeyEvent
+import es.k4rnyx.totalkey.TeclasPC
 import android.view.inputmethod.InputMethodSubtype
 import androidx.core.util.forEach
 import androidx.core.view.inputmethod.EditorInfoCompat
@@ -104,6 +105,7 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
 
     override fun onCodeInput(primaryCode: Int, x: Int, y: Int, isKeyRepeat: Boolean) {
         when (primaryCode) {
+            KeyCode.PC_KEYS -> return TeclasPC.alterna(latinIME)
             KeyCode.TOGGLE_AUTOCORRECT -> return settings.toggleAutoCorrect()
             KeyCode.TOGGLE_INCOGNITO_MODE -> {
                 settings.toggleAlwaysIncognitoMode()
@@ -145,7 +147,12 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
 //            if (mkv.keyboard?.mId?.isAlphabetShiftedManually == true)
 //                Event.createSoftwareKeypressEvent(primaryCode, metaState or KeyEvent.META_SHIFT_ON, mkv.getKeyX(x), mkv.getKeyY(y), isKeyRepeat)
 //            else Event.createSoftwareKeypressEvent(primaryCode, metaState, mkv.getKeyX(x), mkv.getKeyY(y), isKeyRepeat)
-            Event.createSoftwareKeypressEvent(primaryCode, metaState, mkv.getKeyX(x), mkv.getKeyY(y), isKeyRepeat)
+            // TotalKey: con las teclas de PC a la vista, Mayús + flechas selecciona y Ctrl + Mayús + letra funciona como en un ordenador
+            val kbId = mkv.keyboard?.mId
+            val meta = if (kbId?.pcKeysEnabled == true && kbId.element.isAlphabetShiftedManually
+                    && (metaState != 0 || TeclasPC.mueveElCursor(primaryCode))) metaState or KeyEvent.META_SHIFT_ON
+                else metaState
+            Event.createSoftwareKeypressEvent(primaryCode, meta, mkv.getKeyX(x), mkv.getKeyY(y), isKeyRepeat)
         }
         latinIME.onEvent(event)
         metaAfterCodeInput(primaryCode)
@@ -474,6 +481,14 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
         } else if (metaPressState == MetaPressState.PRESSED) {
             metaPressStates[primaryCode] = MetaPressState.RELEASED_BUT_ACTIVE
             keyboardSwitcher.mainKeyboardView?.updateLockState(primaryCode, true)
+        }
+    }
+
+    /** TotalKey: el teclado cambia de objeto con Mayús o ?123; aquí se le dice otra vez qué teclas siguen enganchadas */
+    fun repintaEnganchadas() {
+        val view = keyboardSwitcher.mainKeyboardView ?: return
+        metaPressStates.forEach { key, value ->
+            view.updateLockState(key, value == MetaPressState.RELEASED_BUT_ACTIVE || value == MetaPressState.SET || value == MetaPressState.LOCKED)
         }
     }
 
