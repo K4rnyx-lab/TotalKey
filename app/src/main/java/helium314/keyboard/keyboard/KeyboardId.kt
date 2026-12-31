@@ -80,6 +80,8 @@ data class KeyboardId(
 
     val isPasswordInput get() = InputTypeUtils.isAnyPasswordInputType(inputType)
 
+    /** TotalKey */
+    val cabeOtraLinea get() = isMultiLine || helium314.keyboard.latin.utils.InputTypeUtils.puedeCambiarDeLinea(inputType, imeAction)
     val isMultiLine get() = (inputType and InputType.TYPE_TEXT_FLAG_MULTI_LINE) != 0
 
     val locale get() = subtype.locale

@@ -25,12 +25,12 @@
      "El cursor baja a la línea siguiente y no se envía nada. Para enviar, toca el botón verde de WhatsApp."
     ],
     [
-     "1) En WhatsApp elige una foto para mandar y toca donde pone **Añade un comentario**.\n2) Escribe una palabra y pulsa **Intro**.",
-     "También baja de línea. En la tecla se ve la flecha ↵."
+     "1) En WhatsApp elige una foto para mandar y toca donde pone **Añade un comentario**.\n2) Mira la tecla azul de abajo a la derecha.\n3) Escribe una palabra y pulsa esa tecla.",
+     "En la tecla ya no está el tick, sino la flecha ↵, y al pulsarla baja de línea. Si sigue el tick o no baja, **mándame captura**."
     ],
     [
-     "1) Si en otra aplicación no te deja bajar de línea, apunta **en cuál y en qué sitio**.",
-     "Los buscadores se quedan con la lupa, porque ahí solo cabe una línea."
+     "1) Si en otra aplicación sale el tick, toca la **flecha de mayúsculas** y mira la tecla azul.\n2) Púlsala.",
+     "El tick cambia a la flecha ↵ y baja de línea. Si no, apunta **en qué aplicación y en qué sitio**."
     ]
    ],
    "nota": "Si alguna vez prefieres que Intro envíe el mensaje: Ajustes de TotalKey, Preferencias, y apaga «Intro siempre cambia de línea»."

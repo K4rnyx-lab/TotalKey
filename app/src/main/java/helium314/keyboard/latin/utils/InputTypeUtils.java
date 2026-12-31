@@ -69,10 +69,23 @@ public final class InputTypeUtils implements InputType {
         return true;
     }
 
+    /** TotalKey: un texto normal que acaba en «hecho» o «enviar»; con mayúsculas, Intro cambia de línea. */
+    public static boolean puedeCambiarDeLinea(final int inputType, final int action) {
+        if (action != EditorInfo.IME_ACTION_SEND && action != EditorInfo.IME_ACTION_DONE) return false;
+        if ((inputType & InputType.TYPE_MASK_CLASS) != InputType.TYPE_CLASS_TEXT) return false;
+        final int clase = inputType & InputType.TYPE_MASK_VARIATION;
+        return clase == InputType.TYPE_TEXT_VARIATION_NORMAL || clase == InputType.TYPE_TEXT_VARIATION_SHORT_MESSAGE
+                || clase == InputType.TYPE_TEXT_VARIATION_LONG_MESSAGE || clase == InputType.TYPE_TEXT_VARIATION_WEB_EDIT_TEXT;
+    }
+
     /** TotalKey: donde caben varias líneas (mensajes, pies de foto), Intro cambia de línea aunque la aplicación pida enviar. */
-    private static boolean cambiaDeLinea(final int inputType, final int action) {
-        if ((inputType & InputType.TYPE_MASK_CLASS) != InputType.TYPE_CLASS_TEXT || (inputType & InputType.TYPE_TEXT_FLAG_MULTI_LINE) == 0) return false;
-        if (action != EditorInfo.IME_ACTION_SEND && action != EditorInfo.IME_ACTION_DONE && action != EditorInfo.IME_ACTION_UNSPECIFIED) return false;
+    private static boolean cambiaDeLinea(final int inputType, final int action, final String aplicacion) {
+        // los pies de foto de WhatsApp pueden no decir que admiten varias líneas, pero las admiten
+        final boolean whatsapp = aplicacion != null && aplicacion.startsWith("com.whatsapp");
+        if ((inputType & InputType.TYPE_TEXT_FLAG_MULTI_LINE) == 0 && !whatsapp) return false;
+        if (action != EditorInfo.IME_ACTION_UNSPECIFIED && !puedeCambiarDeLinea(inputType, action)) return false;
+        if (action == EditorInfo.IME_ACTION_UNSPECIFIED && (inputType & InputType.TYPE_TEXT_FLAG_MULTI_LINE) == 0) return false;
+        if ((inputType & InputType.TYPE_MASK_CLASS) != InputType.TYPE_CLASS_TEXT) return false;
         final helium314.keyboard.latin.settings.SettingsValues valores = helium314.keyboard.latin.settings.Settings.getValues();
         return valores != null && valores.mEnterNewLine;
     }
@@ -86,7 +99,7 @@ public final class InputTypeUtils implements InputType {
         } else {
             // Note: this is different from editorInfo.actionId, hence "ImeOptionsActionId"
             final int action = imeOptions & EditorInfo.IME_MASK_ACTION;
-            return cambiaDeLinea(editorInfo.inputType, action) ? EditorInfo.IME_ACTION_NONE : action;
+            return cambiaDeLinea(editorInfo.inputType, action, editorInfo.packageName) ? EditorInfo.IME_ACTION_NONE : action;
         }
     }
 }

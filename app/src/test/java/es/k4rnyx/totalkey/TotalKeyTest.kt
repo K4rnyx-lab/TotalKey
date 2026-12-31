@@ -432,8 +432,8 @@ class TotalKeyTest {
         abre()
         val texto = android.text.InputType.TYPE_CLASS_TEXT
         val varias = texto or android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE
-        fun accion(tipo: Int, opciones: Int) = helium314.keyboard.latin.utils.InputTypeUtils.getImeOptionsActionIdFromEditorInfo(
-            android.view.inputmethod.EditorInfo().apply { inputType = tipo; imeOptions = opciones; packageName = "com.whatsapp" })
+        fun accion(tipo: Int, opciones: Int, app: String = "com.ejemplo") = helium314.keyboard.latin.utils.InputTypeUtils.getImeOptionsActionIdFromEditorInfo(
+            android.view.inputmethod.EditorInfo().apply { inputType = tipo; imeOptions = opciones; packageName = app })
         val nada = android.view.inputmethod.EditorInfo.IME_ACTION_NONE
         val enviar = android.view.inputmethod.EditorInfo.IME_ACTION_SEND
         val hecho = android.view.inputmethod.EditorInfo.IME_ACTION_DONE
@@ -442,6 +442,10 @@ class TotalKeyTest {
         assertEquals(nada, accion(varias, hecho))
         assertEquals(buscar, accion(varias, buscar))
         assertEquals(enviar, accion(texto, enviar)) // en una sola línea no cabe otra
+        assertEquals(nada, accion(texto, hecho, "com.whatsapp")) // el pie de foto
+        assertEquals(buscar, accion(texto, buscar, "com.whatsapp"))
+        val clave = texto or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
+        assertEquals(hecho, accion(clave, hecho, "com.whatsapp"))
         ime.prefs().edit { putBoolean(Settings.PREF_ENTER_NEW_LINE, false) }
         ShadowLooper.idleMainLooper()
         assertEquals(enviar, accion(varias, enviar))
