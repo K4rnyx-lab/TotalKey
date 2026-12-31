@@ -1,0 +1,46 @@
+# TotalKey: notas para seguir
+
+Teclado de Android de KnX, hecho con Claude a partir de HeliBoard 4.2 (GPL-3.0). **Se habla en castellano.** Aparatos: Galaxy A55 y tableta
+SM-P605 con Android 5.1.
+
+## Estado (31/12/2026)
+
+Entregada la **prueba 8** (0.8.0, versionCode 9), con `docs/listas/prueba-8.json`. Lo siguiente: leer el Word con las respuestas, corregir, enseñar
+qué se ha cambiado y capturas, y **compilar solo cuando lo diga**. Después, versión 0.9.0 (versionCode 10) y lista 9.
+Los Word se leen con `python3 -I herramientas/listas/leer.py archivo.docx`.
+
+## Decidido
+
+- Aspecto de Gboard, letra del sistema, fila de números, símbolos en las esquinas, panel de iconos con la cuadrícula (X abierto), botón PC.
+- Hasta escribir, en la barra: Ajustes, Portapapeles, Traducir (si hay algo seleccionado) y Dictar; al escribir, sugerencias.
+- Sin permiso de Internet, nunca. El traductor es la aplicación de Google; sin conexión se abre entera, y si no está, el navegador.
+- «Borrar todo» sale al mantener la tecla de borrar, con «Deshacer». Lo copiado sale en una pastilla hasta que se escribe y vuelve si no se ha pegado.
+- Al dejar pulsada una tecla, primero el símbolo de la esquina y luego lo más usado en el idioma puesto.
+- Grosor de la letra: 0 de fábrica, de -5 a +5. Las siglas se ponen solas en mayúsculas.
+- No escribe deslizando. Icono 4b. Firma: «Creado por KnX & Claude (Anthropic)», © 2026 KnX, con crédito a HeliBoard, OpenBoard y AOSP.
+
+## Normas
+
+- No mandar versiones a medio probar. Enseñar capturas y opciones antes de decidir un diseño. Todo lo que borra pide confirmación o se deshace.
+- Cada lista, en JSON y en Word, con pasos numerados uno por línea y la casilla de respuesta vacía:
+  `NODE_PATH=$(npm root -g) node herramientas/listas/lista.js docs/listas/prueba-N.json salida.docx` y luego `zip -qd salida.docx '*/'`.
+- Repositorio público: ni mensajes, ni capturas, ni datos suyos, ni llaves de firma.
+- Gastar poco: pocos pasos, agrupados, y sin volcar textos largos.
+
+## Compilar
+
+- Hace falta el SDK de Android (platforms android-37.0, build-tools 36.0.0, NDK 28.2.13676358) en `/opt/android`, Java 21 y
+  `sdk.dir=/opt/android` en `local.properties`. Se baja de `dl.google.com`.
+- **Llave de firma**: pedir al usuario `llave-de-firma.zip`, sacar `debug.keystore` y ponerla en `~/.android/` **antes** de compilar. El certificado
+  ha de empezar por `8346b099ae23`; con otra llave no se puede actualizar lo instalado y se pierden sus palabras. Nunca al repositorio.
+- `./gradlew --no-daemon :app:assembleRelease` (3 o 4 minutos). Comprobar versión, que no pida INTERNET, el certificado y `zipalign -c -P 16 4`.
+
+## Probar
+
+- `CAPTURAS=/carpeta ./gradlew --no-daemon :app:testDebugUnitTest --tests '*TotalKeyTest*' --tests '*FrasesTest*' --tests '*SuggestTest*' --tests '*InputLogicTest*'`
+  y `python3 herramientas/res.py`. `insertLetterIntoWordHangulFails` y `detectEmojisAtEndFails` ya fallaban en HeliBoard.
+- `Medidor.noInsiste` escribe de punta a cabo con el motor nativo: necesita `MEDIR_LIB`, la biblioteca hecha con `herramientas/nativo/CMakeLists.txt`.
+- Lo propio está en `app/src/main/java/es/k4rnyx/totalkey/`: `Dedos` (corrección), `Frases` (modelo), `Memoria` (lo aprendido), `Deshacer`, `Traductor`,
+  `Letra`, `PanelHerramientas`.
+- Diccionario: `herramientas/diccionario/`. Los textos de los que salió el modelo (varios GB) no se guardan; con `assets/frases/es.frases` y
+  `haz_dic.py` se rehace el diccionario. Para añadir palabras sueltas, meterlas en `es.frases`, que va ordenado por bytes.
