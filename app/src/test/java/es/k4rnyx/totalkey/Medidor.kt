@@ -134,6 +134,14 @@ class Medidor {
             else listOfNotNull((x as? android.widget.TextView)?.text?.toString())
         println("D: " + textos(v.findViewById(helium314.keyboard.latin.R.id.suggestions_strip)))
         assertTrue("hola" in textos(v.findViewById(helium314.keyboard.latin.R.id.suggestions_strip)))
+        // en el teclado de números, la palabra a medias tiene que seguir viéndose
+        for (c in " fotos") toca(c.code)
+        toca(helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode.NUMPAD)
+        assertTrue(sw.keyboard!!.getKey('q'.code) == null)
+        ime.mHandler.postUpdateSuggestionStrip(helium314.keyboard.latin.SuggestedWords.INPUT_STYLE_TYPING)
+        repeat(20) { ShadowLooper.idleMainLooper(60, TimeUnit.MILLISECONDS); Thread.sleep(8) }
+        println("E: " + textos(v.findViewById(helium314.keyboard.latin.R.id.suggestions_strip)))
+        assertTrue("fotos" in textos(v.findViewById(helium314.keyboard.latin.R.id.suggestions_strip)))
     }
 
     private class Toque(val c: Char, val x: Int, val y: Int)

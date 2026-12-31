@@ -103,12 +103,23 @@ class Dedos(private val f: Frases) {
     }
     private var teclas: Teclas? = null
     private var deTeclado: Keyboard? = null
+    private var conLetras = false
 
     /** Lo que cuesta cada letra en cada toque. */
     private class Toques(val n: Int, val coste: Array<FloatArray>, val escritas: IntArray)
 
     private fun toques(d: ComposedData, k: Keyboard): Toques? {
-        val t = synchronized(this) { if (deTeclado !== k) { teclas = Teclas(k); deTeclado = k }; teclas!! }
+        // en los teclados de números y símbolos se siguen mirando las letras del último que las tenía
+        val t = synchronized(this) {
+            if (deTeclado !== k) {
+                val nuevas = Teclas(k)
+                conLetras = nuevas.hay
+                if (nuevas.hay || teclas == null) teclas = nuevas
+                deTeclado = k
+            }
+            teclas!!
+        }
+        val suyo = conLetras
         if (!t.hay) return null
         val texto = d.mTypedWord.lowercase()
         val n = texto.length
@@ -123,7 +134,7 @@ class Dedos(private val f: Frases) {
             var py = if (valen) ys[i].toFloat() else 0f
             val suX: Float; val suY: Float
             if (e < LETRAS_DE_VERDAD) { suX = t.x[e]; suY = t.y[e] } else {
-                val tecla = k.getKey(texto[i].code)
+                val tecla = if (suyo) k.getKey(texto[i].code) else null
                 suX = if (tecla == null) Float.NaN else tecla.x + tecla.width / 2f
                 suY = if (tecla == null) 0f else tecla.y + tecla.height / 2f
             }
