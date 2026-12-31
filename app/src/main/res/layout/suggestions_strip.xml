@@ -77,9 +77,9 @@
             android:contentDescription="@string/tk_pc_descripcion" />
         <ImageButton
             android:id="@+id/tk_boton_esconder"
-            android:layout_width="48dp"
+            android:layout_width="@dimen/tk_esconder_ancho"
             android:layout_height="match_parent"
-            android:layout_marginEnd="6dp"
+            android:layout_marginEnd="2dp"
             android:background="?android:attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/tk_esconder"
             android:scaleType="center"

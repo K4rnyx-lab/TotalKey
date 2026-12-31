@@ -3,7 +3,9 @@
 package es.k4rnyx.totalkey
 
 import android.content.Context
+import helium314.keyboard.keyboard.Keyboard
 import helium314.keyboard.latin.NgramContext
+import helium314.keyboard.latin.common.ComposedData
 import helium314.keyboard.latin.SuggestedWords.SuggestedWordInfo
 import helium314.keyboard.latin.dictionary.Dictionary
 import helium314.keyboard.latin.utils.Log
@@ -85,6 +87,19 @@ class Frases(private val b: ByteBuffer) {
         return if (p < fin && u8(p) != TAB) 1 else 0
     }
 
+    val cuantas get() = voc
+
+    fun minuscula(i: Int): String {
+        val p = b.getInt(textoEn + 4 * i)
+        val s = ByteArray(b.getInt(textoEn + 4 * i + 4) - p) { b.get(texto + p + it) }
+        return String(s).substringBefore('\t')
+    }
+
+    /** Se prepara aparte, que tarda; mientras tanto se corrige sin él. */
+    @Volatile var dedos: Dedos? = null
+        private set
+    fun preparaDedos(): Dedos = synchronized(this) { dedos ?: Dedos(this).also { dedos = it } }
+
     /** Cómo se escribe: «Zaragoza», «PDF». */
     fun escrita(i: Int): String {
         val p = b.getInt(textoEn + 4 * i)
@@ -162,6 +177,20 @@ class Frases(private val b: ByteBuffer) {
 
     fun suelta(x: Int) = u8(uni + x)
 
+    private fun risas(escrito: String, dic: Dictionary, lista: MutableList<SuggestedWordInfo>) = Risas.de(escrito)?.let { risa ->
+        for ((r, puntos) in listOf(risa to 1_900_000, risa + risa.take(2) to 990_000))
+            lista.add(SuggestedWordInfo(r, "", puntos, SuggestedWordInfo.KIND_WHITELIST or
+                SuggestedWordInfo.KIND_FLAG_APPROPRIATE_FOR_AUTO_CORRECTION, dic, SuggestedWordInfo.NOT_AN_INDEX,
+                SuggestedWordInfo.NOT_A_CONFIDENCE))
+    }
+
+    /** Con el sitio de cada toque, si se puede; si no, solo con las letras. */
+    fun mejora(d: ComposedData, k: Keyboard, ctx: NgramContext, dic: Dictionary?, lista: MutableList<SuggestedWordInfo>, memoria: Memoria?, prohibida: (String) -> Boolean) {
+        if (d.mTypedWord.isEmpty() || dic == null || dedos?.mejora(d, k, ctx, dic, lista, memoria, prohibida) != true)
+            return mejora(d.mTypedWord, ctx, dic, lista, memoria)
+        risas(d.mTypedWord, dic, lista)
+    }
+
     /** Reordena lo que propone el motor según las palabras de delante; sin nada escrito, propone la siguiente. */
     fun mejora(escrito: String, ctx: NgramContext, dic: Dictionary?, lista: MutableList<SuggestedWordInfo>, memoria: Memoria? = null) {
         val d = delante(ctx)
@@ -177,12 +206,7 @@ class Frases(private val b: ByteBuffer) {
                 SuggestedWordInfo.KIND_PREDICTION, dic, SuggestedWordInfo.NOT_AN_INDEX, SuggestedWordInfo.NOT_A_CONFIDENCE))
             return
         }
-        if (dic != null) Risas.de(escrito)?.let { risa ->
-            for ((r, puntos) in listOf(risa to 1_900_000, risa + risa.take(2) to 1_000_000))
-                lista.add(SuggestedWordInfo(r, "", puntos, SuggestedWordInfo.KIND_WHITELIST or
-                    SuggestedWordInfo.KIND_FLAG_APPROPRIATE_FOR_AUTO_CORRECTION, dic, SuggestedWordInfo.NOT_AN_INDEX,
-                    SuggestedWordInfo.NOT_A_CONFIDENCE))
-        }
+        if (dic != null) risas(escrito, dic, lista)
         val reparto = 1.1214f + .1f * escrito.codePointCount(0, escrito.length)
         val sinRepetir = sinDobles(escrito)
         val hayDobles = sinRepetir.length < escrito.length
@@ -258,7 +282,7 @@ class Frases(private val b: ByteBuffer) {
         private val FEAS = Regex("(pendej|put[ao]|polla|coñ(o|az)|foll(a[rdn]|ó|ando)|jod|mierd|cabr[oó]n|gilipoll|maric|zorr|verg[ao]|cojon|chocho|subnormal|picha|cul[oa]|cag[ao])\\p{L}*")
 
         /** Se puede escribir, pero ni se pone en lugar de otra palabra ni se propone sin que se haya empezado. */
-        private fun malsonante(p: String) = p.lowercase(LENGUA).split(' ').any { FEAS.matches(it) }
+        fun malsonante(p: String) = p.lowercase(LENGUA).split(' ').any { FEAS.matches(it) }
 
         private fun sinTilde(c: Char) = when (c) { 'á' -> 'a'; 'é' -> 'e'; 'í' -> 'i'; 'ó' -> 'o'; 'ú', 'ü' -> 'u'; else -> c }
 
@@ -307,6 +331,8 @@ class Frases(private val b: ByteBuffer) {
             if (texto.isEmpty() || aposta(texto) || Risas.de(texto) == texto.lowercase()) return false
             if (propuesta == null) return false
             if (propuesta.isKindOf(SuggestedWordInfo.KIND_WHITELIST)) return true
+            if (propuesta.mAutoCommitFirstWordConfidence == Dedos.CAMBIA) return true
+            if (propuesta.mAutoCommitFirstWordConfidence == Dedos.NO_CAMBIA) return false
             if (!propuesta.isExactMatch && (malsonante(propuesta.mWord) || !cerca(texto, propuesta.mWord))) return false
             if (escrita == null || escrita.mSourceDict.mDictType == Dictionary.TYPE_USER_TYPED)
                 // no existe: si lo propuesto encaja bien con lo de delante basta; si no, decide el parecido
@@ -333,7 +359,7 @@ class Frases(private val b: ByteBuffer) {
                     // sin comprimir en el APK: Android lo lee del disco según haga falta y no ocupa memoria
                     val m = FileInputStream(f.fileDescriptor).use { it.channel.map(FileChannel.MapMode.READ_ONLY, f.startOffset, f.length) }
                     f.close()
-                    cargado = Frases(m)
+                    cargado = Frases(m).also { Thread({ it.preparaDedos() }, "dedos").apply { priority = Thread.MIN_PRIORITY }.start() }
                 } catch (e: Exception) {
                     Log.e("Frases", "no se pueden cargar las frases", e)
                     fallo = true

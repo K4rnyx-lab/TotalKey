@@ -368,7 +368,7 @@ class TotalKeyTest {
         val franja = vista.findViewById<ViewGroup>(R.id.suggestions_strip)
         val tira = vista.findViewById<SuggestionStripView>(R.id.suggestion_strip_view)
         fun rotulos() = (0 until franja.childCount).mapNotNull { franja.getChildAt(it).contentDescription?.toString() }
-        val atajos = listOf("Ajustes", "Portapapeles", "Dictar", "Esconder el teclado")
+        val atajos = listOf("Ajustes", "Portapapeles", "Dictar")
         fun palabras(estilo: Int) = SuggestedWords(listOf("ho", "hola", "hora", "hoy").mapTo(ArrayList()) {
             SuggestedWords.SuggestedWordInfo(it, "", 1000, SuggestedWords.SuggestedWordInfo.KIND_CORRECTION, helium314.keyboard.latin.dictionary.Dictionary.DICTIONARY_USER_TYPED, 0, 0)
         }, null, null, false, false, false, estilo, 1)

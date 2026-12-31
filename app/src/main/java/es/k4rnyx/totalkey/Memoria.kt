@@ -62,8 +62,39 @@ class Memoria(private val archivo: File?) {
         nuevo.renameTo(f)
     }
 
-    /** Se ha deshecho una corrección: lo que se acaba de apuntar no se quería. */
-    @Synchronized fun olvidaLoUltimo(palabra: String) {
+    /** Palabras que se han dejado escritas a pesar de la corrección: no se vuelven a cambiar. */
+    private val mias = HashSet<String>()
+    /** Lo último que se ha corregido solo y lo que había escrito el dedo. */
+    private var corregida: Pair<String, String>? = null
+    /** Se acaba de borrar su corrección: si se vuelve a escribir igual, es que se quería así. */
+    private var dudosa: String? = null
+    private val archivoMias = archivo?.let { File(it.path + ".mias") }
+
+    init { archivoMias?.takeIf { it.exists() }?.let { f -> runCatching { mias.addAll(f.readLines().filter { it.isNotBlank() }) } } }
+
+    @Synchronized fun respeta(palabra: String) = palabra.lowercase(LENGUA).let { it in mias || it == dudosa }
+
+    /** Al dar por acabada una palabra: lo que se tecleó y lo que se ha puesto. [aProposito]: se ha elegido lo tecleado en vez de la corrección. */
+    @Synchronized fun acabada(tecleada: String, puesta: String, aProposito: Boolean, aprender: Boolean) {
+        val t = tecleada.lowercase(LENGUA)
+        val p = puesta.lowercase(LENGUA)
+        if (aprender && tecleada == puesta && (aProposito || t == dudosa) && t.length > 1 && mias.add(t)) guardaMias()
+        dudosa = null
+        corregida = if (tecleada != puesta) t to p else null
+    }
+
+    private fun guardaMias() {
+        val copia = mias.toList()
+        archivoMias?.let { f -> disco.execute { escribe(f, copia) } }
+    }
+
+    /** Se ha borrado o deshecho lo que se acaba de poner: no era lo que se quería. */
+    @Synchronized fun olvidaLoUltimo(palabra: String, deshecha: Boolean = false) {
+        corregida?.takeIf { it.second == palabra.lowercase(LENGUA) }?.let {
+            corregida = null
+            if (!deshecha) dudosa = it.first
+            else if (mias.add(it.first)) guardaMias()
+        }
         val l = lineas.lastOrNull()?.takeIf { it.substringAfterLast('\t').equals(palabra, true) } ?: return
         lineas.removeLast()
         val (p2, p1, p) = l.split('\t')
@@ -79,6 +110,8 @@ class Memoria(private val archivo: File?) {
     /** Quita una palabra y todo lo que la llevaba delante o detrás. */
     @Synchronized fun olvida(palabra: String) {
         val p = palabra.lowercase(LENGUA)
+        dudosa = null
+        if (mias.remove(p)) guardaMias()
         val quedan = lineas.filter { l -> l.split('\t').none { it.lowercase(LENGUA) == p } }
         if (quedan.size == lineas.size) return
         lineas = ArrayDeque(quedan)
@@ -89,6 +122,8 @@ class Memoria(private val archivo: File?) {
 
     @Synchronized fun borraTodo() {
         lineas.clear(); tras.clear(); deMas = 0
+        mias.clear(); dudosa = null; corregida = null
+        archivoMias?.let { f -> disco.execute { f.delete() } }
         archivo?.let { f -> disco.execute { f.delete() } }
     }
 

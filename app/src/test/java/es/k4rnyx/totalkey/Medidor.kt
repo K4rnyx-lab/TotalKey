@@ -36,7 +36,11 @@ import kotlin.test.assertTrue
 @Config(shadows = [helium314.keyboard.ShadowInputMethodService::class], qualifiers = TotalKeyTest.MOVIL)
 class Medidor {
     private var azar = Random(5)
+    /** Lo torpes que son los dedos: 1, normal; 1,6, sin mirar. */
+    private var ruido = 1f
     private val salida = StringBuilder()
+    /** Para afinar deprisa: solo cuenta lo que se pone al pulsar espacio. */
+    private val soloFinal = System.getenv("MEDIR_FINAL") != null
 
     @Test fun mide() {
         val lib = System.getenv("MEDIR_LIB")
@@ -58,6 +62,9 @@ class Medidor {
         suggest.setAutoCorrectionThreshold(Settings.getValues().mAutoCorrectionThreshold)
         val max = System.getenv("MEDIR_FRASES")?.toInt() ?: 300
         System.getenv("MEDIR_MODELO")?.let { Frases.pon(File(it)) }
+        val t0 = System.nanoTime()
+        if (System.getenv("MEDIR_VIEJO") == null) Frases.para(Locale.forLanguageTag("es"), ime)!!.preparaDedos()
+        salida.append("preparar: ${(System.nanoTime() - t0) / 1_000_000} ms\n")
         // casos sueltos: «palabras de delante|lo tecleado», y qué haría la barra espaciadora
         System.getenv("MEDIR_CASOS")?.let { archivo ->
             for (l in File(archivo).readLines()) {
@@ -76,15 +83,57 @@ class Medidor {
         }
         for (v in (System.getenv("MEDIR_VALORES") ?: "").split(";")) {
             val n = v.split(",").mapNotNull { it.toFloatOrNull() }
+            for (par in v.split(",")) if ('=' in par) Dedos::class.java.getField(par.substringBefore('=')).setFloat(null, par.substringAfter('=').toFloat())
             if (n.size >= 4) {
                 Frases.peso = n[0]; Frases.margenTilde = n[1].toInt() * 1000; Frases.margenOtra = n[2].toInt() * 1000
                 suggest.setAutoCorrectionThreshold(n[3])
                 if (n.size > 4) Frases.encaja = n[4].toInt() * 1000
             }
             salida.append("== $v (umbral ${Settings.getValues().mAutoCorrectionThreshold})\n")
-            for (f in System.getenv("MEDIR")!!.split(":")) { azar = Random(5); suggest.clearNextWordSuggestionsCache(); mide(File(f), max, teclado, suggest) }
+            for (r in (System.getenv("MEDIR_RUIDO") ?: "1").split(",")) for (f in System.getenv("MEDIR")!!.split(":")) {
+                ruido = r.toFloat(); azar = Random(5); suggest.clearNextWordSuggestionsCache(); salida.append("ruido $r "); mide(File(f), max, teclado, suggest)
+            }
         }
         File(System.getenv("MEDIR_SALIDA") ?: "/dev/stdout").writeText(salida.toString())
+    }
+
+    /** Con el teclado entero: lo de «Sire», que se cambiaba por «Aire» una y otra vez. */
+    @Test fun noInsiste() {
+        val lib = System.getenv("MEDIR_LIB")
+        Assume.assumeTrue(lib != null)
+        System.load(lib)
+        val ime = Robolectric.setupService(LatinIME::class.java)
+        ime.prefs().edit { putBoolean(Settings.PREF_BACKSPACE_REVERTS_AUTOCORRECT, false) }
+        val sw = KeyboardSwitcher.getInstance()
+        helium314.keyboard.ShadowInputMethodService.reset()
+        val info = android.view.inputmethod.EditorInfo().apply { inputType = android.text.InputType.TYPE_CLASS_TEXT; packageName = ime.packageName }
+        ime.setInputView(sw.onCreateInputView(ime, false))
+        ime.onStartInput(info, false); ime.onStartInputView(info, false)
+        ShadowLooper.idleMainLooper()
+        Frases.para(Locale.forLanguageTag("es"), ime)!!.preparaDedos()
+        for (i in 1..200) { Thread.sleep(20); ShadowLooper.idleMainLooper() }
+        fun toca(c: Int) {
+            val t = sw.keyboard!!.getKey(c)
+            ime.mKeyboardActionListener.onCodeInput(c, t?.let { it.x + it.width / 2 } ?: -1, t?.let { it.y + it.height / 2 } ?: -1, false)
+            repeat(12) { ShadowLooper.idleMainLooper(60, TimeUnit.MILLISECONDS); Thread.sleep(8) }
+        }
+        fun texto() = helium314.keyboard.ShadowInputMethodService.text
+        for (c in "buenas noches kuego ") toca(c.code)
+        println("A: " + texto())
+        assertTrue(texto().endsWith("luego "), texto())
+        repeat(6) { toca(helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode.DELETE) }
+        println("B: " + texto())
+        for (c in "kuego ") toca(c.code)
+        println("C: " + texto())
+        assertTrue(texto().endsWith("kuego "), texto())
+        for (c in "y kuego ") toca(c.code)
+        assertTrue(texto().endsWith("y kuego "), texto())
+        for (c in "hola") toca(c.code)
+        val v = generateSequence(sw.mainKeyboardView as android.view.View) { it.parent as? android.view.View }.last()
+        fun textos(x: android.view.View): List<String> = if (x is android.view.ViewGroup) (0 until x.childCount).flatMap { textos(x.getChildAt(it)) }
+            else listOfNotNull((x as? android.widget.TextView)?.text?.toString())
+        println("D: " + textos(v.findViewById(helium314.keyboard.latin.R.id.suggestions_strip)))
+        assertTrue("hola" in textos(v.findViewById(helium314.keyboard.latin.R.id.suggestions_strip)))
     }
 
     private class Toque(val c: Char, val x: Int, val y: Int)
@@ -102,8 +151,8 @@ class Medidor {
         }
         return letras.map { c ->
             val t = k.getKey(c.code) ?: error("sin tecla $c")
-            val x = t.x + t.width / 2 + (azar.nextGaussian() * t.width * .23).toInt()
-            val y = t.y + t.height / 2 + (azar.nextGaussian() * t.height * .2).toInt()
+            val x = t.x + t.width / 2 + (azar.nextGaussian() * t.width * .23 * ruido).toInt()
+            val y = t.y + t.height / 2 + (azar.nextGaussian() * t.height * .2 * ruido).toInt()
             val cae = k.getNearestKeys(x.coerceIn(0, k.mOccupiedWidth - 1), y.coerceIn(0, k.mOccupiedHeight - 1))
                 .filter { it.code.toChar().isLetter() }
                 .minByOrNull { it.squaredDistanceToEdge(x, y) } ?: t
@@ -132,13 +181,14 @@ class Medidor {
                 palabras++
                 letras += p.length + 1
                 val wc = WordComposer()
-                if (franja(pide(wc, ctx)).contains(p)) { siguiente++; tres++; pulsaciones++ ; }
+                if (!soloFinal && franja(pide(wc, ctx)).contains(p)) { siguiente++; tres++; pulsaciones++ ; }
                 val tq = toques(p, k)
                 var r: SuggestedWords? = null
-                var pillada = franja(pide(wc, ctx)).contains(p)
+                var pillada = !soloFinal && franja(pide(wc, ctx)).contains(p)
                 for ((n, t) in tq.withIndex()) {
                     wc.applyProcessedEvent(wc.processEvent(Event.createSoftwareKeypressEvent(t.c.code, 0, t.x, t.y, false)))
                     wc.adviseCapitalizedModeBeforeFetchingSuggestions(CapsMode.OFF)
+                    if (soloFinal && n < tq.lastIndex) continue
                     r = pide(wc, ctx)
                     if (!pillada && franja(r).contains(p)) { pillada = true; tres++; pulsaciones += n + 2 }
                 }

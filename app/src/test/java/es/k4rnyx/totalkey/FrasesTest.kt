@@ -88,6 +88,29 @@ class FrasesTest {
         assertTrue(!a.exists())
     }
 
+    @Test fun noInsisteEnUnaCorreccionRechazada() {
+        val a = File.createTempFile("memoria", ".tsv").also { it.delete() }
+        val m = Memoria(a)
+        m.acabada("Sire", "Aire", false, true)
+        assertTrue(!m.respeta("sire"))
+        m.aprende(tras("buenas", "noches"), "aire")
+        m.olvidaLoUltimo("Aire") // se borra
+        assertTrue(m.previstas(tras("buenas", "noches")).isEmpty()) // y no se aprende lo que no se quería
+        assertTrue(m.respeta("Sire"))
+        m.acabada("Sire", "Sire", false, true)
+        assertTrue(m.respeta("sire"))
+        m.acabada("cssa", "casa", false, true)
+        m.olvidaLoUltimo("casa") // para poner «casas»: no hay que quedarse con «cssa»
+        m.acabada("casas", "casas", false, true)
+        assertTrue(!m.respeta("cssa"))
+        m.acabada("ghge", "ghge", true, true) // elegida en la barra en vez de la corrección
+        m.acabada("xire", "aire", false, true); m.olvidaLoUltimo("aire", true)
+        Memoria.espera()
+        Memoria(a).let { assertTrue(it.respeta("sire") && it.respeta("ghge") && it.respeta("xire")) }
+        m.olvida("sire")
+        assertTrue(!m.respeta("sire"))
+    }
+
     @Test fun soloCorrigeLoParecido() {
         assertTrue(Frases.cerca("vmbiar", "cambiar"))
         assertTrue(Frases.cerca("ocmo", "cómo"))

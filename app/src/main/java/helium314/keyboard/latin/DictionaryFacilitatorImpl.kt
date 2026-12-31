@@ -476,8 +476,8 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
         if (event != DictionaryFacilitator.UnlearnEvent.BACKSPACE) {
             currentlyPreferredDictionaryGroup.getSubDict(Dictionary.TYPE_USER_HISTORY)?.removeUnigramEntryDynamically(word)
         }
-        // TotalKey: solo si se ha deshecho una corrección; borrar para escribir otra cosa no es olvidar la palabra
-        if (event == DictionaryFacilitator.UnlearnEvent.REVERT) currentlyPreferredDictionaryGroup.memoria()?.olvidaLoUltimo(word)
+        // TotalKey: lo que se borra nada más ponerse no era lo que se quería escribir
+        currentlyPreferredDictionaryGroup.memoria()?.olvidaLoUltimo(word, event == DictionaryFacilitator.UnlearnEvent.REVERT)
 
         // Update the spelling cache after unlearning. Words that are removed from user history
         // and appear in no other language model are not considered valid.
@@ -497,12 +497,12 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
         for (i in 1..dictionaryGroups.lastIndex) {
             scope.launch {
                 suggestionsArray[i] = getSuggestions(composedData, ngramContext, settingsValuesForSuggestion, sessionId,
-                    proximityInfoHandle, weightOfLangModelVsSpatialModel, dictionaryGroups[i])
+                    proximityInfoHandle, weightOfLangModelVsSpatialModel, dictionaryGroups[i], keyboard)
                 waitForOtherDicts?.countDown()
             }
         }
         suggestionsArray[0] = getSuggestions(composedData, ngramContext, settingsValuesForSuggestion, sessionId,
-            proximityInfoHandle, weightOfLangModelVsSpatialModel, dictionaryGroups[0])
+            proximityInfoHandle, weightOfLangModelVsSpatialModel, dictionaryGroups[0], keyboard)
         val suggestionResults = SuggestionResults(
             SuggestedWords.MAX_SUGGESTIONS, ngramContext.isBeginningOfSentenceContext, false
         )
@@ -522,7 +522,7 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
     private fun getSuggestions(
         composedData: ComposedData, ngramContext: NgramContext,
         settingsValuesForSuggestion: SettingsValuesForSuggestion, sessionId: Int,
-        proximityInfoHandle: Long, weightOfLangModelVsSpatialModel: FloatArray, dictGroup: DictionaryGroup
+        proximityInfoHandle: Long, weightOfLangModelVsSpatialModel: FloatArray, dictGroup: DictionaryGroup, keyboard: Keyboard
     ): List<SuggestedWordInfo> {
         val suggestions = ArrayList<SuggestedWordInfo>()
         val weightForLocale = dictGroup.getWeightForLocale(dictionaryGroups, composedData.mIsBatchMode)
@@ -560,8 +560,8 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
             }
         }
         if (!composedData.mIsBatchMode)
-            dictGroup.frases()?.mejora(composedData.mTypedWord, ngramContext, dictGroup.getDict(Dictionary.TYPE_MAIN), suggestions,
-                if (dictGroup.hasDict(Dictionary.TYPE_USER_HISTORY)) dictGroup.memoria() else null)
+            dictGroup.frases()?.mejora(composedData, keyboard, ngramContext, dictGroup.getDict(Dictionary.TYPE_MAIN), suggestions,
+                if (dictGroup.hasDict(Dictionary.TYPE_USER_HISTORY)) dictGroup.memoria() else null, ::isBlacklisted)
         return suggestions
     }
 

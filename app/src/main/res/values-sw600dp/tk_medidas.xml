@@ -4,4 +4,5 @@
     <dimen name="tk_pc_ancho">54dp</dimen>
     <dimen name="tk_pc_alto">34dp</dimen>
     <dimen name="tk_pc_letra">16sp</dimen>
+    <dimen name="tk_esconder_ancho">52dp</dimen>
 </resources>

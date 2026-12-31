@@ -734,6 +734,7 @@ public class LatinIME extends InputMethodService implements
         if (settingsValues.mDisplayOrientation != conf.orientation) {
             mHandler.startOrientationChanging();
             mInputLogic.onOrientationChange(mSettings.getCurrent());
+            mSeHaEscrito = false;
         }
         if (settingsValues.mHasHardwareKeyboard != Settings.readHasHardwareKeyboard(conf)) {
             // If the state of having a hardware keyboard changed, then we want to reload the
@@ -870,6 +871,7 @@ public class LatinIME extends InputMethodService implements
 
     void onStartInputViewInternal(final EditorInfo editorInfo, final boolean restarting) {
         super.onStartInputView(editorInfo, restarting);
+        if (!restarting) mSeHaEscrito = false;
 
         setGestureDataGatheringMode(editorInfo, restarting);
 
@@ -1089,6 +1091,7 @@ public class LatinIME extends InputMethodService implements
         if (isInputViewShown()
                 && mInputLogic.onUpdateSelection(oldSelStart, oldSelEnd, newSelStart, newSelEnd,
                 composingSpanStart, composingSpanEnd, settingsValues)) {
+            mSeHaEscrito = false; // se ha movido el cursor con el dedo
             // we don't want to update a manually set shift state if selection changed towards one side
             // because this may end the manual shift, which is unwanted in case of shift + arrow keys for changing selection
             // todo: this is not fully implemented yet, and maybe should be behind a setting
@@ -1432,7 +1435,10 @@ public class LatinIME extends InputMethodService implements
         if (KeyCode.VOICE_INPUT == event.getKeyCode()) {
             mRichImm.switchToShortcutIme(this);
         }
-        if (event.getCodePoint() > 0) mClipboardHistoryManager.seEmpiezaAEscribir();
+        if (event.getCodePoint() > 0) {
+            mClipboardHistoryManager.seEmpiezaAEscribir();
+            mSeHaEscrito = event.getCodePoint() != Constants.CODE_ENTER;
+        }
         final InputTransaction completeInputTransaction =
                 mInputLogic.onCodeInput(mSettings.getCurrent(), event,
                         mKeyboardSwitcher.getKeyboardCapsMode(),
@@ -1519,7 +1525,7 @@ public class LatinIME extends InputMethodService implements
                 || currentSettingsValues.mInputAttributes.mApplicationSpecifiedCompletionOn
                 // We should clear the contextual strip if there is no suggestion from dictionaries.
                 || noSuggestionsFromDictionaries) {
-            mSuggestionStripView.campoVacio = mInputLogic.mConnection.getCodePointBeforeCursor() == Constants.NOT_A_CODE;
+            mSuggestionStripView.campoVacio = !mSeHaEscrito || mInputLogic.mConnection.getCodePointBeforeCursor() == Constants.NOT_A_CODE;
             mSuggestionStripView.setSuggestions(suggestedWords,
                     mRichImm.getCurrentSubtype().isRtlSubtype());
             // Auto hide the toolbar if dictionary suggestions are available
@@ -1556,6 +1562,7 @@ public class LatinIME extends InputMethodService implements
     // interface
     @Override
     public void pickSuggestionManually(final SuggestedWordInfo suggestionInfo) {
+        mSeHaEscrito = true;
         final InputTransaction completeInputTransaction = mInputLogic.onPickSuggestionManually(
                 mSettings.getCurrent(), suggestionInfo,
                 mKeyboardSwitcher.getKeyboardCapsMode(),
@@ -1827,6 +1834,9 @@ public class LatinIME extends InputMethodService implements
 
     // slightly modified from Simple Keyboard: https://github.com/rkkr/simple-keyboard/blob/master/app/src/main/java/rkr/simplekeyboard/inputmethod/latin/LatinIME.java
     @SuppressWarnings("deprecation")
+    /** TotalKey: mientras no se escribe, en la barra van los iconos y no las palabras que podrían venir */
+    private boolean mSeHaEscrito = false;
+
     /** TotalKey: rehace la vista del teclado con el tema nuevo, sin esconderlo */
     public void renuevaElTema() {
         mKeyboardSwitcher.updateKeyboardTheme(mDisplayContext);

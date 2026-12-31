@@ -1,0 +1,133 @@
+{
+ "titulo": "TotalKey, prueba 6: lista de pruebas",
+ "sub": "Para el móvil Galaxy A55 y la tableta P605 · versión 0.6.0",
+ "intro": [
+  "Escribe en el recuadro amarillo **«bien»**, o lo que falla, lo que cambiarías o lo que se te ocurra.",
+  "Solo lleva **lo que ha cambiado** con tus respuestas. Haz los pasos en el orden en que van numerados.",
+  "Los **cuadraditos** son el icono de los cuatro cuadrados, arriba a la izquierda del teclado. La **barra de arriba** es la franja donde salen las palabras.",
+  "Para probar puedes abrir una nota nueva en Keep."
+ ],
+ "bloques": [
+  {
+   "titulo": "Instalar",
+   "pruebas": [
+    [
+     "1) Abre **TotalKey-prueba-6.apk**. 2) Pulsa **Actualizar**. 3) Haz lo mismo en la tableta.",
+     "Se instala encima y conserva tus ajustes."
+    ]
+   ]
+  },
+  {
+   "titulo": "Ya no insiste con la misma corrección",
+   "pruebas": [
+    [
+     "1) Escribe **Buenas noches Sire** y pulsa espacio. 2) Si lo cambia por otra palabra, bórrala letra a letra con la tecla de borrar. 3) Escribe otra vez **Sire** y pulsa espacio.",
+     "La segunda vez se queda **Sire**. Si ya no lo cambia ni la primera vez, también está bien."
+    ],
+    [
+     "1) En otra línea, escribe **Buenas noches Sire** y pulsa espacio.",
+     "Ya no intenta cambiarlo: lo ha aprendido."
+    ],
+    [
+     "1) Escribe una palabra rara o un nombre que el teclado no conozca, sin pulsar espacio. 2) Mira la barra: si la del centro sale en **azul**, la va a cambiar. 3) Toca la de la **izquierda**, que es la tuya.",
+     "Se queda la tuya y no vuelve a cambiarla. **Apunta qué palabra has usado.**"
+    ]
+   ]
+  },
+  {
+   "titulo": "La palabra bien escrita se ve arriba",
+   "pruebas": [
+    [
+     "1) Escribe **hola** sin pulsar espacio. 2) Mira la barra de arriba.",
+     "**hola** está en la barra. Antes salían solo palabras parecidas, como «bola»."
+    ],
+    [
+     "1) Escribe tres veces, en líneas distintas, **Hola amigos de la noche**. 2) En la cuarta línea escribe **Hola** y pulsa espacio.",
+     "Arriba sale **amigos**, y al empezar por «hola» ya no propone «bola» en su lugar."
+    ]
+   ]
+  },
+  {
+   "titulo": "Escribir sin mirar",
+   "nota": "El teclado ahora tiene en cuenta el sitio exacto donde cae el dedo, además de la letra que sale. Es el cambio más grande de esta prueba.",
+   "pruebas": [
+    [
+     "1) Pon el móvil como lo usas siempre. 2) Escribe deprisa, sin mirar el teclado y sin corregir nada: **mañana tenemos ensayo a las ocho en el local**. 3) Repítelo tres veces.",
+     "Casi todas las palabras salen bien aunque falles teclas. **Mándame captura de las tres líneas.**"
+    ],
+    [
+     "1) Haz lo mismo con dos frases tuyas de las que sueles mandar.",
+     "Si alguna palabra sale mal, apunta **la que querías** y **la que puso**."
+    ],
+    [
+     "1) Escribe despacio y bien un mensaje de tres o cuatro líneas.",
+     "No cambia ninguna palabra que estuviera bien escrita. Si cambia alguna, apúntala."
+    ]
+   ]
+  },
+  {
+   "titulo": "Iconos de la barra y botón de esconder",
+   "pruebas": [
+    [
+     "1) Toca para escribir. 2) Mira a la derecha de **PC**: hay un teclado pequeño con una flecha hacia abajo. 3) Escribe una palabra y mira otra vez.",
+     "El botón sigue ahí mientras escribes, también en el móvil."
+    ],
+    [
+     "1) Toca ese botón.",
+     "El teclado se esconde."
+    ],
+    [
+     "1) Escribe una palabra y pulsa espacio. 2) Gira el móvil. 3) Vuelve a girarlo.",
+     "Al girar salen los iconos (Ajustes, Portapapeles y Dictar) y no palabras sueltas. Al escribir vuelven las palabras."
+    ]
+   ]
+  },
+  {
+   "titulo": "Cambiar los iconos de sitio (el lápiz)",
+   "pruebas": [
+    [
+     "1) Toca los **cuadraditos**. 2) Toca el **lápiz**, arriba a la derecha del panel.",
+     "Arriba pone «Arrastra para cambiar el orden»."
+    ],
+    [
+     "1) Pon el dedo encima de **Tema**. 2) Sin levantarlo, llévalo hasta el primer sitio, encima de **Ajustes**. 3) Levanta el dedo.",
+     "Los demás iconos se apartan y **Tema** se queda el primero."
+    ],
+    [
+     "1) Toca la señal **✓**. 2) Cierra el panel con la **X**. 3) Ábrelo otra vez con los cuadraditos.",
+     "**Tema** sigue el primero."
+    ],
+    [
+     "1) Toca el lápiz. 2) Toca la **flecha curva**, al lado de ✓. 3) Toca **✓**.",
+     "Los iconos vuelven a su orden del principio."
+    ]
+   ]
+  },
+  {
+   "titulo": "En la tableta P605",
+   "pruebas": [
+    [
+     "1) Repite el bloque 4 en la tableta: una frase deprisa y sin mirar.",
+     "Corrige bien. **Dime si las letras tardan en salir** o si va igual de rápido que antes."
+    ],
+    [
+     "1) Pon la tableta de pie y toca para escribir. 2) Haz una foto donde se vea el teclado entero. 3) Túmbala y haz otra foto.",
+     "Con las fotos miro yo el tamaño de las letras y los dibujos. Tú dime solo si **te cuesta leer** algo."
+    ],
+    [
+     "1) Toca **?123**. 2) Toca **1234**, con la tableta o el móvil tumbados. 3) Mira abajo a la derecha.",
+     "Al lado de **=** está ahora **@**. Antes el = salía dos veces."
+    ]
+   ]
+  },
+  {
+   "titulo": "Para terminar",
+   "pruebas": [
+    [
+     "1) Úsalo un día entero para todo. 2) Ve apuntando las palabras que cambie mal.",
+     "Con esa lista de palabras puedo seguir afinándolo."
+    ]
+   ]
+  }
+ ]
+}

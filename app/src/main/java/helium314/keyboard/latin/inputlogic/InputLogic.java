@@ -2492,6 +2492,13 @@ public final class InputLogic {
                     + "Connection.commitText");
             startTimeMillis = SystemClock.elapsedRealtime();
         }
+        if (mWordComposer.isComposingWord() && settingsValues.needsToLookupSuggestions() && !mWordComposer.isBatchMode()) {
+            // TotalKey: si se rechaza una corrección, que no vuelva a hacerse
+            final String tecleada = mWordComposer.getTypedWord();
+            es.k4rnyx.totalkey.Memoria.de(mLatinIME).acabada(tecleada, chosenWord,
+                    commitType == LastComposedWord.COMMIT_TYPE_MANUAL_PICK && mSuggestedWords.mWillAutoCorrect,
+                    settingsValues.mUsePersonalizedDicts && !settingsValues.mIncognitoModeEnabled);
+        }
         // Add the word to the user history dictionary
         performAdditionToUserHistoryDictionary(settingsValues, chosenWord, ngramContext);
         if (DebugFlags.DEBUG_ENABLED) {

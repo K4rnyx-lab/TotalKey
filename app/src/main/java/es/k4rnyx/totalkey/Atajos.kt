@@ -25,12 +25,10 @@ object Atajos {
 
     fun pon(franja: ViewGroup, alPulsar: (Int) -> Unit) {
         franja.removeAllViews()
-        for ((codigo, icono, texto) in listOfNotNull(
+        for ((codigo, icono, texto) in listOf(
             Triple(KeyCode.SETTINGS, R.drawable.tk_ajustes, R.string.tk_ajustes),
             Triple(KeyCode.CLIPBOARD, R.drawable.tk_portapapeles, R.string.tk_portapapeles),
             Triple(KeyCode.VOICE_INPUT, R.drawable.tk_micro, R.string.tk_dictar),
-            // en las tabletas está siempre, al lado de «PC»
-            if (Letra.esTableta(franja.resources)) null else Triple(KeyCode.IME_HIDE_UI, R.drawable.tk_esconder, R.string.tk_esconder),
         )) franja.addView(ImageView(franja.context).apply {
             val ctx = context
             scaleType = ImageView.ScaleType.CENTER

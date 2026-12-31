@@ -50,6 +50,7 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
      */
     fun setAutoCorrectionThreshold(threshold: Float) {
         mAutoCorrectionThreshold = threshold
+        es.k4rnyx.totalkey.Dedos.ponExigencia(threshold)
     }
 
     // todo: remove when InputLogic is ready
@@ -148,6 +149,10 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
                         Dictionary.DICTIONARY_USER_TYPED, SuggestedWordInfo.NOT_AN_INDEX, SuggestedWordInfo.NOT_A_CONFIDENCE)
                 )
             }
+        }
+        // TotalKey: una palabra bien escrita se ve en la barra; si no, parece que el teclado quiera poner otra
+        else if (typedWordFirstOccurrenceWordInfo?.mAutoCommitFirstWordConfidence == es.k4rnyx.totalkey.Dedos.NO_CAMBIA && typedWordString.length > 1) {
+            suggestionsList.add(min(1 + min(firstOccurrenceOfTypedWordInSuggestions, 2), suggestionsList.size), typedWordFirstOccurrenceWordInfo)
         }
         val isTypedWordValid = firstOccurrenceOfTypedWordInSuggestions > -1 || (!resultsArePredictions && !allowsToBeAutoCorrected)
         return SuggestedWords(suggestionsList, suggestionResults.mRawSuggestions, typedWordInfo,
