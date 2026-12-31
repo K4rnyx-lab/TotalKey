@@ -167,14 +167,14 @@ object KeyLabel {
     // todo (later): should this be handled with metaState? but metaState shift would require LOTS of changes...
     private fun getActionKeyCode(params: KeyboardParams): String {
         params.mId.internalAction?.let { return "${KeyboardCodesSet.PREFIX_CODE}${it.code}" }
-        return if (params.mId.isMultiLine && params.mId.element == KeyboardElement.ALPHABET_MANUAL_SHIFTED)
+        return if (params.mId.isMultiLine && params.mId.element.isAlphabetShiftedManually)
             "!code/key_shift_enter"
         else "!code/key_enter"
     }
 
     private fun getActionKeyLabel(params: KeyboardParams): String {
         params.mId.internalAction?.let { return it.label }
-        if (params.mId.isMultiLine && params.mId.element == KeyboardElement.ALPHABET_MANUAL_SHIFTED)
+        if (params.mId.isMultiLine && params.mId.element.isAlphabetShiftedManually)
             return "!icon/enter_key"
         val iconName = when (params.mId.imeAction) {
             EditorInfo.IME_ACTION_GO               -> KeyboardIconsSet.NAME_GO_KEY

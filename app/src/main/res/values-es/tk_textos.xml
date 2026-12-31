@@ -67,4 +67,8 @@
     <string name="tk_orden">Cambiar el orden</string>
     <string name="tk_orden_como">Arrastra para cambiar el orden</string>
     <string name="tk_orden_hecho">Hecho</string>
+    <string name="tk_traducir">Traducir</string>
+    <string name="tk_sin_traductor">Para traducir, instala la aplicación Traductor de Google</string>
+    <string name="tk_intro_linea">Intro siempre cambia de línea</string>
+    <string name="tk_intro_linea_resumen">En los mensajes y los comentarios de fotos. Para enviar, usa el botón de la aplicación</string>
 </resources>

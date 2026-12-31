@@ -26,6 +26,7 @@ import java.util.Locale
 import java.util.Random
 import java.util.concurrent.TimeUnit
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
@@ -106,13 +107,14 @@ class Medidor {
         ime.prefs().edit { putBoolean(Settings.PREF_BACKSPACE_REVERTS_AUTOCORRECT, false) }
         val sw = KeyboardSwitcher.getInstance()
         helium314.keyboard.ShadowInputMethodService.reset()
-        val info = android.view.inputmethod.EditorInfo().apply { inputType = android.text.InputType.TYPE_CLASS_TEXT; packageName = ime.packageName }
+        val info = android.view.inputmethod.EditorInfo().apply { inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE; imeOptions = android.view.inputmethod.EditorInfo.IME_FLAG_NO_ENTER_ACTION; packageName = ime.packageName }
         ime.setInputView(sw.onCreateInputView(ime, false))
         ime.onStartInput(info, false); ime.onStartInputView(info, false)
         ShadowLooper.idleMainLooper()
         Frases.para(Locale.forLanguageTag("es"), ime)!!.preparaDedos()
         for (i in 1..200) { Thread.sleep(20); ShadowLooper.idleMainLooper() }
         fun toca(c: Int) {
+            if (c == '\n'.code) { ime.mKeyboardActionListener.onTextInput("\n"); return }
             val t = sw.keyboard!!.getKey(c)
             ime.mKeyboardActionListener.onCodeInput(c, t?.let { it.x + it.width / 2 } ?: -1, t?.let { it.y + it.height / 2 } ?: -1, false)
             repeat(12) { ShadowLooper.idleMainLooper(60, TimeUnit.MILLISECONDS); Thread.sleep(8) }
@@ -142,6 +144,37 @@ class Medidor {
         repeat(20) { ShadowLooper.idleMainLooper(60, TimeUnit.MILLISECONDS); Thread.sleep(8) }
         println("E: " + textos(v.findViewById(helium314.keyboard.latin.R.id.suggestions_strip)))
         assertTrue("fotos" in textos(v.findViewById(helium314.keyboard.latin.R.id.suggestions_strip)))
+        toca(helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode.ALPHA)
+        // una frase repetida se puede escribir solo con la barra
+        fun palabras() = textos(v.findViewById(helium314.keyboard.latin.R.id.suggestions_strip))
+        fun palabrasConPuntos() = (LatinIME::class.java.getDeclaredField("mInputLogic").apply { isAccessible = true }.get(ime) as helium314.keyboard.latin.inputlogic.InputLogic).mSuggestedWords
+            .let { w -> (0 until minOf(w.size(), 8)).map { w.getInfo(it).let { i -> i.mWord + "=" + i.mScore + "/" + i.mSourceDict.mDictType } } }
+        fun elige(p: String) {
+            val w = (LatinIME::class.java.getDeclaredField("mInputLogic").apply { isAccessible = true }.get(ime) as helium314.keyboard.latin.inputlogic.InputLogic).mSuggestedWords
+            val i = (0 until w.size()).first { w.getWord(it).equals(p, true) }
+            ime.pickSuggestionManually(w.getInfo(i))
+            repeat(12) { ShadowLooper.idleMainLooper(60, TimeUnit.MILLISECONDS); Thread.sleep(8) }
+        }
+        toca('\n'.code)
+        repeat(2) { for (c in "nos vemos el jueves en la plaza de toros\n") toca(c.code) }
+        for (c in "nos ") toca(c.code)
+        for (p in "vemos el jueves en la plaza de toros".split(' ')) { println("F: " + palabras() + palabrasConPuntos()); assertEquals(p, palabras()[1].lowercase()); elige(p) }
+        println("G: [" + texto() + "]")
+        assertTrue(texto().endsWith("nos vemos el jueves en la plaza de toros "), texto())
+        // el signo va pegado a la palabra; el espacio no se dobla
+        toca(','.code); assertTrue(texto().endsWith("toros, "), texto())
+        toca(' '.code); assertTrue(texto().endsWith("toros, "), texto())
+        // lo escrito en mayúsculas se vuelve a ofrecer así
+        for (c in "HOLA hola") toca(c.code)
+        println("H: " + palabras())
+        assertTrue("HOLA" in palabras())
+        // un fallo arreglado a mano sale el primero la vez siguiente
+        for (c in " gvok") toca(c.code)
+        println("I: " + palabras())
+        repeat(4) { toca(helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode.DELETE) }
+        for (c in "gvox gvok") toca(c.code)
+        println("J: " + palabras())
+        assertEquals("gvox", palabras()[1])
     }
 
     private class Toque(val c: Char, val x: Int, val y: Int)

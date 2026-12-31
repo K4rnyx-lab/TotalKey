@@ -90,6 +90,7 @@ public class SettingsValues {
     public final boolean mTouchpadEdgeScroll;
     public final boolean mDeleteSwipeEnabled;
     public final boolean mAutospaceAfterPunctuation;
+    public final boolean mEnterNewLine; // TotalKey
     public final boolean mAutospaceAfterSuggestion;
     public final boolean mAutospaceAfterGestureTyping;
     public final boolean mAutospaceBeforeGestureTyping;
@@ -207,6 +208,7 @@ public class SettingsValues {
         mLanguageSwitchKeyToOtherImes = languagePref.equals("input_method") || languagePref.equals("both");
         mLanguageSwitchKeyToOtherSubtypes = mIsLocked || languagePref.equals("internal") || languagePref.equals("both");
         mShowsLanguageSwitchKey = prefs.getBoolean(Settings.PREF_SHOW_LANGUAGE_SWITCH_KEY, Defaults.PREF_SHOW_LANGUAGE_SWITCH_KEY);
+        mEnterNewLine = prefs.getBoolean(Settings.PREF_ENTER_NEW_LINE, Defaults.PREF_ENTER_NEW_LINE);
         mShowsPcKeys = prefs.getBoolean(Settings.PREF_SHOW_PC_KEYS, Defaults.PREF_SHOW_PC_KEYS);
         mShowsNumberRow = prefs.getBoolean(Settings.PREF_SHOW_NUMBER_ROW, Defaults.PREF_SHOW_NUMBER_ROW);
         mShowsNumberRowInSymbols = prefs.getBoolean(Settings.PREF_SHOW_NUMBER_ROW_IN_SYMBOLS, Defaults.PREF_SHOW_NUMBER_ROW_IN_SYMBOLS);

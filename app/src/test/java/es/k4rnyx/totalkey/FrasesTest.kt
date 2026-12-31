@@ -111,6 +111,27 @@ class FrasesTest {
         assertTrue(!m.respeta("sire"))
     }
 
+    @Test fun recuerdaLosFallosDeSiempre() {
+        val a = File.createTempFile("memoria", ".tsv").also { it.delete() }
+        val m = Memoria(a)
+        m.acabada("hpla", "hola", false, true, true) // elegida en la barra
+        assertEquals("hola" to 2, m.arreglo("Hpla"))
+        m.empiezaABorrar("ensauo"); m.empiezaABorrar("ensa") // borrada letra a letra y arreglada
+        m.acabada("ensayo", "ensayo", false, true)
+        assertEquals("ensayo" to 1, m.arreglo("ensauo"))
+        m.empiezaABorrar("mañana"); m.acabada("pasado", "pasado", false, true) // otra palabra, no un fallo
+        assertEquals(null, m.arreglo("mañana"))
+        m.acabada("marcia", "Marcial", false, true, true) // solo estaba sin acabar
+        assertEquals(null, m.arreglo("marcia"))
+        m.acabada("TOTALKEY", "TOTALKEY", false, true)
+        Memoria.espera()
+        Memoria(a).let { assertEquals("hola" to 2, it.arreglo("hpla")); assertEquals("TOTALKEY", it.enMayusculas("totalkey")) }
+        m.acabada("totalkey", "totalkey", false, true)
+        assertEquals(null, m.enMayusculas("totalkey"))
+        m.olvida("hola")
+        assertEquals(null, m.arreglo("hpla"))
+    }
+
     @Test fun soloCorrigeLoParecido() {
         assertTrue(Frases.cerca("vmbiar", "cambiar"))
         assertTrue(Frases.cerca("ocmo", "cómo"))

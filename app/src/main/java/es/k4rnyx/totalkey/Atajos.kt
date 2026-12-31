@@ -20,14 +20,18 @@ import helium314.keyboard.latin.settings.Settings
 
 /** Los iconos que ocupan el sitio de las sugerencias mientras no se ha escrito nada. */
 object Atajos {
-    fun tocan(palabras: SuggestedWords, campoVacio: Boolean) =
-        palabras.isEmpty || palabras.isPunctuationSuggestions || (campoVacio && palabras.isPrediction)
+    /** Solo sale con algo seleccionado. */
+    const val TRADUCIR = -90_001
 
-    fun pon(franja: ViewGroup, alPulsar: (Int) -> Unit) {
+    fun tocan(palabras: SuggestedWords, campoVacio: Boolean, seleccion: Boolean = false) =
+        seleccion || palabras.isEmpty || palabras.isPunctuationSuggestions || (campoVacio && palabras.isPrediction)
+
+    fun pon(franja: ViewGroup, seleccion: Boolean, alPulsar: (Int) -> Unit) {
         franja.removeAllViews()
-        for ((codigo, icono, texto) in listOf(
+        for ((codigo, icono, texto) in listOfNotNull(
             Triple(KeyCode.SETTINGS, R.drawable.tk_ajustes, R.string.tk_ajustes),
             Triple(KeyCode.CLIPBOARD, R.drawable.tk_portapapeles, R.string.tk_portapapeles),
+            if (seleccion) Triple(TRADUCIR, R.drawable.tk_traducir, R.string.tk_traducir) else null,
             Triple(KeyCode.VOICE_INPUT, R.drawable.tk_micro, R.string.tk_dictar),
         )) franja.addView(ImageView(franja.context).apply {
             val ctx = context

@@ -1,0 +1,157 @@
+{
+ "titulo": "TotalKey, prueba 7: lista de pruebas",
+ "sub": "Para el móvil Galaxy A55 y la tableta P605 · versión 0.7.0",
+ "intro": [
+  "Escribe en el recuadro amarillo **«bien»**, o lo que falla, lo que cambiarías o lo que se te ocurra.",
+  "Solo lleva **lo que ha cambiado** con tus respuestas. Haz los pasos en el orden en que van numerados.",
+  "La **barra de arriba** es la franja del teclado donde salen las palabras. Hay tres: la importante es la del **centro**.",
+  "Para probar puedes abrir una nota nueva en Keep."
+ ],
+ "bloques": [
+  {
+   "titulo": "Instalar",
+   "pruebas": [
+    [
+     "1) Abre **TotalKey-prueba-7.apk**.\n2) Pulsa **Actualizar**.\n3) Haz lo mismo en la tableta.",
+     "Se instala encima y conserva tus ajustes y lo que ha aprendido."
+    ]
+   ]
+  },
+  {
+   "titulo": "La tecla Intro cambia de línea",
+   "pruebas": [
+    [
+     "1) Abre un chat de WhatsApp y escribe una palabra.\n2) Pulsa **Intro** (la tecla azul de abajo a la derecha).",
+     "El cursor baja a la línea siguiente y no se envía nada. Para enviar, toca el botón verde de WhatsApp."
+    ],
+    [
+     "1) En WhatsApp elige una foto para mandar y toca donde pone **Añade un comentario**.\n2) Escribe una palabra y pulsa **Intro**.",
+     "También baja de línea. En la tecla se ve la flecha ↵."
+    ],
+    [
+     "1) Si en otra aplicación no te deja bajar de línea, apunta **en cuál y en qué sitio**.",
+     "Los buscadores se quedan con la lupa, porque ahí solo cabe una línea."
+    ]
+   ],
+   "nota": "Si alguna vez prefieres que Intro envíe el mensaje: Ajustes de TotalKey, Preferencias, y apaga «Intro siempre cambia de línea»."
+  },
+  {
+   "titulo": "El espacio al tocar una palabra de la barra",
+   "pruebas": [
+    [
+     "1) Escribe **bue**.\n2) Toca **buenas** en la barra. Si no sale, toca otra.",
+     "Detrás de la palabra se pone solo un espacio: el cursor queda separado."
+    ],
+    [
+     "1) Toca otra palabra de la barra.\n2) Pulsa la tecla de la **coma**.",
+     "La coma queda pegada a la palabra, con el espacio detrás de la coma."
+    ],
+    [
+     "1) Toca otra palabra de la barra.\n2) Pulsa la barra **espaciadora**.",
+     "No se ponen dos espacios."
+    ]
+   ]
+  },
+  {
+   "titulo": "Aprende tus frases",
+   "nota": "Antes el teclado guardaba lo primero que había propuesto y lo repetía, aunque tú hubieras escrito otra cosa después.",
+   "pruebas": [
+    [
+     "1) Escribe entera la frase **Nos vemos el jueves en la plaza de toros** y pulsa Intro.\n2) Escríbela entera otra vez y pulsa Intro.\n3) Ahora escribe solo **Nos** y pulsa espacio.\n4) Toca siempre la palabra del **centro** de la barra.",
+     "La frase se escribe sola, palabra a palabra: vemos, el, jueves, en, la, plaza, de, toros."
+    ],
+    [
+     "Haz lo mismo con una frase tuya de las que sueles mandar.",
+     "A la tercera vez, sale tocando siempre el centro. Si se corta en alguna palabra, **apunta en cuál**."
+    ]
+   ]
+  },
+  {
+   "titulo": "Recuerda tus fallos de siempre",
+   "pruebas": [
+    [
+     "1) Escribe a propósito **ensauo**, sin pulsar espacio.\n2) Borra con la tecla de borrar hasta dejar **ensa**.\n3) Acaba la palabra bien: **ensayo**, y pulsa espacio.\n4) Escribe otra vez **ensauo** sin pulsar espacio y mira la barra.",
+     "**ensayo** está en el centro."
+    ],
+    [
+     "1) Piensa en una palabra que siempre te sale mal, y escríbela mal.\n2) Toca la buena en la barra, o bórrala y escríbela bien.\n3) Escríbela mal otra vez.",
+     "La buena sale en el centro. **Apunta cuál has probado.**"
+    ]
+   ]
+  },
+  {
+   "titulo": "Palabras en mayúsculas",
+   "pruebas": [
+    [
+     "1) Escribe **ENSAYO**, toda en mayúsculas (dos toques en la flecha de mayúsculas), y pulsa espacio.\n2) Quita las mayúsculas y escribe **ensayo** sin pulsar espacio.\n3) Mira la barra.",
+     "Salen las dos: **ensayo** y **ENSAYO**."
+    ],
+    [
+     "1) Escribe esa palabra en minúsculas dos veces más, con espacio detrás.\n2) Escríbela otra vez y mira la barra.",
+     "**ENSAYO** deja de salir, porque ya no la usas así."
+    ]
+   ]
+  },
+  {
+   "titulo": "El botón de esconder, con algo copiado",
+   "pruebas": [
+    [
+     "1) Mantén el dedo en una palabra de una nota y toca **Copiar**.\n2) Toca en otra línea para escribir: arriba sale la pastilla con la palabra copiada.\n3) Mira a la derecha de **PC**.",
+     "El botón de esconder sigue ahí. Si no sale, **mándame una captura** de toda la pantalla."
+    ],
+    [
+     "1) Cuando te vuelva a salir la pastilla de **deshacer**, haz una captura antes de tocarla.",
+     "Con la captura sabré qué pastilla es: en TotalKey no hay ninguna de deshacer."
+    ]
+   ]
+  },
+  {
+   "titulo": "Mover varios iconos seguidos",
+   "pruebas": [
+    [
+     "1) Toca los **cuatro cuadrados** de arriba a la izquierda.\n2) Toca el **lápiz**.\n3) Arrastra un icono a otro sitio y suéltalo.\n4) Sin tocar ✓, arrastra otro. Repítelo con tres o cuatro.\n5) Toca **✓**.",
+     "Se dejan mover todos seguidos, también los que ya habías movido, y se guarda el orden."
+    ]
+   ]
+  },
+  {
+   "titulo": "Traducir lo seleccionado",
+   "nota": "TotalKey no se conecta a internet. Es la aplicación de Google la que traduce, y solo recibe lo que tengas seleccionado al tocar el icono.",
+   "pruebas": [
+    [
+     "1) Mantén el dedo en una palabra de una nota para **seleccionarla**.\n2) Mira la barra de arriba.",
+     "Sale un icono nuevo, **Traducir** (una letra china y una A), entre Portapapeles y Dictar."
+    ],
+    [
+     "Toca ese icono.",
+     "Se abre el **Traductor de Google** con esa palabra. Si no lo tienes instalado, sale un aviso."
+    ],
+    [
+     "Vuelve a la nota y toca en otro sitio, para quitar la selección.",
+     "El icono de traducir desaparece."
+    ],
+    [
+     "Haz lo mismo en la tableta.",
+     "Dime si se abre el traductor o qué sale. Con su Android antiguo no lo he podido comprobar."
+    ]
+   ]
+  },
+  {
+   "titulo": "En la tableta P605",
+   "pruebas": [
+    [
+     "1) Toca **?123**.\n2) Mira la tecla de los números **1 2 3 4**, al lado de la del emoji.",
+     "El **3** se ve entero. No era tu pantalla: era un fallo de TotalKey con el Android de la tableta."
+    ],
+    [
+     "1) Escribe **fotos** sin pulsar espacio.\n2) Toca **?123** y luego la tecla **1 2 3 4**.\n3) Mira la barra.",
+     "**fotos** sigue en la barra."
+    ],
+    [
+     "1) Pon el teclado **Gboard** un momento en la tableta.\n2) Escribe algo en Keep y esconde el teclado.\n3) Toca dos veces seguidas una palabra.",
+     "Dime si con Gboard **sale solo el teclado** o si también tienes que tocar una vez más. Así sé si es cosa de TotalKey o de la tableta."
+    ]
+   ]
+  }
+ ]
+}

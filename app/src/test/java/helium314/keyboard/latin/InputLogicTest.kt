@@ -487,6 +487,29 @@ class InputLogicTest {
         assertEquals("b", composingText)
     }
 
+    // TotalKey
+    @Test fun `el espacio se ve al elegir una palabra`() {
+        pickSuggestion("hola")
+        assertEquals("hola ", text)
+        latinIME.onEvent(Event.createEventForCodePointFromUnknownSource('.'.code)); handleMessages()
+        latinIME.onEvent(Event.createEventForCodePointFromUnknownSource('.'.code)); handleMessages()
+        assertEquals("hola.. ", text)
+        latinIME.onEvent(Event.createEventForCodePointFromUnknownSource(' '.code)); handleMessages()
+        assertEquals("hola.. ", text)
+        input('b')
+        assertEquals("hola.. b", text)
+        reset()
+        pickSuggestion("hola")
+        functionalKeyPress(KeyCode.DELETE)
+        assertEquals("hola", text)
+        reset()
+        setText("hola mundo")
+        setCursorPosition(4)
+        pickSuggestion("hola")
+        assertEquals(" mundo", textAfterCursor)
+        assertEquals(false, textBeforeCursor.endsWith(" "))
+    }
+
     @Test fun `autospace works in URL field when input isn't URL`() {
         latinIME.prefs().edit { putBoolean(Settings.PREF_URL_DETECTION, true) }
         setInputType(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI)
@@ -594,8 +617,10 @@ class InputLogicTest {
     @Test fun `autospace propagates over "`() {
         input('"')
         pickSuggestion("hello")
-        assertEquals(spaceState, SpaceState.PHANTOM) // picking a suggestion sets phantom space state
-        chainInput("\"you")
+        assertEquals(spaceState, SpaceState.PUESTO) // TotalKey: the space is there already
+        latinIME.onEvent(Event.createEventForCodePointFromUnknownSource('"'.code)); handleMessages()
+        assertEquals("\"hello\" ", text)
+        chainInput("you")
         assertEquals("\"hello\" you", text)
     }
 

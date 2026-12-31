@@ -257,16 +257,30 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
     /** TotalKey: no hay nada escrito delante del cursor */
     @JvmField var campoVacio = true
 
-    private fun ponAtajos() = Atajos.pon(suggestionsStrip) {
-        listener.onCodeInput(it, Constants.SUGGESTION_STRIP_COORDINATE, Constants.SUGGESTION_STRIP_COORDINATE, false)
+    /** TotalKey: hay texto seleccionado */
+    @JvmField var seleccion = false
+    private var atajosConSeleccion: Boolean? = null
+
+    /** Al seleccionar algo, sale el icono de traducir; al dejarlo, se va. */
+    fun cambiaSeleccion(hay: Boolean) {
+        seleccion = hay
+        if (suggestionsStrip.childCount == 0 || atajosConSeleccion == null || atajosConSeleccion == hay) return
+        suggestionsStrip.removeAllViews()
+        ponAtajos()
+    }
+
+    private fun ponAtajos() = Atajos.pon(suggestionsStrip, seleccion.also { atajosConSeleccion = it }) {
+        if (it == Atajos.TRADUCIR) (listener as? helium314.keyboard.latin.LatinIME)?.traduceLoSeleccionado()
+        else listener.onCodeInput(it, Constants.SUGGESTION_STRIP_COORDINATE, Constants.SUGGESTION_STRIP_COORDINATE, false)
     }
 
     fun setSuggestions(suggestions: SuggestedWords, isRtlLanguage: Boolean) {
         clear()
+        atajosConSeleccion = null
         setRtl(isRtlLanguage)
         suggestedWords = suggestions
         // TotalKey: hasta que se escribe hay atajos a la vista; con la primera letra dejan el sitio a las sugerencias
-        if (Atajos.tocan(suggestions, campoVacio)) {
+        if (Atajos.tocan(suggestions, campoVacio, seleccion)) {
             startIndexOfMoreSuggestions = 0
             ponAtajos()
         } else {
@@ -280,6 +294,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
 
     fun setExternalSuggestionView(view: View?, addCloseButton: Boolean) {
         clear()
+        atajosConSeleccion = null
         isExternalSuggestionVisible = true
 
         if (addCloseButton) {

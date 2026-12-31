@@ -46,8 +46,10 @@ class Memoria(private val archivo: File?) {
 
     @Synchronized fun aprende(ctx: NgramContext, palabra: String) {
         val (p2, p1) = delante(ctx) ?: return
-        if (palabra.length > 40 || !palabra.any { it.isLetter() } || palabra.any { it.isWhitespace() || it.isDigit() || it == '@' }) return
+        if (palabra.length > 40 || '\t' in palabra || !palabra.any { it.isLetter() } || palabra.any { it.isWhitespace() || it == '@' }) return
+        if (palabra.count { it.isDigit() } > 4) return // «A55», sí; un teléfono o una cuenta, no
         cuenta(p2, p1, palabra)
+        cambios++
         val l = "$p2\t$p1\t$palabra"
         lineas.add(l)
         if (lineas.size > MAXIMO) lineas.removeFirst() // las cuentas se rehacen al volver a arrancar
@@ -70,15 +72,82 @@ class Memoria(private val archivo: File?) {
     private var dudosa: String? = null
     private val archivoMias = archivo?.let { File(it.path + ".mias") }
 
+    /** Lo que se teclea mal siempre igual, por qué se cambia a mano y cuántas veces ya. */
+    private val fallos = HashMap<String, Pair<String, Int>>()
+    /** Lo que había escrito cuando se empezó a borrar. */
+    private var borrada: String? = null
+    /** Las que se han escrito enteras en mayúsculas las últimas veces. */
+    private val mayusculas = HashMap<String, Int>()
+    private val archivoFallos = archivo?.let { File(it.path + ".fallos") }
+    private val archivoMayusculas = archivo?.let { File(it.path + ".mayusculas") }
+
+    init {
+        fun lee(f: File?, n: Int, mete: (List<String>) -> Unit) {
+            if (f?.exists() == true) runCatching { f.forEachLine { l -> l.split('\t').takeIf { it.size == n }?.let(mete) } }
+        }
+        lee(archivoFallos, 3) { (t, p, n) -> fallos[t] = p to (n.toIntOrNull() ?: 1) }
+        lee(archivoMayusculas, 2) { (p, n) -> mayusculas[p] = n.toIntOrNull() ?: 1 }
+    }
+
+    /** Por qué se cambió otras veces a mano lo que se acaba de teclear. */
+    @Synchronized fun arreglo(tecleada: String): Pair<String, Int>? = fallos[tecleada.lowercase(LENGUA)]
+
+    @Synchronized fun enMayusculas(palabra: String): String? =
+        if ((mayusculas[palabra.lowercase(LENGUA)] ?: 0) > 0) palabra.uppercase(LENGUA) else null
+
+    /** Se empieza a borrar una palabra a medias: si luego se acaba de otra manera, lo de ahora era un fallo. */
+    @Synchronized fun empiezaABorrar(tecleada: String) {
+        if (borrada == null && tecleada.length > 2) borrada = tecleada.lowercase(LENGUA)
+    }
+
+    private fun apuntaFallo(mal: String, bien: String, cuanto: Int) {
+        if (mal.length < 2 || !mal.all { it.isLetter() } || mal == bien.lowercase(LENGUA) || bien.lowercase(LENGUA).startsWith(mal) || bien.any { it.isWhitespace() }) return
+        if (fallos.size > 2000 && mal !in fallos) return
+        fallos[mal] = bien to (if (fallos[mal]?.first == bien) fallos[mal]!!.second + cuanto else cuanto)
+        if (mias.remove(mal)) guardaMias()
+        guardaFallos()
+    }
+
+    private fun guardaFallos() {
+        val copia = fallos.map { (t, p) -> t + "\t" + p.first + "\t" + p.second }
+        archivoFallos?.let { f -> disco.execute { escribe(f, copia) } }
+    }
+
+    private fun apuntaMayusculas(puesta: String) {
+        val p = puesta.lowercase(LENGUA)
+        if (puesta.length > 1 && puesta != p && puesta.all { it.isUpperCase() }) mayusculas[p] = ((mayusculas[p] ?: 0) + 1).coerceAtMost(3)
+        else if (p in mayusculas) { if (mayusculas[p]!! > 1) mayusculas[p] = mayusculas[p]!! - 1 else mayusculas.remove(p) }
+        else return
+        guardaMayusculas()
+    }
+
+    private fun guardaMayusculas() {
+        val copia = mayusculas.map { it.key + "\t" + it.value }
+        archivoMayusculas?.let { f -> disco.execute { escribe(f, copia) } }
+    }
+
     init { archivoMias?.takeIf { it.exists() }?.let { f -> runCatching { mias.addAll(f.readLines().filter { it.isNotBlank() }) } } }
 
     @Synchronized fun respeta(palabra: String) = palabra.lowercase(LENGUA).let { it in mias || it == dudosa }
 
-    /** Al dar por acabada una palabra: lo que se tecleó y lo que se ha puesto. [aProposito]: se ha elegido lo tecleado en vez de la corrección. */
-    @Synchronized fun acabada(tecleada: String, puesta: String, aProposito: Boolean, aprender: Boolean) {
+    /** Al dar por acabada una palabra: lo que se tecleó y lo que se ha puesto.
+     *  [aProposito]: se ha elegido lo tecleado en vez de la corrección. [elegida]: se ha tocado en la barra. */
+    @Synchronized fun acabada(tecleada: String, puesta: String, aProposito: Boolean, aprender: Boolean, elegida: Boolean = false) {
         val t = tecleada.lowercase(LENGUA)
         val p = puesta.lowercase(LENGUA)
-        if (aprender && tecleada == puesta && (aProposito || t == dudosa) && t.length > 1 && mias.add(t)) guardaMias()
+        if (aprender && tecleada == puesta && (aProposito || t == dudosa) && t.length > 1) {
+            if (mias.add(t)) guardaMias()
+            if (fallos.remove(t) != null) guardaFallos()
+        }
+        val b = borrada
+        borrada = null
+        if (aprender) {
+            // de «Hola» al empezar la frase se aprende «hola»
+            val bien = if (tecleada.firstOrNull()?.isUpperCase() == true) p else puesta
+            if (elegida && t != p) apuntaFallo(t, bien, 2)
+            if (b != null && b != p && b != t.takeIf { elegida } && seParecen(b, p)) apuntaFallo(b, bien, 1)
+            apuntaMayusculas(puesta)
+        }
         dudosa = null
         corregida = if (tecleada != puesta) t to p else null
     }
@@ -90,6 +159,7 @@ class Memoria(private val archivo: File?) {
 
     /** Se ha borrado o deshecho lo que se acaba de poner: no era lo que se quería. */
     @Synchronized fun olvidaLoUltimo(palabra: String, deshecha: Boolean = false) {
+        if (!deshecha && borrada == null) borrada = corregida?.takeIf { it.second == palabra.lowercase(LENGUA) }?.first ?: palabra.lowercase(LENGUA)
         corregida?.takeIf { it.second == palabra.lowercase(LENGUA) }?.let {
             corregida = null
             if (!deshecha) dudosa = it.first
@@ -97,6 +167,7 @@ class Memoria(private val archivo: File?) {
         }
         val l = lineas.lastOrNull()?.takeIf { it.substringAfterLast('\t').equals(palabra, true) } ?: return
         lineas.removeLast()
+        cambios++
         val (p2, p1, p) = l.split('\t')
         for (clave in listOfNotNull(p1, if (p2.isEmpty()) null else "$p2 $p1")) tras[clave]?.let { d ->
             val n = (d.veces[p] ?: return@let) - 1
@@ -110,8 +181,11 @@ class Memoria(private val archivo: File?) {
     /** Quita una palabra y todo lo que la llevaba delante o detrás. */
     @Synchronized fun olvida(palabra: String) {
         val p = palabra.lowercase(LENGUA)
+        cambios++
         dudosa = null
         if (mias.remove(p)) guardaMias()
+        if (fallos.entries.removeAll { it.key == p || it.value.first.lowercase(LENGUA) == p }) guardaFallos()
+        if (mayusculas.remove(p) != null) guardaMayusculas()
         val quedan = lineas.filter { l -> l.split('\t').none { it.lowercase(LENGUA) == p } }
         if (quedan.size == lineas.size) return
         lineas = ArrayDeque(quedan)
@@ -121,9 +195,11 @@ class Memoria(private val archivo: File?) {
     }
 
     @Synchronized fun borraTodo() {
+        cambios++
         lineas.clear(); tras.clear(); deMas = 0
         mias.clear(); dudosa = null; corregida = null
-        archivoMias?.let { f -> disco.execute { f.delete() } }
+        fallos.clear(); mayusculas.clear(); borrada = null
+        for (f in listOfNotNull(archivoMias, archivoFallos, archivoMayusculas)) disco.execute { f.delete() }
         archivo?.let { f -> disco.execute { f.delete() } }
     }
 
@@ -168,6 +244,19 @@ class Memoria(private val archivo: File?) {
         private val LENGUA = Locale.forLanguageTag("es")
         private val disco = Executors.newSingleThreadExecutor()
         private var una: Memoria? = null
+        /** Sube cada vez que se aprende o se olvida algo. */
+        @JvmStatic @Volatile var cambios = 0
+            private set
+
+        /** Si una puede ser la otra mal tecleada: pocas letras cambiadas, de más, de menos o en otro orden. */
+        private fun seParecen(a: String, b: String): Boolean {
+            val m = Array(a.length + 1) { i -> IntArray(b.length + 1) { j -> if (i == 0) j else if (j == 0) i else 0 } }
+            for (i in 1..a.length) for (j in 1..b.length) {
+                m[i][j] = minOf(m[i - 1][j] + 1, m[i][j - 1] + 1, m[i - 1][j - 1] + if (a[i - 1] == b[j - 1]) 0 else 1)
+                if (i > 1 && j > 1 && a[i - 1] == b[j - 2] && a[i - 2] == b[j - 1]) m[i][j] = minOf(m[i][j], m[i - 2][j - 2] + 1)
+            }
+            return m[a.length][b.length] <= maxOf(1, minOf(a.length, b.length) / 3)
+        }
 
         @JvmStatic @Synchronized fun de(ctx: Context): Memoria =
             una ?: Memoria(File(ctx.noBackupFilesDir, "memoria.tsv")).also { una = it }

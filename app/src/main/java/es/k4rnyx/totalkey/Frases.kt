@@ -198,7 +198,7 @@ class Frases(private val b: ByteBuffer) {
             if (dic == null) return
             // lo que uno ya ha escrito aquí otras veces va por delante de lo que suele escribir la gente
             memoria?.previstas(ctx)?.forEachIndexed { i, m ->
-                val sitio = when { m.dos && m.veces >= 2 -> 600; m.dos -> 250; m.veces >= 3 -> 260; else -> 215 }
+                val sitio = when { m.dos && m.veces >= 2 -> 600; m.dos -> 300; m.veces >= 3 -> 280; else -> 270 }
                 if (!malsonante(m.palabra)) lista.add(SuggestedWordInfo(m.palabra, "", sitio - i, SuggestedWordInfo.KIND_PREDICTION, dic,
                     SuggestedWordInfo.NOT_AN_INDEX, SuggestedWordInfo.NOT_A_CONFIDENCE))
             }

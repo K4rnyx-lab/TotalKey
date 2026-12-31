@@ -324,7 +324,9 @@ class Dedos(private val f: Frases) {
             val (entera, empezada) = cuesta(m.palabra, t)
             mete(m.palabra, entera, empezada, (memoria?.rareza(ctx, m.palabra) ?: DE_OTROS) / 12f, null)
         }
-        val orden = opciones.values.filter { !prohibida(it.palabra) }.sortedBy { it.bits }
+        var orden = opciones.values.filter { !prohibida(it.palabra) }.sortedBy { it.bits }
+        // lo que otras veces se tecleó igual de mal y se arregló a mano
+        val arreglo = memoria?.arreglo(escrito)?.takeIf { !prohibida(it.first) }
 
         // ¿hay que cambiar lo escrito?
         var literal = 0f
@@ -332,20 +334,30 @@ class Dedos(private val f: Frases) {
         val propia = orden.firstOrNull { it.palabra.lowercase() == escrito }
         val suya = propia != null && (propia.palabra == propia.palabra.lowercase() || propia.enteraBits <= orden.minOf { it.enteraBits })
         val deLoEscrito = literal + if (suya) propia!!.enteraBits - literal else if (propia != null) peso * NO_EXISTE else peso * (NO_EXISTE + (if (t.n < 3) -6f * (3 - t.n) else POR_LETRA_RARA * (t.n - 3)))
+        val sabido = if (arreglo == null || (propia != null && arreglo.second < 4)) null
+            else (opciones[arreglo.first] ?: Opcion(arreglo.first, 0f, 0f, null, false)).let { Opcion(it.palabra, orden.firstOrNull()?.bits ?: 0f, it.enteraBits, it.origen, it.exacta) }
+        if (sabido != null) orden = listOf(sabido) + orden.filter { it.palabra != sabido.palabra }
         val mejor = orden.minByOrNull { it.enteraBits }
         // «zaragoza», «juan»: es esa palabra, pero lleva mayúscula
         val conMayuscula = mejor != null && t.n >= 4 && d.mTypedWord == escrito && mejor.palabra != escrito && mejor.palabra.lowercase() == escrito
-        val cambia = if (conMayuscula) memoria?.respeta(escrito) != true else mejor != null && mejor.palabra.lowercase() != escrito && (mejor.exacta || !Frases.malsonante(mejor.palabra)) &&
+        val cambiaba = if (conMayuscula) memoria?.respeta(escrito) != true else mejor != null && mejor.palabra.lowercase() != escrito && (mejor.exacta || !Frases.malsonante(mejor.palabra)) &&
             memoria?.respeta(escrito) != true &&
             mejor.enteraBits + (if (mejor.exacta) margenTilde else if (suya) margenPalabra else margen + exigencia) < deLoEscrito
+        val cambia = if (sabido == null) cambiaba else propia == null && memoria?.respeta(escrito) != true && (cambiaba || arreglo!!.second >= 2)
+        val elegida = if (cambia) sabido ?: mejor else null
         lista.clear()
         lista.addAll(aparte)
         var puesto = 0
-        if (cambia) lista.add(info(mejor!!, 1_500_000, dic, CAMBIA))
+        if (elegida != null) lista.add(info(elegida, 1_500_000, dic, CAMBIA))
         for (o in orden) {
-            if (cambia && o === mejor) continue
+            if (o === elegida) continue
             if (puesto++ >= CUANTAS && o !== propia) continue
             lista.add(info(o, (1_000_000 - 12_000 * o.bits).toInt().coerceAtLeast(1000 - puesto), dic, NO_CAMBIA))
+        }
+        // las que se suelen poner en mayúsculas, también así
+        if (memoria != null) for (s in lista.sortedByDescending { it.mScore }.take(3)) memoria.enMayusculas(s.mWord)?.let { m ->
+            if (lista.none { it.mWord == m }) lista.add(SuggestedWordInfo(m, s.mPrevWordsContext, s.mScore - 1, SuggestedWordInfo.KIND_CORRECTION,
+                s.mSourceDict, SuggestedWordInfo.NOT_AN_INDEX, NO_CAMBIA))
         }
         return true
     }

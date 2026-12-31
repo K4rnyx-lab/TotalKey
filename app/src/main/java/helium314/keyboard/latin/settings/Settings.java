@@ -154,6 +154,7 @@ public final class Settings implements SharedPreferences.OnSharedPreferenceChang
 
     public static final String PREF_SHOW_NUMBER_ROW = "show_number_row";
     /** TotalKey: teclas de PC a la vista (Esc, F1-F12, Ctrl, flechas...) */
+    public static final String PREF_ENTER_NEW_LINE = "tk_enter_new_line";
     public static final String PREF_SHOW_PC_KEYS = "show_pc_keys";
     public static final String PREF_SHOW_NUMBER_ROW_IN_SYMBOLS = "show_number_row_in_symbols";
     public static final String PREF_LOCALIZED_NUMBER_ROW = "localized_number_row";

@@ -38,6 +38,10 @@ public class SpaceState {
     // non-separators insert a space before they get inserted.
     public static final int PHANTOM = 4;
 
+    // TotalKey: el espacio que se pone solo al elegir una palabra en la barra. Si detrás viene un signo, se quita o pasa
+    // detrás de él; si se pulsa espacio, no se pone otro.
+    public static final int PUESTO = 5;
+
     private SpaceState() {
         // This class is not publicly instantiable.
     }

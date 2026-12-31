@@ -69,6 +69,14 @@ public final class InputTypeUtils implements InputType {
         return true;
     }
 
+    /** TotalKey: donde caben varias líneas (mensajes, pies de foto), Intro cambia de línea aunque la aplicación pida enviar. */
+    private static boolean cambiaDeLinea(final int inputType, final int action) {
+        if ((inputType & InputType.TYPE_MASK_CLASS) != InputType.TYPE_CLASS_TEXT || (inputType & InputType.TYPE_TEXT_FLAG_MULTI_LINE) == 0) return false;
+        if (action != EditorInfo.IME_ACTION_SEND && action != EditorInfo.IME_ACTION_DONE && action != EditorInfo.IME_ACTION_UNSPECIFIED) return false;
+        final helium314.keyboard.latin.settings.SettingsValues valores = helium314.keyboard.latin.settings.Settings.getValues();
+        return valores != null && valores.mEnterNewLine;
+    }
+
     public static int getImeOptionsActionIdFromEditorInfo(final EditorInfo editorInfo) {
         final int imeOptions = AppWorkarounds.INSTANCE.adjustImeOptions(editorInfo.imeOptions, editorInfo.packageName);
         if ((imeOptions & EditorInfo.IME_FLAG_NO_ENTER_ACTION) != 0) {
@@ -77,7 +85,8 @@ public final class InputTypeUtils implements InputType {
             return IME_ACTION_CUSTOM_LABEL;
         } else {
             // Note: this is different from editorInfo.actionId, hence "ImeOptionsActionId"
-            return imeOptions & EditorInfo.IME_MASK_ACTION;
+            final int action = imeOptions & EditorInfo.IME_MASK_ACTION;
+            return cambiaDeLinea(editorInfo.inputType, action) ? EditorInfo.IME_ACTION_NONE : action;
         }
     }
 }

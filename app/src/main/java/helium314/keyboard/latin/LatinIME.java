@@ -1092,6 +1092,7 @@ public class LatinIME extends InputMethodService implements
                 && mInputLogic.onUpdateSelection(oldSelStart, oldSelEnd, newSelStart, newSelEnd,
                 composingSpanStart, composingSpanEnd, settingsValues)) {
             mSeHaEscrito = false; // se ha movido el cursor con el dedo
+            if (hasSuggestionStripView()) mSuggestionStripView.cambiaSeleccion(newSelStart != newSelEnd);
             // we don't want to update a manually set shift state if selection changed towards one side
             // because this may end the manual shift, which is unwanted in case of shift + arrow keys for changing selection
             // todo: this is not fully implemented yet, and maybe should be behind a setting
@@ -1525,6 +1526,7 @@ public class LatinIME extends InputMethodService implements
                 || currentSettingsValues.mInputAttributes.mApplicationSpecifiedCompletionOn
                 // We should clear the contextual strip if there is no suggestion from dictionaries.
                 || noSuggestionsFromDictionaries) {
+            mSuggestionStripView.seleccion = mInputLogic.mConnection.hasSelection();
             mSuggestionStripView.campoVacio = !mSeHaEscrito || mInputLogic.mConnection.getCodePointBeforeCursor() == Constants.NOT_A_CODE;
             mSuggestionStripView.setSuggestions(suggestedWords,
                     mRichImm.getCurrentSubtype().isRtlSubtype());
@@ -1834,6 +1836,14 @@ public class LatinIME extends InputMethodService implements
 
     // slightly modified from Simple Keyboard: https://github.com/rkkr/simple-keyboard/blob/master/app/src/main/java/rkr/simplekeyboard/inputmethod/latin/LatinIME.java
     @SuppressWarnings("deprecation")
+    /** TotalKey: abre el Traductor de Google con lo que hay seleccionado */
+    public void traduceLoSeleccionado() {
+        final CharSequence texto = mInputLogic.mConnection.getSelectedText(0);
+        if (texto == null || texto.length() == 0) return;
+        if (!es.k4rnyx.totalkey.Traductor.INSTANCE.abre(this, texto))
+            mKeyboardSwitcher.showToast(getString(R.string.tk_sin_traductor), false);
+    }
+
     /** TotalKey: mientras no se escribe, en la barra van los iconos y no las palabras que podrían venir */
     private boolean mSeHaEscrito = false;
 

@@ -67,4 +67,8 @@
     <string name="tk_orden">Changer l’ordre</string>
     <string name="tk_orden_como">Faites glisser pour changer l’ordre</string>
     <string name="tk_orden_hecho">Terminé</string>
+    <string name="tk_traducir">Traduire</string>
+    <string name="tk_sin_traductor">Pour traduire, installez l\'application Google Traduction</string>
+    <string name="tk_intro_linea">Entrée passe toujours à la ligne</string>
+    <string name="tk_intro_linea_resumen">Dans les messages et les légendes. Pour envoyer, utilisez le bouton de l\'application</string>
 </resources>

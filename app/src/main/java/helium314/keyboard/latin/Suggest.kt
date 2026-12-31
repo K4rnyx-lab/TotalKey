@@ -41,6 +41,8 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
     private val nextWordSuggestionsCache = HashMap<NgramContext, SuggestionResults>()
 
     // cache cleared whenever LatinIME.loadSettings is called, notably on changing layout and switching input fields
+    private var aprendidoAlGuardar = 0
+
     fun clearNextWordSuggestionsCache() = nextWordSuggestionsCache.clear()
 
     /**
@@ -365,6 +367,9 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
     /** get suggestions based on the current ngram context, with an empty typed word (that's what next word suggestions do)  */
     private fun getNextWordSuggestions(ngramContext: NgramContext, keyboard: Keyboard, inputStyle: Int,
                                        settingsValuesForSuggestion: SettingsValuesForSuggestion): SuggestionResults {
+        // TotalKey: lo guardado no vale si después se ha aprendido algo
+        val aprendido = es.k4rnyx.totalkey.Memoria.cambios
+        if (aprendido != aprendidoAlGuardar) { nextWordSuggestionsCache.clear(); aprendidoAlGuardar = aprendido }
         val cachedResults = nextWordSuggestionsCache[ngramContext]
         if (cachedResults != null) return cachedResults
         val newResults = mDictionaryFacilitator.getSuggestionResults(ComposedData(InputPointers(1),

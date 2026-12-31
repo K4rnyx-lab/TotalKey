@@ -271,13 +271,27 @@ class TotalKeyTest {
         val v = casilla(R.string.tk_tema); val a = casilla(R.string.tk_ajustes)
         fun sitio(w: View) = w.left.toFloat() to ((w.parent as View).top + w.top).toFloat()
         val (x1, y1) = sitio(v); val (x2, y2) = sitio(a)
-        fun dedo(que: Int, x: Float, y: Float) = android.view.MotionEvent.obtain(0, 0, que, x, y, 0).let { v.dispatchTouchEvent(it); it.recycle() }
-        dedo(android.view.MotionEvent.ACTION_DOWN, x1, y1)
+        fun dedo(que: Int, x: Float, y: Float) = android.view.MotionEvent.obtain(0, 0, que, x, y, 0).let { (v.parent.parent as View).dispatchTouchEvent(it); it.recycle() }
+        dedo(android.view.MotionEvent.ACTION_DOWN, x1 + 20, y1 + 20)
         dedo(android.view.MotionEvent.ACTION_MOVE, x2 + 20, y2 + 20)
         ShadowLooper.idleMainLooper()
         captura("$n-3")
         dedo(android.view.MotionEvent.ACTION_UP, x2 + 20, y2 + 20)
-        ShadowLooper.idleMainLooper()
+        ShadowLooper.idleMainLooper(400, java.util.concurrent.TimeUnit.MILLISECONDS)
+        // sin aceptar, se puede seguir moviendo: el mismo, desde donde se ve ahora, y vuelta
+        val rejilla = v.parent.parent as ViewGroup
+        fun enRejilla(que: Int, x: Float, y: Float) = android.view.MotionEvent.obtain(0, 0, que, x, y, 0).let { rejilla.dispatchTouchEvent(it); it.recycle() }
+        val fila = (a.parent as View)
+        val cx = fila.left + a.left + a.width / 2f; val cy = fila.top + a.top + a.height / 2f
+        val ancho = a.width + 2f * a.left
+        for ((de, hasta) in listOf(cx to cx + 2 * ancho, cx + 2 * ancho to cx)) {
+            enRejilla(android.view.MotionEvent.ACTION_DOWN, de, cy)
+            enRejilla(android.view.MotionEvent.ACTION_MOVE, hasta, cy)
+            enRejilla(android.view.MotionEvent.ACTION_UP, hasta, cy)
+            ShadowLooper.idleMainLooper(400, java.util.concurrent.TimeUnit.MILLISECONDS)
+            val primero = ime.prefs().getString(PanelHerramientas.PREF_ORDEN, "")!!.split(',').indexOf("tema")
+            assertEquals(if (hasta == cx) 0 else 2, primero)
+        }
         conNombre(R.string.tk_orden_hecho).performClick()
         val tema = ime.getString(R.string.tk_tema)
         assertEquals(listOf(tema) + (antes - tema), rotulos())
@@ -324,6 +338,35 @@ class TotalKeyTest {
         switcher.alternaHerramientas(); switcher.cierraHerramientas()
         pon(KeyCode.NUMPAD)
         captura("numeros")
+    }
+
+    @Test fun conUnaPastillaSeVeElBotonDeEsconder() {
+        abre()
+        val tira = vista.findViewById<SuggestionStripView>(R.id.suggestion_strip_view)
+        val cb = ime.getSystemService(android.content.ClipboardManager::class.java)
+        fun mira(n: String) {
+            coloca()
+            captura(n)
+            for (id in listOf(R.id.tk_boton_pc, R.id.tk_boton_esconder)) tira.findViewById<View>(id).let { b ->
+                val r = android.graphics.Rect(0, 0, b.width, b.height)
+                tira.offsetDescendantRectToMyCoords(b, r)
+                val f = android.graphics.Rect(0, 0, 0, 0).also { f -> tira.findViewById<View>(R.id.suggestions_strip).let { f.set(0, 0, it.width, it.height); tira.offsetDescendantRectToMyCoords(it, f) } }
+                assertTrue(b.visibility == View.VISIBLE && b.width > 0 && r.right <= tira.width && f.right <= r.left, n)
+            }
+        }
+        for ((n, t) in listOf("corta" to "hola", "larga" to "Mañana tenemos ensayo a las ocho en el local de siempre, no faltéis ninguno que es el último")) {
+            cb.setPrimaryClip(android.content.ClipData.newPlainText("", t))
+            ShadowLooper.idleMainLooper()
+            assertTrue(ime.tryShowClipboardSuggestion())
+            mira("pastilla-$n")
+        }
+        // las de contraseñas y códigos del sistema
+        tira.setExternalSuggestionView(android.widget.HorizontalScrollView(ime).apply {
+            addView(android.widget.TextView(ime).apply { text = "un código muy largo ".repeat(12) })
+        }, true)
+        ShadowLooper.idleMainLooper()
+        coloca(); ShadowLooper.idleMainLooper()
+        mira("pastilla-sistema")
     }
 
     @Test fun loCopiadoSeQuedaHastaEscribir() = loCopiado("copiado")
@@ -383,6 +426,42 @@ class TotalKeyTest {
         captura("atajos2")
         tira.setSuggestions(SuggestedWords.getEmptyInstance(), false)
         assertEquals(atajos, rotulos())
+    }
+
+    @Test fun introCambiaDeLineaEnLosMensajes() {
+        abre()
+        val texto = android.text.InputType.TYPE_CLASS_TEXT
+        val varias = texto or android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE
+        fun accion(tipo: Int, opciones: Int) = helium314.keyboard.latin.utils.InputTypeUtils.getImeOptionsActionIdFromEditorInfo(
+            android.view.inputmethod.EditorInfo().apply { inputType = tipo; imeOptions = opciones; packageName = "com.whatsapp" })
+        val nada = android.view.inputmethod.EditorInfo.IME_ACTION_NONE
+        val enviar = android.view.inputmethod.EditorInfo.IME_ACTION_SEND
+        val hecho = android.view.inputmethod.EditorInfo.IME_ACTION_DONE
+        val buscar = android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH
+        assertEquals(nada, accion(varias, enviar))
+        assertEquals(nada, accion(varias, hecho))
+        assertEquals(buscar, accion(varias, buscar))
+        assertEquals(enviar, accion(texto, enviar)) // en una sola línea no cabe otra
+        ime.prefs().edit { putBoolean(Settings.PREF_ENTER_NEW_LINE, false) }
+        ShadowLooper.idleMainLooper()
+        assertEquals(enviar, accion(varias, enviar))
+        ime.prefs().edit { remove(Settings.PREF_ENTER_NEW_LINE) }
+        ShadowLooper.idleMainLooper()
+    }
+
+    @Test fun conAlgoSeleccionadoSePuedeTraducir() {
+        abre()
+        val tira = vista.findViewById<SuggestionStripView>(R.id.suggestion_strip_view)
+        val franja = vista.findViewById<ViewGroup>(R.id.suggestions_strip)
+        fun rotulos() = (0 until franja.childCount).mapNotNull { franja.getChildAt(it).contentDescription?.toString() }
+        tira.setSuggestions(SuggestedWords.getEmptyInstance(), false)
+        tira.cambiaSeleccion(true)
+        assertEquals(listOf("Ajustes", "Portapapeles", "Traducir", "Dictar"), rotulos())
+        coloca()
+        captura("traducir")
+        tira.cambiaSeleccion(false)
+        assertEquals(listOf("Ajustes", "Portapapeles", "Dictar"), rotulos())
+        for (i in Traductor.intentos("hola")) assertEquals("com.google.android.apps.translate", i.`package`)
     }
 
     @Test fun lasTresSugerenciasSeVenConElPanelAbierto() {

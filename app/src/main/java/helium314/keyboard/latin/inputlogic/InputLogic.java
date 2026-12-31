@@ -358,8 +358,15 @@ public final class InputLogic {
         }
 
         // Space state must be updated before calling updateShiftState
-        if (settingsValues.mAutospaceAfterSuggestion)
+        if (settingsValues.mAutospaceAfterSuggestion) {
             mSpaceState = SpaceState.PHANTOM;
+            // TotalKey: el espacio se ve ya, en vez de esperar a la letra siguiente
+            if (!suggestionInfo.isEmoji() && !mConnection.hasTextAfterCursor()
+                    && !InputTypeUtils.isUriOrEmailType(settingsValues.mInputAttributes.mInputType)) {
+                insertAutomaticSpaceIfOptionsAndTextAllow(settingsValues);
+                if (mConnection.getCodePointBeforeCursor() == Constants.CODE_SPACE) mSpaceState = SpaceState.PUESTO;
+            }
+        }
         inputTransaction.requireShiftUpdate(InputTransaction.SHIFT_UPDATE_NOW);
         setInlineEmojiSearchAction(false);
 
@@ -1047,6 +1054,8 @@ public final class InputLogic {
             isComposingWord = true;
             restartSuggestions(range);
         }
+        if (SpaceState.PUESTO == inputTransaction.getSpaceState() && settingsValues.isWordConnector(codePoint))
+            mConnection.removeTrailingSpace();
         // TODO: remove isWordConnector() and use isUsuallyFollowedBySpace() instead.
         // See onStartBatchInput() to see how to do it.
         if (SpaceState.PHANTOM == inputTransaction.getSpaceState()
@@ -1206,7 +1215,7 @@ public final class InputLogic {
             inputTransaction.setRequiresUpdateSuggestions();
             StatsUtils.onDoubleSpacePeriod();
         } else if (swapWeakSpace && trySwapSwapperAndSpace(event, inputTransaction)) {
-            mSpaceState = SpaceState.SWAP_PUNCTUATION;
+            mSpaceState = SpaceState.PUESTO == inputTransaction.getSpaceState() ? SpaceState.PUESTO : SpaceState.SWAP_PUNCTUATION;
             mSuggestionStripViewAccessor.setNeutralSuggestionStrip();
         } else if (Constants.CODE_SPACE == codePoint) {
             if (!mSuggestedWords.isPunctuationSuggestions()) {
@@ -1218,7 +1227,7 @@ public final class InputLogic {
                 inputTransaction.setRequiresUpdateSuggestions();
             }
 
-            if (!shouldAvoidSendingCode) {
+            if (!shouldAvoidSendingCode && SpaceState.PUESTO != inputTransaction.getSpaceState()) {
                 mConnection.commitCodePoint(codePoint);
             }
         } else {
@@ -1311,6 +1320,7 @@ public final class InputLogic {
             } else {
                 if (GestureDataGatheringKt.useBackgroundGathering)
                     BackgroundGatheringCache.INSTANCE.removeLast(mWordComposer.getTypedWord());
+                es.k4rnyx.totalkey.Memoria.de(mLatinIME).empiezaABorrar(mWordComposer.getTypedWord());
                 mWordComposer.applyProcessedEvent(event);
                 StatsUtils.onBackspacePressed(1);
             }
@@ -1555,6 +1565,13 @@ public final class InputLogic {
             return false;
         }
 
+        if (SpaceState.PUESTO == inputTransaction.getSpaceState()) {
+            if (Constants.CODE_DOUBLE_QUOTE == codePoint) return mConnection.isInsideDoubleQuoteOrAfterDigit();
+            if (Constants.CODE_SPACE == codePoint || StringUtilsKt.isEmoji(codePoint) || inputTransaction.getSettingsValues().isUsuallyPrecededBySpace(codePoint)) return false;
+            if (Constants.CODE_ENTER != codePoint && inputTransaction.getSettingsValues().isUsuallyFollowedBySpace(codePoint)) return true;
+            mConnection.removeTrailingSpace();
+            return false;
+        }
         final boolean isFromSuggestionStrip = event.isSuggestionStripPress();
         if (Constants.CODE_ENTER == codePoint &&
                 SpaceState.SWAP_PUNCTUATION == inputTransaction.getSpaceState()) {
@@ -2497,7 +2514,8 @@ public final class InputLogic {
             final String tecleada = mWordComposer.getTypedWord();
             es.k4rnyx.totalkey.Memoria.de(mLatinIME).acabada(tecleada, chosenWord,
                     commitType == LastComposedWord.COMMIT_TYPE_MANUAL_PICK && mSuggestedWords.mWillAutoCorrect,
-                    settingsValues.mUsePersonalizedDicts && !settingsValues.mIncognitoModeEnabled);
+                    settingsValues.mUsePersonalizedDicts && !settingsValues.mIncognitoModeEnabled,
+                    commitType == LastComposedWord.COMMIT_TYPE_MANUAL_PICK);
         }
         // Add the word to the user history dictionary
         performAdditionToUserHistoryDictionary(settingsValues, chosenWord, ngramContext);
