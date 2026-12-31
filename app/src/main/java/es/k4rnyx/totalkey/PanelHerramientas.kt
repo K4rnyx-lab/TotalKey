@@ -45,7 +45,7 @@ import kotlin.math.roundToInt
 
 /** El panel de los cuadraditos: ocupa el sitio de las teclas y deja las sugerencias a la vista. */
 class PanelHerramientas @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? = null) : LinearLayout(ctx, attrs) {
-    private enum class Pagina { PRINCIPAL, ORDEN, BORRAR, TEMA, TAMANO, POSICION, IDIOMA }
+    private enum class Pagina { PRINCIPAL, ORDEN, TEMA, TAMANO, POSICION, IDIOMA }
 
     private class Casilla(
         val texto: String,
@@ -118,8 +118,7 @@ class PanelHerramientas @JvmOverloads constructor(ctx: Context, attrs: Attribute
         setBackgroundColor(fondo)
         removeAllViews()
         val (casillas, columnas) = when (cual) {
-            Pagina.PRINCIPAL, Pagina.ORDEN -> ordenadas() to if (tumbado) 7 else 4
-            Pagina.BORRAR -> borrar() to 2
+            Pagina.PRINCIPAL, Pagina.ORDEN -> ordenadas() to if (tumbado) 6 else 4
             Pagina.TEMA -> temas() to if (tumbado) 6 else 4
             Pagina.TAMANO -> tamanos() to 4
             Pagina.POSICION -> posicion() to if (tumbado) 5 else 3
@@ -131,12 +130,6 @@ class PanelHerramientas @JvmOverloads constructor(ctx: Context, attrs: Attribute
         clipChildren = !moviendo
         val vistas = ArrayList<android.view.View>()
         if (moviendo || cual == Pagina.PRINCIPAL) addView(cabecera(moviendo), LayoutParams(LayoutParams.MATCH_PARENT, (34 * dp).toInt()))
-        if (cual == Pagina.BORRAR) addView(TextView(context).apply {
-            text = t(R.string.tk_borrar_todo_pregunta)
-            setTextColor(colores.get(ColorType.KEY_TEXT))
-            setTextSize(TypedValue.COMPLEX_UNIT_DIP, 18f)
-            gravity = Gravity.CENTER
-        }, LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f))
         casillas.chunked(columnas).forEach { fila ->
             val caja = LinearLayout(context).apply { orientation = HORIZONTAL; clipChildren = !moviendo }
             fila.forEach { caja.addView(vista(it).also(vistas::add), LayoutParams(0, LayoutParams.MATCH_PARENT, 1f).apply { setMargins(borde, borde, borde, borde) }) }
@@ -148,7 +141,7 @@ class PanelHerramientas @JvmOverloads constructor(ctx: Context, attrs: Attribute
         if (moviendo) MoverCasillas(vistas, casillas.map { it.clave }) { prefs.edit { putString(PREF_ORDEN, it.joinToString(",")) } }
         // con pocas casillas (dos idiomas, por ejemplo) no hace falta que sean enormes
         val filas = (casillas.size + columnas - 1) / columnas
-        if (cual != Pagina.TAMANO && cual != Pagina.BORRAR) repeat((if (tumbado) 2 else 3) - filas) {
+        if (cual != Pagina.TAMANO) repeat((if (tumbado) 2 else 3) - filas) {
             addView(android.view.View(context), LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f))
         }
         isVisible = true
@@ -232,20 +225,12 @@ class PanelHerramientas @JvmOverloads constructor(ctx: Context, attrs: Attribute
         // estos dos no cierran: se suelen pulsar varias veces seguidas
         Casilla(t(R.string.tk_deshacer), R.drawable.tk_deshacer, clave = "deshacer") { codigo(KeyCode.UNDO) },
         Casilla(t(R.string.tk_rehacer), R.drawable.tk_rehacer, clave = "rehacer") { codigo(KeyCode.REDO) },
-        Casilla(t(R.string.tk_borrar_todo), R.drawable.tk_papelera, clave = "borrar") {
-            if (Deshacer.hayAlgoEscrito(ime)) muestra(Pagina.BORRAR) else teclado.showToast(t(R.string.tk_nada_escrito), true)
-        },
         Casilla(t(R.string.tk_dictar), R.drawable.tk_micro, clave = "dictar") { dicta() },
         Casilla(t(R.string.tk_diccionario), R.drawable.tk_libro, clave = "diccionario") { ajustesEn(SettingsDestination.PersonalDictionaries) },
         Casilla(t(R.string.tk_tema), R.drawable.tk_paleta, clave = "tema") { muestra(Pagina.TEMA) },
         Casilla(t(R.string.tk_tamano), R.drawable.tk_tamano, clave = "tamano") { muestra(Pagina.TAMANO) },
         Casilla(t(R.string.tk_idioma), R.drawable.tk_globo, clave = "idioma") { muestra(Pagina.IDIOMA) },
         Casilla(t(R.string.tk_posicion), R.drawable.tk_partido, clave = "posicion") { muestra(Pagina.POSICION) },
-    )
-
-    private fun borrar() = listOf(
-        Casilla(t(R.string.tk_cancelar), R.drawable.tk_cerrar) { muestra(Pagina.PRINCIPAL) },
-        Casilla(t(R.string.tk_borrar), R.drawable.tk_papelera, elegida = true) { cierra(); Deshacer.borraTodo(ime) },
     )
 
     /** Las del panel, en el orden que haya elegido cada uno. */

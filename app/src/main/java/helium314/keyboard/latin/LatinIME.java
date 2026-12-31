@@ -1520,8 +1520,7 @@ public class LatinIME extends InputMethodService implements
             return;
         }
         if (es.k4rnyx.totalkey.Deshacer.INSTANCE.getHay()) {
-            tryShowClipboardSuggestion();
-            return;
+            if (tryShowClipboardSuggestion()) return;
         }
 
         final boolean isEmptyApplicationSpecifiedCompletions =

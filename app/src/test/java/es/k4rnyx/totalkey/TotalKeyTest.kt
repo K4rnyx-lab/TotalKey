@@ -264,7 +264,7 @@ class TotalKeyTest {
         switcher.alternaHerramientas()
         captura("$n-1")
         val antes = rotulos()
-        assertEquals(13, antes.size)
+        assertEquals(12, antes.size)
         conNombre(R.string.tk_orden).performClick()
         captura("$n-2")
         // el tema, al primer sitio
@@ -417,17 +417,31 @@ class TotalKeyTest {
         assertEquals(null, pastilla())
 
         e.setText("Un mensaje\nlargo del que me arrepiento"); e.setSelection(5); pasa()
-        switcher.alternaHerramientas()
-        casilla(R.string.tk_borrar_todo).performClick()
+        fun boton(id: Int) = textos(tira.findViewById(R.id.suggestions_strip)).firstOrNull { it.text.toString() == ime.getString(id) }
+        fun borra(vez: Int) { ime.mKeyboardActionListener.onPressKey(KeyCode.DELETE, vez, 1, helium314.keyboard.event.HapticEvent.NO_HAPTICS); ime.mKeyboardActionListener.onCodeInput(KeyCode.DELETE, -1, -1, vez > 0); pasa() }
+        borra(0)
+        assertEquals("Un mnsaje\nlargo del que me arrepiento".length, e.text.length)
+        assertEquals(null, boton(R.string.tk_borrar_todo)) // con un toque no sale
+        for (i in 1..3) borra(i)
+        assertNotNull(boton(R.string.tk_borrar_todo))
         captura("borrar-todo")
-        casilla(R.string.tk_cancelar).performClick()
         assertTrue(e.text.isNotEmpty())
-        casilla(R.string.tk_borrar_todo).performClick()
-        casilla(R.string.tk_borrar).performClick(); pasa()
+        boton(R.string.tk_borrar_todo)!!.performClick(); pasa()
         assertEquals("", e.text.toString())
+        captura("borrado")
         ShadowLooper.idleMainLooper(20, java.util.concurrent.TimeUnit.SECONDS)
         pastilla()!!.performClick(); pasa()
         assertEquals("Un mensaje\nlargo del que me arrepiento", e.text.toString())
+        // si no se toca, se va, y no se borra más
+        for (i in 0..5) borra(i)
+        val queda = e.text.toString()
+        ShadowLooper.idleMainLooper(7, java.util.concurrent.TimeUnit.SECONDS)
+        assertEquals(null, boton(R.string.tk_borrar_todo))
+        assertEquals(queda, e.text.toString())
+        // borrando hasta el final tampoco se queda
+        e.setText("abcd"); e.setSelection(4); pasa()
+        for (i in 0..6) borra(i)
+        assertEquals(null, boton(R.string.tk_borrar_todo))
         ShadowInputMethodService.deVerdad = null
     }
 
