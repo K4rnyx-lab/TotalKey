@@ -871,7 +871,10 @@ public class LatinIME extends InputMethodService implements
 
     void onStartInputViewInternal(final EditorInfo editorInfo, final boolean restarting) {
         super.onStartInputView(editorInfo, restarting);
-        if (!restarting) mSeHaEscrito = false;
+        if (!restarting) {
+            mSeHaEscrito = false;
+            es.k4rnyx.totalkey.Deshacer.INSTANCE.olvida();
+        }
 
         setGestureDataGatheringMode(editorInfo, restarting);
 
@@ -1274,7 +1277,8 @@ public class LatinIME extends InputMethodService implements
         if (isImeSuppressedByHardwareKeyboard()) {
             return true;
         }
-        return super.onShowInputRequested(flags, configChange);
+        // TotalKey: Android no lo saca en algunas aplicaciones (tumbado, o si el aparato dice que tiene teclas); si lo piden, sale
+        return super.onShowInputRequested(flags, configChange) || onEvaluateInputViewShown();
     }
 
     @Override
@@ -1438,6 +1442,7 @@ public class LatinIME extends InputMethodService implements
         }
         if (event.getCodePoint() > 0) {
             mClipboardHistoryManager.seEmpiezaAEscribir();
+            es.k4rnyx.totalkey.Deshacer.INSTANCE.olvida();
             mSeHaEscrito = event.getCodePoint() != Constants.CODE_ENTER;
         }
         final InputTransaction completeInputTransaction =
@@ -1514,6 +1519,10 @@ public class LatinIME extends InputMethodService implements
         if (!onEvaluateInputViewShown()) {
             return;
         }
+        if (es.k4rnyx.totalkey.Deshacer.INSTANCE.getHay()) {
+            tryShowClipboardSuggestion();
+            return;
+        }
 
         final boolean isEmptyApplicationSpecifiedCompletions =
                 currentSettingsValues.mInputAttributes.mApplicationSpecifiedCompletionOn
@@ -1565,6 +1574,7 @@ public class LatinIME extends InputMethodService implements
     @Override
     public void pickSuggestionManually(final SuggestedWordInfo suggestionInfo) {
         mSeHaEscrito = true;
+        es.k4rnyx.totalkey.Deshacer.INSTANCE.olvida();
         final InputTransaction completeInputTransaction = mInputLogic.onPickSuggestionManually(
                 mSettings.getCurrent(), suggestionInfo,
                 mKeyboardSwitcher.getKeyboardCapsMode(),
@@ -1579,6 +1589,11 @@ public class LatinIME extends InputMethodService implements
      */
     public boolean tryShowClipboardSuggestion() {
         if (!hasSuggestionStripView()) return false;
+        final View deshacer = es.k4rnyx.totalkey.Deshacer.pastilla(this, mSuggestionStripView);
+        if (deshacer != null) {
+            mSuggestionStripView.setExternalSuggestionView(deshacer, false);
+            return true;
+        }
         View clipboardView = mClipboardHistoryManager.getClipboardSuggestionView(getCurrentInputEditorInfo(), mSuggestionStripView);
         if (clipboardView != null) {
             mSuggestionStripView.setExternalSuggestionView(clipboardView, false);
@@ -1840,9 +1855,14 @@ public class LatinIME extends InputMethodService implements
     public void traduceLoSeleccionado() {
         final CharSequence texto = mInputLogic.mConnection.getSelectedText(0);
         if (texto == null || texto.length() == 0) return;
-        if (!es.k4rnyx.totalkey.Traductor.INSTANCE.abre(this, texto))
+        if (!es.k4rnyx.totalkey.Traductor.INSTANCE.abre(this, texto)) {
             mKeyboardSwitcher.showToast(getString(R.string.tk_sin_traductor), false);
+            es.k4rnyx.totalkey.Traductor.INSTANCE.instala(this);
+        }
     }
+
+    /** TotalKey: deja puesta la palabra a medias */
+    public void acabaLaPalabra() { mInputLogic.finishInput(); }
 
     /** TotalKey: mientras no se escribe, en la barra van los iconos y no las palabras que podrían venir */
     private boolean mSeHaEscrito = false;

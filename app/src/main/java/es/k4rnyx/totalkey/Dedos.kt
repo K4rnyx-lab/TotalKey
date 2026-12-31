@@ -320,9 +320,9 @@ class Dedos(private val f: Frases) {
             }
             mete(s.mWord, entera, empezada, r, s)
         }
-        for (m in memoria?.previstas(ctx, escrito).orEmpty().take(3)) {
-            val (entera, empezada) = cuesta(m.palabra, t)
-            mete(m.palabra, entera, empezada, (memoria?.rareza(ctx, m.palabra) ?: DE_OTROS) / 12f, null)
+        for (m in memoria?.let { m -> m.previstas(ctx, escrito).take(3).map { it.palabra } + listOfNotNull(if (t.n < 2) null else m.habitual(ctx, escrito)) }.orEmpty().distinct()) {
+            val (entera, empezada) = cuesta(m, t)
+            mete(m, entera, empezada, (memoria?.rareza(ctx, m) ?: DE_OTROS) / 12f, null)
         }
         var orden = opciones.values.filter { !prohibida(it.palabra) }.sortedBy { it.bits }
         // lo que otras veces se tecleó igual de mal y se arregló a mano
@@ -334,17 +334,24 @@ class Dedos(private val f: Frases) {
         val propia = orden.firstOrNull { it.palabra.lowercase() == escrito }
         val suya = propia != null && (propia.palabra == propia.palabra.lowercase() || propia.enteraBits <= orden.minOf { it.enteraBits })
         val deLoEscrito = literal + if (suya) propia!!.enteraBits - literal else if (propia != null) peso * NO_EXISTE else peso * (NO_EXISTE + (if (t.n < 3) -6f * (3 - t.n) else POR_LETRA_RARA * (t.n - 3)))
-        val sabido = if (arreglo == null || (propia != null && arreglo.second < 4)) null
+        // «salido» existe, pero si casi siempre se ha cambiado por «saludo», es «saludo»; no donde le va mucho mejor («ha salido»)
+        fun aqui(p: String) = min(f.numero(p.lowercase()).let { if (it == Frases.NADA) DE_OTROS else del.rareza(it) }, memoria?.rareza(ctx, p, true) ?: 999) / 12f
+        val fallaMucho = arreglo != null && arreglo.second >= 3 && aqui(arreglo.first) < aqui(escrito) + 4f
+        val sabido = if (arreglo == null || (propia != null && !fallaMucho)) null
             else (opciones[arreglo.first] ?: Opcion(arreglo.first, 0f, 0f, null, false)).let { Opcion(it.palabra, orden.firstOrNull()?.bits ?: 0f, it.enteraBits, it.origen, it.exacta) }
         if (sabido != null) orden = listOf(sabido) + orden.filter { it.palabra != sabido.palabra }
         val mejor = orden.minByOrNull { it.enteraBits }
         // «zaragoza», «juan»: es esa palabra, pero lleva mayúscula
         val conMayuscula = mejor != null && t.n >= 4 && d.mTypedWord == escrito && mejor.palabra != escrito && mejor.palabra.lowercase() == escrito
         val cambiaba = if (conMayuscula) memoria?.respeta(escrito) != true else mejor != null && mejor.palabra.lowercase() != escrito && (mejor.exacta || !Frases.malsonante(mejor.palabra)) &&
-            memoria?.respeta(escrito) != true &&
+            memoria?.respeta(escrito) != true && memoria?.arreglo(mejor.palabra)?.first?.lowercase() != escrito &&
             mejor.enteraBits + (if (mejor.exacta) margenTilde else if (suya) margenPalabra else margen + exigencia) < deLoEscrito
-        val cambia = if (sabido == null) cambiaba else propia == null && memoria?.respeta(escrito) != true && (cambiaba || arreglo!!.second >= 2)
-        val elegida = if (cambia) sabido ?: mejor else null
+        val cambia = if (sabido == null) cambiaba else memoria?.respeta(escrito) != true && (propia != null || cambiaba || arreglo!!.second >= 2)
+        // «ens» y espacio: la palabra de siempre, si lo escrito no es nada
+        val acabada = if (sabido != null || t.n < 3 || d.mTypedWord.drop(1).any { it.isUpperCase() } || memoria?.respeta(escrito) != false) null
+            else memoria.habitual(ctx, escrito)?.let { opciones[it] }?.takeIf { h -> !prohibida(h.palabra) && (propia == null || h.bits + 8 < propia.enteraBits) &&
+                (!cambiaba || mejor === propia || (!mejor!!.exacta && h.bits < mejor.enteraBits + 6)) }
+        val elegida = acabada ?: if (cambia) sabido ?: mejor else null
         lista.clear()
         lista.addAll(aparte)
         var puesto = 0

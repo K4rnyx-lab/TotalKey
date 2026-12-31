@@ -132,6 +132,36 @@ class FrasesTest {
         assertEquals(null, m.arreglo("hpla"))
     }
 
+    @Test fun lasPalabrasDeSiempre() {
+        val m = Memoria(null)
+        fun ctx(vararg p: String) = helium314.keyboard.latin.NgramContext(*p.map { helium314.keyboard.latin.NgramContext.WordInfo(it) }.toTypedArray())
+        val nada = ctx("nunca")
+        assertEquals(null, m.rareza(nada, "Goku"))
+        for (p in listOf("con", "de", "para")) m.aprende(ctx(p), "Goku")
+        assertTrue(m.rareza(nada, "goku")!! < 120)
+        assertEquals("Goku", m.habitual(nada, "gok"))
+        repeat(2) { m.aprende(ctx("y"), "goku") }
+        assertEquals("Goku", m.previstas(ctx("y")).single().palabra.replaceFirstChar { it.uppercase() })
+        assertEquals("Goku", m.habitual(nada, "gok"))
+        repeat(4) { m.aprende(ctx("y"), "gokart") }
+        assertEquals(null, m.habitual(nada, "gok")) // hay dos que podrían ser
+        repeat(2) { m.aprende(ctx("y"), "gok") }
+        assertEquals(null, m.habitual(nada, "goku"))
+        m.olvida("Goku")
+        assertEquals(null, m.rareza(nada, "Goku"))
+    }
+
+    @Test fun unFalloMuyRepetidoNoSeOlvidaPorUnaVez() {
+        val m = Memoria(null)
+        repeat(3) { m.acabada("salido", "saludo", false, true, true) }
+        assertEquals(6, m.arreglo("salido")!!.second)
+        m.acabada("salido", "salido", true, true, true)
+        assertEquals("saludo" to 4, m.arreglo("salido"))
+        assertTrue(!m.respeta("salido"))
+        m.acabada("salido", "salido", true, true, true)
+        assertTrue(m.respeta("salido"))
+    }
+
     @Test fun soloCorrigeLoParecido() {
         assertTrue(Frases.cerca("vmbiar", "cambiar"))
         assertTrue(Frases.cerca("ocmo", "cómo"))

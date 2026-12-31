@@ -175,6 +175,23 @@ class Medidor {
         for (c in "gvox gvok") toca(c.code)
         println("J: " + palabras())
         assertEquals("gvox", palabras()[1])
+        // «salido» cambiado varias veces por «saludo»: desde entonces se cambia solo, menos donde va bien
+        toca('\n'.code)
+        repeat(3) { for (c in "te mando un salido") toca(c.code); println("K: " + palabras()); if (texto().endsWith("saludo")) return@repeat
+            repeat(3) { toca(helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode.DELETE) }; for (c in "udo\n") toca(c.code) }
+        for (c in "te mando un salido ") toca(c.code)
+        println("L: [" + texto().takeLast(24) + "]")
+        assertTrue(texto().endsWith("un saludo "), texto())
+        for (c in "\nmi padre ha salido ") toca(c.code)
+        println("M: [" + texto().takeLast(24) + "]")
+        assertTrue(texto().endsWith("ha salido "), texto())
+        // las palabras de siempre se acaban con el espacio
+        for (c in "\nhoy hay ensayo\nmañana ensayo\nel ensayo\nahora ensa ") toca(c.code)
+        println("N: [" + texto().takeLast(24) + "]")
+        assertTrue(texto().endsWith("ahora ensayo "), texto())
+        for (c in "\nviene Totalteca\ncon Totalteca\npara Totalteca\nsobre tota") toca(c.code)
+        println("O: " + palabras() + palabrasConPuntos() + Memoria.de(ime).habitual(helium314.keyboard.latin.NgramContext.EMPTY_PREV_WORDS_INFO, "tota") + texto().takeLast(80).replace('\n', '|'))
+        assertEquals("Totalteca", palabras()[1])
     }
 
     private class Toque(val c: Char, val x: Int, val y: Int)

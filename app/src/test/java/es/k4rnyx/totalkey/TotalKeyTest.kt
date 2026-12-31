@@ -264,7 +264,7 @@ class TotalKeyTest {
         switcher.alternaHerramientas()
         captura("$n-1")
         val antes = rotulos()
-        assertEquals(12, antes.size)
+        assertEquals(13, antes.size)
         conNombre(R.string.tk_orden).performClick()
         captura("$n-2")
         // el tema, al primer sitio
@@ -340,14 +340,106 @@ class TotalKeyTest {
         captura("numeros")
     }
 
-    @Test fun conUnaPastillaSeVeElBotonDeEsconder() {
+    /** Un campo de texto de Android de los de verdad, que avisa de los cambios más tarde, como en el teléfono. */
+    private fun campo(texto: String, cursor: Int): android.widget.EditText {
+        val h = android.os.Handler(android.os.Looper.getMainLooper())
+        val e = object : android.widget.EditText(ime) {
+            var listo = false
+            var a = 0; var b = 0
+            override fun onSelectionChanged(ini: Int, fin: Int) {
+                super.onSelectionChanged(ini, fin)
+                if (!listo) return
+                val (x, y) = a to b
+                a = ini; b = fin
+                val c = android.view.inputmethod.BaseInputConnection.getComposingSpanStart(editableText)
+                val d = android.view.inputmethod.BaseInputConnection.getComposingSpanEnd(editableText)
+                h.postDelayed({ ime.onUpdateSelection(x, y, ini, fin, c, d) }, 15)
+            }
+        }
+        e.setText(texto); e.setSelection(cursor)
+        e.a = cursor; e.b = cursor; e.listo = true
+        val info = android.view.inputmethod.EditorInfo().apply { packageName = "com.ejemplo" }
+        e.inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE or android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+        ShadowInputMethodService.deVerdad = e.onCreateInputConnection(info)
+        info.initialSelStart = cursor; info.initialSelEnd = cursor
+        ime.onStartInput(info, false); ime.onStartInputView(info, false)
+        repeat(10) { ShadowLooper.idleMainLooper(60, java.util.concurrent.TimeUnit.MILLISECONDS) }
+        return e
+    }
+
+    private fun pasa() = repeat(10) { ShadowLooper.idleMainLooper(60, java.util.concurrent.TimeUnit.MILLISECONDS) }
+
+    @Test fun elEspacioSeVeEnUnCampoDeVerdad() {
+        abre()
+        fun elige(p: String) {
+            ime.pickSuggestionManually(helium314.keyboard.latin.SuggestedWords.SuggestedWordInfo(p, "", 100, helium314.keyboard.latin.SuggestedWords.SuggestedWordInfo.KIND_CORRECTION,
+                helium314.keyboard.latin.dictionary.Dictionary.DICTIONARY_USER_TYPED, 0, 0))
+            pasa()
+        }
+        // al final, en una línea con otras debajo, delante de otra palabra y delante de un espacio
+        for ((antes, detras) in listOf("" to "", "Hola " to "", "uno\n" to "\ntres", "uno " to "tres", "uno " to " tres", "uno " to ", tres")) {
+            val e = campo(antes + detras, antes.length)
+            for (c in "bue") { toca(c.code); pasa() }
+            elige("buenas")
+            println("ESPACIO [" + e.text + "] " + e.selectionStart)
+            val esp = if (detras.firstOrNull() in listOf(' ', ',')) "" else " "
+            assertEquals(antes + "buenas" + esp + detras, e.text.toString())
+            assertEquals((antes + "buenas" + esp).length, e.selectionStart)
+            if (esp.isEmpty()) continue
+            elige("noches")
+            assertEquals(antes + "buenas noches " + detras, e.text.toString())
+            toca(','.code); pasa()
+            assertEquals(antes + "buenas noches, " + detras, e.text.toString())
+        }
+        ShadowInputMethodService.deVerdad = null
+    }
+
+    @Test fun pegarYBorrarTodoSePuedenDeshacer() {
+        abre()
+        val tira = vista.findViewById<SuggestionStripView>(R.id.suggestion_strip_view)
+        fun pastilla() = textos(tira.findViewById(R.id.suggestions_strip)).firstOrNull { it.text.toString() == ime.getString(R.string.tk_deshacer) }
+        val e = campo("Hola, ", 6)
+        Deshacer.pega(ime, "Calle Mayor, 12"); pasa()
+        assertEquals("Hola, Calle Mayor, 12", e.text.toString())
+        assertNotNull(pastilla())
+        captura("deshacer")
+        assertEquals(View.GONE, tira.findViewById<View>(R.id.tk_boton_esconder).visibility)
+        pastilla()!!.performClick(); pasa()
+        assertEquals("Hola, ", e.text.toString())
+        assertEquals(null, pastilla())
+        assertEquals(View.VISIBLE, tira.findViewById<View>(R.id.tk_boton_esconder).visibility)
+        // si se sigue escribiendo, se va
+        Deshacer.pega(ime, "ya"); pasa()
+        toca('x'.code); pasa()
+        assertEquals(null, pastilla())
+        // y se va sola
+        Deshacer.pega(ime, "ya"); ShadowLooper.idleMainLooper(9, java.util.concurrent.TimeUnit.SECONDS)
+        assertEquals(null, pastilla())
+
+        e.setText("Un mensaje\nlargo del que me arrepiento"); e.setSelection(5); pasa()
+        switcher.alternaHerramientas()
+        casilla(R.string.tk_borrar_todo).performClick()
+        captura("borrar-todo")
+        casilla(R.string.tk_cancelar).performClick()
+        assertTrue(e.text.isNotEmpty())
+        casilla(R.string.tk_borrar_todo).performClick()
+        casilla(R.string.tk_borrar).performClick(); pasa()
+        assertEquals("", e.text.toString())
+        ShadowLooper.idleMainLooper(20, java.util.concurrent.TimeUnit.SECONDS)
+        pastilla()!!.performClick(); pasa()
+        assertEquals("Un mensaje\nlargo del que me arrepiento", e.text.toString())
+        ShadowInputMethodService.deVerdad = null
+    }
+
+    @Test fun conUnaPastillaSeVeElBotonDePc() {
         abre()
         val tira = vista.findViewById<SuggestionStripView>(R.id.suggestion_strip_view)
         val cb = ime.getSystemService(android.content.ClipboardManager::class.java)
         fun mira(n: String) {
             coloca()
             captura(n)
-            for (id in listOf(R.id.tk_boton_pc, R.id.tk_boton_esconder)) tira.findViewById<View>(id).let { b ->
+            assertEquals(View.GONE, tira.findViewById<View>(R.id.tk_boton_esconder).visibility)
+            tira.findViewById<View>(R.id.tk_boton_pc).let { b ->
                 val r = android.graphics.Rect(0, 0, b.width, b.height)
                 tira.offsetDescendantRectToMyCoords(b, r)
                 val f = android.graphics.Rect(0, 0, 0, 0).also { f -> tira.findViewById<View>(R.id.suggestions_strip).let { f.set(0, 0, it.width, it.height); tira.offsetDescendantRectToMyCoords(it, f) } }

@@ -127,6 +127,8 @@ class ShadowDictionaryFacilitatorImpl {
 class ShadowInputMethodService {
     companion object {
         val teclas = mutableListOf<KeyEvent>()
+        /** TotalKey: la de un campo de texto de Android, en vez de la fingida de aquí */
+        var deVerdad: InputConnection? = null
         var batchEdit = 0
         var text = ""
         var selectionStart = 0
@@ -146,6 +148,7 @@ class ShadowInputMethodService {
         else text.substring(composingStart, composingEnd)
 
         fun reset() {
+            deVerdad = null
             batchEdit = 0
             text = ""
             selectionStart = 0
@@ -162,7 +165,7 @@ class ShadowInputMethodService {
         // anything else?
     }
     @Implementation
-    fun getCurrentInputConnection() = ic
+    fun getCurrentInputConnection() = deVerdad ?: ic
     @Implementation
     fun isInputViewShown() = true // otherwise selection updates will do nothing
 

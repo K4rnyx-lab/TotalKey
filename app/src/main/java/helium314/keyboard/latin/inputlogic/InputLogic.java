@@ -361,7 +361,7 @@ public final class InputLogic {
         if (settingsValues.mAutospaceAfterSuggestion) {
             mSpaceState = SpaceState.PHANTOM;
             // TotalKey: el espacio se ve ya, en vez de esperar a la letra siguiente
-            if (!suggestionInfo.isEmoji() && !mConnection.hasTextAfterCursor()
+            if (!suggestionInfo.isEmoji() && cabeUnEspacioDetras()
                     && !InputTypeUtils.isUriOrEmailType(settingsValues.mInputAttributes.mInputType)) {
                 insertAutomaticSpaceIfOptionsAndTextAllow(settingsValues);
                 if (mConnection.getCodePointBeforeCursor() == Constants.CODE_SPACE) mSpaceState = SpaceState.PUESTO;
@@ -2322,6 +2322,12 @@ public final class InputLogic {
      *
      * @param settingsValues the current values of the settings.
      */
+    /* TotalKey */
+    private boolean cabeUnEspacioDetras() {
+        final CharSequence detras = mConnection.getTextAfterCursor(1, 0);
+        return TextUtils.isEmpty(detras) || detras.charAt(0) == '\n' || Character.isLetterOrDigit(detras.charAt(0));
+    }
+
     private void insertAutomaticSpaceIfOptionsAndTextAllow(final SettingsValues settingsValues) {
         if (settingsValues.shouldInsertSpacesAutomatically()
                 && settingsValues.mSpacingAndPunctuations.mCurrentLanguageHasSpaces

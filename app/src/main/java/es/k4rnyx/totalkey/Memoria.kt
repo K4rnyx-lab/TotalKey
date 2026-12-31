@@ -23,6 +23,14 @@ class Memoria(private val archivo: File?) {
 
     class Prevista(val palabra: String, val veces: Int, val dos: Boolean)
 
+    /** Cuántas veces se ha escrito cada palabra, venga detrás de lo que venga, y de qué formas (Ana, ana). */
+    private class Uso(val plegada: String) {
+        val formas = LinkedHashMap<String, Int>()
+        val veces get() = formas.values.sum()
+        val mejor get() = formas.maxBy { it.value }.key
+    }
+    private val usos = HashMap<String, Uso>()
+
     private val tras = HashMap<String, Detras>()
     private var lineas = ArrayDeque<String>()
     private var deMas = 0
@@ -36,6 +44,7 @@ class Memoria(private val archivo: File?) {
     }
 
     private fun cuenta(p2: String, p1: String, palabra: String) {
+        usos.getOrPut(palabra.lowercase(LENGUA)) { Uso(pliega(palabra)) }.formas.let { it[palabra] = (it[palabra] ?: 0) + 1 }
         fun mete(clave: String) = tras.getOrPut(clave) { Detras() }.let {
             it.veces[palabra] = (it.veces.remove(palabra) ?: 0) + 1
             it.total++
@@ -100,6 +109,19 @@ class Memoria(private val archivo: File?) {
         if (borrada == null && tecleada.length > 2) borrada = tecleada.lowercase(LENGUA)
     }
 
+    /** Esta vez no era un fallo. Si lo ha sido muchas veces, se sigue corrigiendo; si no, se deja en paz para siempre. */
+    private fun seQueriaAsi(t: String) {
+        val f = fallos[t]
+        if (f != null && f.second > 4) fallos[t] = f.first to f.second - 2
+        else {
+            fallos.remove(t)
+            if (mias.add(t)) guardaMias()
+        }
+        if (f != null) guardaFallos()
+    }
+    /** Se acaba de deshacer su corrección: por ahora no se repite. */
+    private var perdonada: String? = null
+
     private fun apuntaFallo(mal: String, bien: String, cuanto: Int) {
         if (mal.length < 2 || !mal.all { it.isLetter() } || mal == bien.lowercase(LENGUA) || bien.lowercase(LENGUA).startsWith(mal) || bien.any { it.isWhitespace() }) return
         if (fallos.size > 2000 && mal !in fallos) return
@@ -128,7 +150,7 @@ class Memoria(private val archivo: File?) {
 
     init { archivoMias?.takeIf { it.exists() }?.let { f -> runCatching { mias.addAll(f.readLines().filter { it.isNotBlank() }) } } }
 
-    @Synchronized fun respeta(palabra: String) = palabra.lowercase(LENGUA).let { it in mias || it == dudosa }
+    @Synchronized fun respeta(palabra: String) = palabra.lowercase(LENGUA).let { it in mias || it == dudosa || it == perdonada }
 
     /** Al dar por acabada una palabra: lo que se tecleó y lo que se ha puesto.
      *  [aProposito]: se ha elegido lo tecleado en vez de la corrección. [elegida]: se ha tocado en la barra. */
@@ -136,9 +158,9 @@ class Memoria(private val archivo: File?) {
         val t = tecleada.lowercase(LENGUA)
         val p = puesta.lowercase(LENGUA)
         if (aprender && tecleada == puesta && (aProposito || t == dudosa) && t.length > 1) {
-            if (mias.add(t)) guardaMias()
-            if (fallos.remove(t) != null) guardaFallos()
+            seQueriaAsi(t)
         }
+        perdonada = null
         val b = borrada
         borrada = null
         if (aprender) {
@@ -163,7 +185,7 @@ class Memoria(private val archivo: File?) {
         corregida?.takeIf { it.second == palabra.lowercase(LENGUA) }?.let {
             corregida = null
             if (!deshecha) dudosa = it.first
-            else if (mias.add(it.first)) guardaMias()
+            else { seQueriaAsi(it.first); perdonada = it.first }
         }
         val l = lineas.lastOrNull()?.takeIf { it.substringAfterLast('\t').equals(palabra, true) } ?: return
         lineas.removeLast()
@@ -173,6 +195,11 @@ class Memoria(private val archivo: File?) {
             val n = (d.veces[p] ?: return@let) - 1
             if (n > 0) d.veces[p] = n else d.veces.remove(p)
             d.total--
+        }
+        usos[p.lowercase(LENGUA)]?.let { u ->
+            val n = (u.formas[p] ?: 0) - 1
+            if (n > 0) u.formas[p] = n else u.formas.remove(p)
+            if (u.formas.isEmpty()) usos.remove(p.lowercase(LENGUA))
         }
         val copia = lineas.toList()
         archivo?.let { f -> disco.execute { escribe(f, copia) } }
@@ -189,14 +216,14 @@ class Memoria(private val archivo: File?) {
         val quedan = lineas.filter { l -> l.split('\t').none { it.lowercase(LENGUA) == p } }
         if (quedan.size == lineas.size) return
         lineas = ArrayDeque(quedan)
-        tras.clear()
+        tras.clear(); usos.clear()
         for (l in quedan) { val (a, b, c) = l.split('\t'); cuenta(a, b, c) }
         archivo?.let { f -> disco.execute { escribe(f, quedan) } }
     }
 
     @Synchronized fun borraTodo() {
         cambios++
-        lineas.clear(); tras.clear(); deMas = 0
+        lineas.clear(); tras.clear(); usos.clear(); deMas = 0
         mias.clear(); dudosa = null; corregida = null
         fallos.clear(); mayusculas.clear(); borrada = null
         for (f in listOfNotNull(archivoMias, archivoFallos, archivoMayusculas)) disco.execute { f.delete() }
@@ -207,7 +234,9 @@ class Memoria(private val archivo: File?) {
     @Synchronized fun previstas(ctx: NgramContext, empieza: String = ""): List<Prevista> {
         val (p2, p1) = delante(ctx) ?: return emptyList()
         val e = empieza.lowercase(LENGUA)
+        // «Ana» y «ana» son la misma: cuentan juntas y se propone la forma más usada
         fun de(clave: String, dos: Boolean) = tras[clave]?.veces?.entries.orEmpty().reversed()
+            .groupBy { it.key.lowercase(LENGUA) }.values.map { g -> java.util.AbstractMap.SimpleEntry(g.maxBy { it.value }.key, g.sumOf { it.value }) }
             .filter { e.isEmpty() || (it.key.length > e.length && it.key.lowercase(LENGUA).startsWith(e)) }
             .sortedByDescending { it.value }.map { Prevista(it.key, it.value, dos) }
         // con una sola palabra delante hace falta haberlo escrito más de una vez
@@ -216,16 +245,35 @@ class Memoria(private val archivo: File?) {
     }
 
     /** Como [Frases.Delante.rareza], según lo que se ha escrito otras veces. Nulo: nunca detrás de estas palabras. */
-    @Synchronized fun rareza(ctx: NgramContext, palabra: String): Int? {
-        val (p2, p1) = delante(ctx) ?: return null
+    @Synchronized fun rareza(ctx: NgramContext, palabra: String, soloAqui: Boolean = false): Int? {
+        val min = palabra.lowercase(LENGUA)
+        val formas = setOf(palabra, min, palabra.replaceFirstChar { it.uppercase(LENGUA) })
+        // lo que se escribe a menudo es probable en cualquier sitio, aunque no haya venido nunca detrás de estas palabras
+        val sola = usos[min]?.veces?.takeIf { it >= 3 && !soloAqui && min !in fallos }?.let { -12 * ln(it / (lineas.size + 1500.0)) / ln(2.0) }
+        val (p2, p1) = delante(ctx) ?: return sola?.toInt()
         fun de(clave: String, duda: Double): Double? {
             val d = tras[clave] ?: return null
-            val n = d.veces[palabra] ?: d.veces[palabra.lowercase(LENGUA)] ?: return null
+            val n = formas.sumOf { d.veces[it] ?: 0 }
+            if (n == 0) return null
             return -12 * ln(n / (d.total + duda)) / ln(2.0)
         }
         val dos = if (p2.isEmpty()) null else de("$p2 $p1", 2.0)
         val una = de(p1, 6.0)
-        return listOfNotNull(dos, una).minOrNull()?.toInt()
+        return listOfNotNull(dos, una, sola).minOrNull()?.toInt()
+    }
+
+    /** La palabra de siempre que empieza por [empieza], si no hay otra que se le acerque. */
+    @Synchronized fun habitual(ctx: NgramContext, empieza: String): String? {
+        val e = pliega(empieza)
+        if ((usos[empieza.lowercase(LENGUA)]?.veces ?: 0) >= 2) return null // también se escribe así, tal cual
+        previstas(ctx, empieza).firstOrNull()?.takeIf { it.dos && it.veces >= 2 }?.let { return it.palabra }
+        var una: Uso? = null
+        var n = 0; var otra = 0
+        for ((p, u) in usos) if (u.plegada.length > e.length && u.plegada.startsWith(e) && p !in fallos) {
+            val v = u.veces
+            if (v > n) { otra = n; n = v; una = u } else if (v > otra) otra = v
+        }
+        return if (n >= 3 && n >= 2 * otra) una!!.mejor else null
     }
 
     private fun delante(ctx: NgramContext): Pair<String, String>? {
@@ -247,6 +295,9 @@ class Memoria(private val archivo: File?) {
         /** Sube cada vez que se aprende o se olvida algo. */
         @JvmStatic @Volatile var cambios = 0
             private set
+
+        private fun pliega(p: String) = String(CharArray(p.length) { i -> when (val c = p[i].lowercaseChar()) {
+            'á' -> 'a'; 'é' -> 'e'; 'í' -> 'i'; 'ó' -> 'o'; 'ú', 'ü' -> 'u'; else -> c } })
 
         /** Si una puede ser la otra mal tecleada: pocas letras cambiadas, de más, de menos o en otro orden. */
         private fun seParecen(a: String, b: String): Boolean {

@@ -18,6 +18,12 @@ object Traductor {
         Intent(Intent.ACTION_SEND).putExtra(Intent.EXTRA_TEXT, texto.toString()),
     ).map { it.setType("text/plain").setPackage(PAQUETE).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) }
 
+    /** Su ficha en Play Store; si no hay Play Store, no hace nada. */
+    fun instala(ctx: Context) {
+        try { ctx.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("market://details?id=$PAQUETE")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+        catch (e: Exception) { Log.w("Traductor", "no hay tienda: " + e.message) }
+    }
+
     /** Falso: no está instalado. */
     fun abre(ctx: Context, texto: CharSequence) = intentos(texto).any { i ->
         try { ctx.startActivity(i); true } catch (e: Exception) { Log.w("Traductor", "no se abre: " + e.message); false }

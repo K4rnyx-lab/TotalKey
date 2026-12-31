@@ -71,4 +71,7 @@
     <string name="tk_sin_traductor">Google Translate is not installed on this device</string>
     <string name="tk_intro_linea">Enter always starts a new line</string>
     <string name="tk_intro_linea_resumen">In messages and photo captions. To send, use the button of the app</string>
+    <string name="tk_borrar_todo">Clear all</string>
+    <string name="tk_borrar_todo_pregunta">Delete everything you have written?</string>
+    <string name="tk_nada_escrito">Nothing written here</string>
 </resources>
