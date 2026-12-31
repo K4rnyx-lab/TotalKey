@@ -276,6 +276,13 @@ class Memoria(private val archivo: File?) {
         return if (n >= 3 && n >= 2 * otra) una!!.mejor else null
     }
 
+    /** «cuñiiiaaa»: cómo se ha alargado otras veces esa misma palabra, y cuántas. */
+    @Synchronized fun alargada(escrito: String): Pair<String, Int>? {
+        if (!Risas.alargada(escrito)) return null
+        val e = Frases.sinDobles(escrito)
+        return usos.entries.filter { (p, _) -> Risas.alargada(p) && Frases.sinDobles(p) == e }.maxByOrNull { it.value.veces }?.let { it.key to it.value.veces }
+    }
+
     private fun delante(ctx: NgramContext): Pair<String, String>? {
         fun n(i: Int): String? = when {
             i > ctx.prevWordCount -> null

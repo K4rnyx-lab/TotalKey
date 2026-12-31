@@ -445,7 +445,11 @@ class TotalKeyTest {
         assertEquals("Hola, Calle Mayor, 12", e.text.toString())
         assertNotNull(pastilla())
         captura("deshacer")
-        assertEquals(View.GONE, tira.findViewById<View>(R.id.tk_boton_esconder).visibility)
+        tira.findViewById<View>(R.id.tk_boton_esconder).let { b ->
+                val r = android.graphics.Rect(0, 0, b.width, b.height)
+                tira.offsetDescendantRectToMyCoords(b, r)
+                assertTrue(b.visibility == View.VISIBLE && b.width > 0 && r.right <= tira.width, n)
+            }
         pastilla()!!.performClick(); pasa()
         assertEquals("Hola, ", e.text.toString())
         assertEquals(null, pastilla())
@@ -494,7 +498,11 @@ class TotalKeyTest {
         fun mira(n: String) {
             coloca()
             captura(n)
-            assertEquals(View.GONE, tira.findViewById<View>(R.id.tk_boton_esconder).visibility)
+            tira.findViewById<View>(R.id.tk_boton_esconder).let { b ->
+                val r = android.graphics.Rect(0, 0, b.width, b.height)
+                tira.offsetDescendantRectToMyCoords(b, r)
+                assertTrue(b.visibility == View.VISIBLE && b.width > 0 && r.right <= tira.width, n)
+            }
             tira.findViewById<View>(R.id.tk_boton_pc).let { b ->
                 val r = android.graphics.Rect(0, 0, b.width, b.height)
                 tira.offsetDescendantRectToMyCoords(b, r)
@@ -618,8 +626,9 @@ class TotalKeyTest {
             assertTrue(l.dropLast(1).all { it.`package` == "com.google.android.apps.translate" })
             assertEquals(null, l.last().`package`) // el navegador
         }
-        assertEquals("hola y adiós", sin.first().data!!.getQueryParameter("text"))
-        assertEquals("es" to "en", sin.first().data!!.let { it.getQueryParameter("sl") to it.getQueryParameter("tl") })
+        assertEquals(android.content.Intent.ACTION_SEND to "hola y adiós", sin.first().let { it.action to it.getStringExtra(android.content.Intent.EXTRA_TEXT) })
+        assertEquals("hola y adiós", sin[1].data!!.getQueryParameter("text"))
+        assertEquals("es" to "en", sin[1].data!!.let { it.getQueryParameter("sl") to it.getQueryParameter("tl") })
         if (android.os.Build.VERSION.SDK_INT >= 23) assertEquals(android.content.Intent.ACTION_PROCESS_TEXT, con.first().action)
     }
 
@@ -759,5 +768,49 @@ class TotalKeyTest {
         const val MOVIL_TUMBADO = "es-w891dp-h411dp-normal-long-notround-land-notnight-420dpi"
         const val TABLETA = "es-w800dp-h1280dp-xlarge-notlong-notround-port-notnight-320dpi"
         const val TABLETA_TUMBADA = "es-w1280dp-h800dp-xlarge-notlong-notround-land-notnight-320dpi"
+    }
+
+    /** Con el motor compilado para el ordenador (MEDIR_LIB): siglas y palabras alargadas, escritas de punta a cabo. */
+    @Test fun siglasYPalabrasAlargadas() {
+        val lib = System.getenv("MEDIR_LIB")
+        org.junit.Assume.assumeTrue(lib != null)
+        System.load(lib)
+        abre()
+        val e = campo("", 0)
+        Memoria.de(ime).borraTodo()
+        Frases.para(java.util.Locale.forLanguageTag("es"), ime)!!.preparaDedos()
+        repeat(200) { Thread.sleep(20); ShadowLooper.idleMainLooper() }
+        val tira = vista.findViewById<ViewGroup>(R.id.suggestions_strip)
+        fun escribe(t: String) = t.forEach { c ->
+            if (c == '\n') ime.mKeyboardActionListener.onTextInput("\n")
+            else {
+                val k = switcher.keyboard!!.let { it.getKey(c.code) ?: it.getKey(c.uppercaseChar().code) }
+                ime.mKeyboardActionListener.onCodeInput(k?.code ?: c.code, k?.let { it.x + it.width / 2 } ?: -1, k?.let { it.y + it.height / 2 } ?: -1, false)
+            }
+            repeat(12) { ShadowLooper.idleMainLooper(60, java.util.concurrent.TimeUnit.MILLISECONDS); Thread.sleep(8) }
+        }
+        fun ultima() = e.text.toString().trimEnd().substringAfterLast(' ').substringAfterLast('\n')
+        fun barra() = textos(tira).map { it.text.toString() }.take(3)
+        val mal = ArrayList<String>()
+        fun mira(bien: Boolean, que: String) { println((if (bien) "BIEN " else "MAL ") + que); if (!bien) mal.add(que) }
+        // al empezar y en medio de la frase
+        for (p in "cia dni itv sepe uned".split(' ')) for (d in listOf("\n", "\nen la ")) {
+            escribe("$d$p "); mira(ultima() == p.uppercase(), "$p -> ${ultima()}")
+        }
+        for (p in "ave once".split(' ')) for (d in listOf("\n", "\nen el ")) {
+            escribe(d + p); mira(p.uppercase() in barra(), "$p en la barra: ${barra()}")
+            if (p == "ave" && d != "\n") captura("sigla-ave")
+            escribe(" "); mira(ultima().lowercase() == p && ultima() != p.uppercase(), "$p sin cambiar -> ${ultima()}")
+        }
+        escribe("\ntrabaja en la cia"); captura("sigla-cia")
+        // lo corriente sigue igual
+        for (p in "que una pro con casa ser eso para".split(' ')) { escribe("\nmira $p "); mira(ultima().lowercase() == p, "$p -> ${ultima()}") }
+        // «cuñiiiaaa»: a la tercera, con otras letras, sale como siempre
+        escribe("\nhola cuñiiiaaa \nhola cuñiiiaaa "); mira(ultima() == "cuñiiiaaa", "la primera vez se respeta -> ${ultima()}")
+        escribe("\nhola cuñiiiiiiaaaaa"); mira("cuñiiiaaa" in barra(), "alargada en la barra: ${barra()}"); captura("alargada")
+        escribe(" "); mira(ultima() == "cuñiiiaaa", "alargada -> ${ultima()}")
+        escribe("\nhola holaaaa "); mira(ultima() == "holaaaa", "holaaaa -> ${ultima()}")
+        ShadowInputMethodService.deVerdad = null
+        assertTrue(mal.isEmpty(), mal.joinToString("\n"))
     }
 }

@@ -30,13 +30,13 @@ object Traductor {
             .appendQueryParameter("tl", a).appendQueryParameter("op", "translate").appendQueryParameter("text", texto).build())
     }
 
-    /** Las maneras de abrirlo, de mejor a peor. Sin conexión, la ventanita no traduce y la aplicación entera sí. */
+    /** Las maneras de abrirlo, de mejor a peor. Sin conexión, la ventanita no traduce, y con la dirección web la aplicación se abre vacía. */
     fun intentos(texto: String, conexion: Boolean, lengua: String): List<Intent> {
         val ventanita = if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) null else Intent(Intent.ACTION_PROCESS_TEXT).setType("text/plain")
             .putExtra(Intent.EXTRA_PROCESS_TEXT, texto).putExtra(Intent.EXTRA_PROCESS_TEXT_READONLY, true)
         val entera = web(texto, lengua)
         val enviar = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, texto)
-        return ((if (conexion) listOf(ventanita, entera, enviar) else listOf(entera, enviar, ventanita)).filterNotNull().map { it.setPackage(PAQUETE) } +
+        return ((if (conexion) listOf(ventanita, entera, enviar) else listOf(enviar, entera, ventanita)).filterNotNull().map { it.setPackage(PAQUETE) } +
             web(texto, "auto")).map { it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) }
     }
 

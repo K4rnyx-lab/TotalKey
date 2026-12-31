@@ -369,12 +369,6 @@ class Dedos(private val f: Frases) {
             if (lista.none { it.mWord == m }) lista.add(SuggestedWordInfo(m, s.mPrevWordsContext, s.mScore - 1, SuggestedWordInfo.KIND_CORRECTION,
                 s.mSourceDict, SuggestedWordInfo.NOT_AN_INDEX, NO_CAMBIA))
         }
-        // «ave», «once», «ere»: también son siglas, y se ofrecen detrás de las dos primeras
-        if (d.mTypedWord == escrito && escrito.uppercase() in TAMBIEN_SIGLAS && lista.none { it.mWord == escrito.uppercase() }) {
-            val puntos = lista.map { it.mScore }.sortedDescending()
-            lista.add(SuggestedWordInfo(escrito.uppercase(), "", if (puntos.size > 2) puntos[2] + 1 else (puntos.lastOrNull() ?: 1000) - 1,
-                SuggestedWordInfo.KIND_CORRECTION, dic, SuggestedWordInfo.NOT_AN_INDEX, NO_CAMBIA))
-        }
         return true
     }
 
@@ -391,7 +385,6 @@ class Dedos(private val f: Frases) {
         const val CAMBIA = -7001
         const val NO_CAMBIA = -7002
 
-        private val TAMBIEN_SIGLAS = "AVE ONCE ERE ESO SER TIC TEA ICE ETA CHA SOS COPE TAC OPA UPA CAI SIDA LED SEO UNIR PISA".split(' ').toSet()
         private const val MAS_LARGA = 32
         private const val LETRAS_DE_VERDAD = 27
         private const val ESPACIO = 27

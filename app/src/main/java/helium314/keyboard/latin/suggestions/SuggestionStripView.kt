@@ -297,7 +297,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         clear()
         atajosConSeleccion = null
         isExternalSuggestionVisible = true
-        findViewById<View>(R.id.tk_boton_esconder).isVisible = false // con una pastilla, como en Gboard, no hace falta
+        findViewById<View>(R.id.tk_boton_esconder).isVisible = true // también con una pastilla
 
         if (addCloseButton) {
             val wrapper = LinearLayout(context)

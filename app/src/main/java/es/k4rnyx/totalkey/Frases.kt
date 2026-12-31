@@ -184,11 +184,35 @@ class Frases(private val b: ByteBuffer) {
                 SuggestedWordInfo.NOT_A_CONFIDENCE))
     }
 
+    /** Las siglas y las palabras alargadas como uno las suele alargar. */
+    private fun propias(escrito: String, dic: Dictionary, lista: MutableList<SuggestedWordInfo>, memoria: Memoria?, prohibida: (String) -> Boolean) {
+        if (escrito.drop(1).any { it.isUpperCase() }) return
+        val respeta = memoria?.respeta(escrito) == true
+        fun pon(p: String, cambia: Boolean) {
+            lista.removeAll { it.mWord == p }
+            val puntos = lista.map { it.mScore }.sortedDescending()
+            // las que se cambian solas, primero; las que solo se ofrecen, detrás de las dos primeras
+            if (cambia) lista.add(SuggestedWordInfo(p, "", 1_950_000, SuggestedWordInfo.KIND_WHITELIST or
+                SuggestedWordInfo.KIND_FLAG_APPROPRIATE_FOR_AUTO_CORRECTION, dic, SuggestedWordInfo.NOT_AN_INDEX, SuggestedWordInfo.NOT_A_CONFIDENCE))
+            else lista.add(SuggestedWordInfo(p, "", if (puntos.size > 1) puntos[1] - 1 else (puntos.lastOrNull() ?: 1000) - 1,
+                SuggestedWordInfo.KIND_CORRECTION, dic, SuggestedWordInfo.NOT_AN_INDEX, Dedos.NO_CAMBIA))
+        }
+        val sigla = escrito.uppercase(LENGUA)
+        val sola = Siglas.sola(sigla)
+        if (sola != null && !prohibida(sigla)) pon(sigla, sola && !respeta)
+        memoria?.alargada(escrito)?.let { (p, veces) ->
+            val mia = if (escrito[0].isUpperCase()) p.replaceFirstChar { it.uppercase(LENGUA) } else p
+            // con dos veces ya es la de siempre; con una, se ofrece
+            if (mia != escrito && !prohibida(p)) pon(mia, veces >= 2 && !respeta)
+        }
+    }
+
     /** Con el sitio de cada toque, si se puede; si no, solo con las letras. */
     fun mejora(d: ComposedData, k: Keyboard, ctx: NgramContext, dic: Dictionary?, lista: MutableList<SuggestedWordInfo>, memoria: Memoria?, prohibida: (String) -> Boolean) {
         if (d.mTypedWord.isEmpty() || dic == null || dedos?.mejora(d, k, ctx, dic, lista, memoria, prohibida) != true)
-            return mejora(d.mTypedWord, ctx, dic, lista, memoria)
-        risas(d.mTypedWord, dic, lista)
+            mejora(d.mTypedWord, ctx, dic, lista, memoria)
+        else risas(d.mTypedWord, dic, lista)
+        if (dic != null && d.mTypedWord.isNotEmpty()) propias(d.mTypedWord, dic, lista, memoria, prohibida)
     }
 
     /** Reordena lo que propone el motor según las palabras de delante; sin nada escrito, propone la siguiente. */
@@ -263,7 +287,7 @@ class Frases(private val b: ByteBuffer) {
         private const val POR_BIT = 1.1214f * 8 / 255 * 1_000_000
         private const val POR_DOBLE = 250_000
 
-        private fun sinDobles(p: String) = buildString {
+        internal fun sinDobles(p: String) = buildString {
             for (c in p) sinTilde(c.lowercaseChar()).let { if (isEmpty() || last() != it) append(it) }
         }
 
@@ -328,6 +352,7 @@ class Frases(private val b: ByteBuffer) {
         /** Si una palabra que existe ha de cambiarse por la primera propuesta. Nulo: no hay frases y decide HeliBoard. */
         @JvmStatic fun cambia(lengua: Locale, texto: String, escrita: SuggestedWordInfo?, propuesta: SuggestedWordInfo?): Boolean? {
             if (cargado == null || lengua.language != "es") return null
+            if (texto.isNotEmpty() && propuesta?.isKindOf(SuggestedWordInfo.KIND_WHITELIST) == true && Risas.alargada(texto) && Risas.de(texto) == null) return true
             if (texto.isEmpty() || aposta(texto) || Risas.de(texto) == texto.lowercase()) return false
             if (propuesta == null) return false
             if (propuesta.isKindOf(SuggestedWordInfo.KIND_WHITELIST)) return true
@@ -355,6 +380,7 @@ class Frases(private val b: ByteBuffer) {
             synchronized(this) {
                 cargado?.let { return it }
                 try {
+                    Siglas.carga(context)
                     val f = context.assets.openFd("frases/es.frases")
                     // sin comprimir en el APK: Android lo lee del disco según haga falta y no ocupa memoria
                     val m = FileInputStream(f.fileDescriptor).use { it.channel.map(FileChannel.MapMode.READ_ONLY, f.startOffset, f.length) }
