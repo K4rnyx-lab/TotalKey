@@ -1,0 +1,66 @@
+{
+ "titulo": "TotalKey, prueba 8: lista de pruebas",
+ "sub": "Para el móvil Galaxy A55 y la tableta SM-P605 · versión 0.8.0",
+ "intro": [
+  "Haz los pasos en orden, uno por uno.",
+  "Escribe en el recuadro amarillo **«bien»**, o lo que falla o cambiarías.",
+  "Empieza por el móvil. El último bloque es para la tableta.",
+  "Puedes parar cuando quieras y mandarme el documento a medias.",
+  "Si algo falla, ayuda una captura con el número de la prueba."
+ ],
+ "bloques": [
+  {"titulo": "Instalar", "pruebas": [
+   ["1. Abre **TotalKey-prueba-8.apk**.\n2. Pulsa Actualizar.\n3. Abre Keep y crea una nota.", "Sale TotalKey con tus ajustes y tus palabras de siempre."]
+  ]},
+  {"titulo": "Borrar todo y deshacer", "pruebas": [
+   ["1. Escribe dos frases en la nota.\n2. Mantén pulsada la tecla de borrar cerca de un segundo.\n3. Suelta.", "Arriba sale la pastilla **Borrar todo**."],
+   ["1. Toca **Borrar todo**.", "Se vacía la nota y sale **Deshacer**."],
+   ["1. Toca **Deshacer**.", "Vuelve el texto entero."],
+   ["1. Mantén otra vez la tecla de borrar.\n2. Suelta y no toques la pastilla.\n3. Espera unos 6 segundos.", "La pastilla se va sola y no borra nada más."],
+   ["1. Escribe un mensaje de WhatsApp sin enviarlo.\n2. Bórralo entero de la misma manera.", "Funciona igual que en Keep."]
+  ]},
+  {"titulo": "Lo copiado", "pruebas": [
+   ["1. Selecciona una palabra y toca Copiar.\n2. Toca al final del texto.", "Arriba sale la pastilla con la palabra."],
+   ["1. Toca la pastilla.", "Se pega la palabra y sale **Deshacer**."],
+   ["1. Copia otra palabra.\n2. No la pegues: escribe una palabra nueva.", "La pastilla se va y salen las sugerencias."],
+   ["1. Sin haberla pegado, esconde el teclado.\n2. Vuelve a tocar en el texto.", "La pastilla sale otra vez."],
+   ["1. Copia otra palabra.\n2. Escribe algo en un mensaje vacío.\n3. Borra todo lo que has escrito.", "Al quedar vacío, vuelve la pastilla."],
+   ["1. Pega la palabra.\n2. Esconde el teclado y vuelve a abrirlo.", "La pastilla ya no sale."]
+  ]},
+  {"titulo": "Traducir", "nota": "Con la aplicación Traductor de Google instalada, y español e inglés descargados.", "pruebas": [
+   ["1. Con wifi, escribe **ensayo** en una nota.\n2. Selecciona la palabra.\n3. Toca el icono de traducir.", "Sale la ventanita de Google con la traducción."],
+   ["1. En la ventanita, toca el icono de copiar que está junto a la **traducción**, no el de arriba.\n2. Vuelve atrás, a la nota.", "«ensayo» se cambia solo por «rehearsal»."],
+   ["1. Toca **Deshacer**.", "Vuelve «ensayo»."],
+   ["1. Quita el wifi y los datos.\n2. Selecciona la palabra y toca el icono de traducir.", "Se abre la aplicación entera, con la palabra puesta y traducida. Dime si sale en español → inglés."],
+   ["1. Copia la traducción.\n2. Vuelve a la nota.", "Se cambia sola. Si no, dime si la palabra seguía seleccionada."],
+   ["1. Pon otra vez el wifi.", "Todo sigue igual."]
+  ]},
+  {"titulo": "Grosor de la letra", "pruebas": [
+   ["1. Toca el icono de la cuadrícula, arriba a la izquierda.\n2. Toca **Tamaño**.\n3. Mira la tercera fila.", "Pone **Grosor 0**, con − y + a los lados. Los textos se leen enteros."],
+   ["1. Toca **+** varias veces.", "Las letras engordan al momento."],
+   ["1. Toca **−** hasta el final.", "Las letras quedan finas y se siguen leyendo. Dime cuál prefieres con tu letra."],
+   ["1. Toca **De fábrica**.", "Teclas, letra y grosor vuelven a su sitio."],
+   ["1. Repítelo con el móvil tumbado.", "Todo cabe y se lee."]
+  ]},
+  {"titulo": "Dejar pulsada una tecla", "pruebas": [
+   ["1. Mantén pulsada la **a**.\n2. Suelta sin mover el dedo.", "Escribe **@**."],
+   ["1. Mantén pulsada la **a**.\n2. Sin soltar, muévete a la **á** y suelta.", "Está justo al lado de la @. Escribe **á**."],
+   ["1. Haz lo mismo con **e**, **i**, **o** y **u**.", "Primero el símbolo de la esquina y al lado la letra con tilde. En la u, después, la ü."]
+  ]},
+  {"titulo": "Siglas", "pruebas": [
+   ["1. Escribe en minúsculas: **dni itv dgt onu**, con un espacio detrás de cada una.", "Salen DNI, ITV, DGT y ONU."],
+   ["1. Escribe **ave** y no pulses espacio.\n2. Mira las sugerencias.\n3. Haz lo mismo con **once**.", "Salen AVE y ONCE para elegir. Si pulsas espacio, no se cambian solas."],
+   ["1. Escribe otras siglas que uses.", "Dime cuáles faltan."]
+  ]},
+  {"titulo": "Escribir", "pruebas": [
+   ["1. Ponte en una línea que tenga otra línea con texto debajo.\n2. Escribe media palabra.\n3. Toca una sugerencia.", "Pone la palabra y un espacio detrás."],
+   ["1. Escribe en WhatsApp como siempre, varios mensajes.\n2. No corrijas nada.", "Corrige solo lo que está mal. Apunta aquí lo que cambie mal o no corrija."]
+  ]},
+  {"titulo": "En la tableta SM-P605", "pruebas": [
+   ["1. Instala la misma APK.\n2. Toca en Keep, en el buscador de Google y en el navegador.", "El teclado sale siempre al tocar para escribir."],
+   ["1. Copia una palabra y mira la pastilla.\n2. Borra un texto con **Borrar todo**.", "Funciona como en el móvil."],
+   ["1. Abre **Tamaño** y cambia el grosor, en vertical y en horizontal.", "Se ve bien en los dos."],
+   ["1. Selecciona una palabra.\n2. Toca el icono de traducir.", "Se abre el Traductor o, si no está, el navegador con la palabra puesta."]
+  ]}
+ ]
+}
