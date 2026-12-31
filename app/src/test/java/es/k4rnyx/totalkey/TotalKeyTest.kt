@@ -312,13 +312,55 @@ class TotalKeyTest {
         switcher.alternaHerramientas()
         casilla(R.string.tk_tamano).performClick()
         captura("tamano-1")
-        assertTrue(panel().height < switcher.mainKeyboardView.height / 2)
+        assertTrue(panel().height < switcher.mainKeyboardView.height * 2 / 3)
         val mas = (0 until 2).map { (panel().getChildAt(it) as ViewGroup).getChildAt(3) }
         mas[0].performClick()
         ShadowLooper.idleMainLooper()
         assertTrue(switcher.keyboard!!.mOccupiedHeight > alto)
         repeat(5) { (panel().getChildAt(1) as ViewGroup).getChildAt(3).performClick() }
         captura("tamano-2")
+    }
+
+    @Test fun elGrosorSeVeEnLasTeclas() {
+        abre()
+        ime.prefs().edit { remove(Settings.PREF_TK_GROSOR) }
+        fun tinta(n: Int): Int {
+            ime.prefs().edit { putFloat(Settings.PREF_TK_GROSOR, Letra.grosorDePaso(n)) }
+            switcher.reloadKeyboard(); ShadowLooper.idleMainLooper()
+            captura("grosor$n")
+            val v = switcher.mainKeyboardView
+            val b = Bitmap.createBitmap(v.width, v.height, Bitmap.Config.ARGB_8888); v.draw(Canvas(b))
+            val p = IntArray(b.width * b.height); b.getPixels(p, 0, b.width, 0, 0, b.width, b.height)
+            return p.count { android.graphics.Color.red(it) > 200 }
+        }
+        val t = listOf(-5, -2, 0, 3, 5).map { tinta(it) }
+        assertEquals(t.sorted(), t)
+        assertEquals(5, t.distinct().size)
+        ime.prefs().edit { remove(Settings.PREF_TK_GROSOR) }
+        switcher.reloadKeyboard()
+        switcher.alternaHerramientas()
+        casilla(R.string.tk_tamano).performClick()
+        (panel().getChildAt(2) as ViewGroup).getChildAt(3).performClick(); ShadowLooper.idleMainLooper()
+        assertEquals(1.5f, ime.prefs().getFloat(Settings.PREF_TK_GROSOR, 0f))
+        captura("tamano-3")
+        ime.prefs().edit { remove(Settings.PREF_TK_GROSOR) }
+    }
+
+    @Test fun primeroElSimboloDeLaEsquina() {
+        abre()
+        val lineas = ArrayList<String>()
+        for (k in switcher.keyboard!!.sortedKeys) {
+            val l = k.label ?: continue
+            if (l.length != 1 || !l[0].isLetter()) continue
+            val otros = k.popupKeys?.mapNotNull { it.mLabel }.orEmpty()
+            lineas += "$l [${k.hintLabel}] ${otros.joinToString(" ")}"
+            if (k.hintLabel != null) assertEquals(k.hintLabel, otros.first(), l)
+        }
+        System.getenv("CAPTURAS")?.let { File(it, "otros.txt").writeText(lineas.joinToString("\n")) }
+        fun de(c: Char) = switcher.keyboard!!.sortedKeys.first { it.label?.lowercase() == c.toString() }.popupKeys!!.mapNotNull { it.mLabel?.lowercase() }
+        assertEquals(listOf("@", "á", "ª"), de('a').take(3))
+        assertEquals("é", de('e')[1])
+        assertEquals(listOf("ú", "ü"), de('u').subList(1, 3))
     }
 
     @Test fun cambiarDeTemaNoEscondeElTeclado() {

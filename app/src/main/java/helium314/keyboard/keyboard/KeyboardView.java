@@ -479,9 +479,7 @@ public class KeyboardView extends View {
                 paint.clearShadowLayer();
             }
             blendAlpha(paint, params.mAnimAlpha);
-            es.k4rnyx.totalkey.Letra.engorda(paint, label, this);
-            canvas.drawText(label, 0, label.length(), labelX, labelBaseline, paint);
-            es.k4rnyx.totalkey.Letra.normal(paint);
+            es.k4rnyx.totalkey.Letra.dibuja(canvas, paint, label, labelX, labelBaseline, this);
             // Turn off drop shadow and reset x-scale.
             paint.clearShadowLayer();
             paint.setTextScaleX(1.0f);

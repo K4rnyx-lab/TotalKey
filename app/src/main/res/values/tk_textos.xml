@@ -72,4 +72,9 @@
     <string name="tk_intro_linea">Enter always starts a new line</string>
     <string name="tk_intro_linea_resumen">In messages and photo captions. To send, use the button of the app</string>
     <string name="tk_borrar_todo">Clear all</string>
+    <string name="tk_grosor_menos">Thinner letters</string>
+    <string name="tk_grosor_mas">Thicker letters</string>
+    <string name="tk_grosor_corto">Thickness</string>
+    <string name="tk_mas_ajustes">More settings</string>
+    <string name="tk_de_fabrica">Default</string>
 </resources>

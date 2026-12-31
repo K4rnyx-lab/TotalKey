@@ -324,8 +324,8 @@ fun createAppearanceSettings(context: Context) = listOf(
             name = setting.title,
             key = setting.key,
             default = Defaults.PREF_TK_GROSOR,
-            range = 0f..2.5f,
-            description = { "${(100 * it).toInt()}%" }
+            range = es.k4rnyx.totalkey.Letra.GROSOR_MIN..es.k4rnyx.totalkey.Letra.GROSOR_MAX,
+            description = { es.k4rnyx.totalkey.Letra.rotuloDeGrosor(it) }
         ) { KeyboardSwitcher.getInstance().setThemeNeedsReload() }
     },
     Setting(context, Settings.PREF_HINT_FONT_SCALE, R.string.prefs_hint_font_scale) { setting ->

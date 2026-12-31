@@ -108,7 +108,7 @@ class PanelHerramientas @JvmOverloads constructor(ctx: Context, attrs: Attribute
     private fun altoDe(cual: Pagina) = if (cual != Pagina.TAMANO) alto else {
         // hasta donde acaba una fila, para que no quede ninguna a medio tapar
         val filas = teclado.keyboard?.sortedKeys?.map { it.y }?.distinct().orEmpty()
-        filas.filter { it >= 76 * dp }.minOrNull() ?: minOf(alto, (96 * dp).toInt())
+        filas.filter { it >= 114 * dp }.minOrNull() ?: minOf(alto, (128 * dp).toInt())
     }
 
     private fun muestra(cual: Pagina) {
@@ -342,20 +342,29 @@ class PanelHerramientas @JvmOverloads constructor(ctx: Context, attrs: Attribute
             prefs.edit { putFloat(k, ((v * 20).roundToInt() / 20f).coerceIn(min, max)) }
             aplicaTamano()
         }
-        val enDos = if (tumbado) "  " else "\n"
         fun signo(texto: Int, g: String, k: String, v: Float) = Casilla(t(texto), grande = g, baja = true) { pon(k, v, 0.5f, 1.5f) }
+        val grosor = prefs.getFloat(Settings.PREF_TK_GROSOR, Defaults.PREF_TK_GROSOR)
+        val paso = Letra.pasoDeGrosor(grosor)
+        fun grueso(texto: Int, g: String, n: Int) = Casilla(t(texto), grande = g, baja = true) {
+            prefs.edit { putFloat(Settings.PREF_TK_GROSOR, Letra.grosorDePaso(n)) }
+            aplicaTamano()
+        }
         return listOf(
             Casilla(t(R.string.tk_volver), baja = true) { muestra(Pagina.PRINCIPAL) },
             signo(R.string.tk_teclas_menos, "−", clave, teclas - 0.05f),
-            Casilla(t(R.string.tk_teclas) + enDos + por(teclas), baja = true, alPulsar = null),
+            Casilla(t(R.string.tk_teclas) + "  " + por(teclas), baja = true, alPulsar = null),
             signo(R.string.tk_teclas_mas, "+", clave, teclas + 0.05f),
-            Casilla(t(R.string.tk_como_al_principio), baja = true) {
-                prefs.edit { remove(clave); remove(Settings.PREF_FONT_SCALE) }
+            Casilla(t(R.string.tk_de_fabrica), baja = true) {
+                prefs.edit { remove(clave); remove(Settings.PREF_FONT_SCALE); remove(Settings.PREF_TK_GROSOR) }
                 aplicaTamano()
             },
             signo(R.string.tk_letra_menos, "−", Settings.PREF_FONT_SCALE, letra - 0.05f),
-            Casilla(t(R.string.tk_letra) + enDos + por(letra), baja = true, alPulsar = null),
+            Casilla(t(R.string.tk_letra) + "  " + por(letra), baja = true, alPulsar = null),
             signo(R.string.tk_letra_mas, "+", Settings.PREF_FONT_SCALE, letra + 0.05f),
+            Casilla(t(R.string.tk_mas_ajustes), baja = true) { ajustesEn(SettingsDestination.Appearance) },
+            grueso(R.string.tk_grosor_menos, "−", paso - 1),
+            Casilla(t(R.string.tk_grosor_corto) + "  " + Letra.rotuloDeGrosor(grosor), baja = true, alPulsar = null),
+            grueso(R.string.tk_grosor_mas, "+", paso + 1),
         )
     }
 

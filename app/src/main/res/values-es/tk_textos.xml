@@ -72,4 +72,9 @@
     <string name="tk_intro_linea">Intro siempre cambia de línea</string>
     <string name="tk_intro_linea_resumen">En los mensajes y los comentarios de fotos. Para enviar, usa el botón de la aplicación</string>
     <string name="tk_borrar_todo">Borrar todo</string>
+    <string name="tk_grosor_menos">Letra más fina</string>
+    <string name="tk_grosor_mas">Letra más gruesa</string>
+    <string name="tk_grosor_corto">Grosor</string>
+    <string name="tk_mas_ajustes">Más ajustes</string>
+    <string name="tk_de_fabrica">De fábrica</string>
 </resources>

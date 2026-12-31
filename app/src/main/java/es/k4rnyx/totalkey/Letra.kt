@@ -3,13 +3,19 @@
 package es.k4rnyx.totalkey
 
 import android.content.res.Resources
+import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.PorterDuff
+import android.graphics.PorterDuffXfermode
 import android.graphics.Rect
 import helium314.keyboard.keyboard.KeyboardView
 import helium314.keyboard.keyboard.PopupKeysKeyboardView
 import helium314.keyboard.keyboard.emoji.EmojiPageKeyboardView
 import helium314.keyboard.latin.common.isEmoji
 import helium314.keyboard.latin.settings.Settings
+import kotlin.math.abs
+import kotlin.math.roundToInt
 
 /** Letras de las teclas más grandes y con más cuerpo. Vale para cualquier letra del sistema, tenga o no negrita propia. */
 object Letra {
@@ -55,15 +61,37 @@ object Letra {
         v !is EmojiPageKeyboardView && v !is PopupKeysKeyboardView && rotulo.codePointCount(0, rotulo.length) == 1
             && rotulo[0].isLetterOrDigit()
 
-    @JvmStatic fun engorda(p: Paint, rotulo: String, v: KeyboardView) {
-        val g = Settings.getValues().mGrosorLetra
-        if (g <= 0f || v is EmojiPageKeyboardView || isEmoji(rotulo)) return
-        p.style = Paint.Style.FILL_AND_STROKE
-        p.strokeJoin = Paint.Join.ROUND
-        p.strokeWidth = p.textSize * GROSOR * g
-    }
+    const val GROSOR_MIN = -1.5f
+    const val GROSOR_MAX = 3.5f
+    /** De lo que se guarda a lo que se enseña: 0 es lo de fábrica, y va de -5 a +5. */
+    fun pasoDeGrosor(v: Float) = ((v - 1f) * 2f).roundToInt()
+    fun grosorDePaso(n: Int) = (1f + n / 2f).coerceIn(GROSOR_MIN, GROSOR_MAX)
+    fun rotuloDeGrosor(v: Float) = pasoDeGrosor(v).let { if (it > 0) "+$it" else if (it < 0) "−${-it}" else "0" }
 
-    @JvmStatic fun normal(p: Paint) {
+    private val muerde = PorterDuffXfermode(PorterDuff.Mode.DST_OUT)
+
+    /** Con más grosor se repasa el borde de la letra; con menos, se le quita. */
+    @JvmStatic fun dibuja(c: Canvas, p: Paint, rotulo: String, x: Float, y: Float, v: KeyboardView) {
+        val g = Settings.getValues().mGrosorLetra
+        if (g == 0f || v is EmojiPageKeyboardView || isEmoji(rotulo)) return c.drawText(rotulo, 0, rotulo.length, x, y, p)
+        p.strokeJoin = Paint.Join.ROUND
+        p.strokeWidth = p.textSize * GROSOR * abs(g)
+        if (g > 0f) {
+            p.style = Paint.Style.FILL_AND_STROKE
+            c.drawText(rotulo, 0, rotulo.length, x, y, p)
+        } else {
+            val color = p.color
+            c.saveLayer(null, null)
+            c.drawText(rotulo, 0, rotulo.length, x, y, p)
+            p.clearShadowLayer()
+            p.color = Color.BLACK
+            p.style = Paint.Style.STROKE
+            p.xfermode = muerde
+            c.drawText(rotulo, 0, rotulo.length, x, y, p)
+            p.xfermode = null
+            c.restore()
+            p.color = color
+        }
         p.style = Paint.Style.FILL
         p.strokeWidth = 0f
     }

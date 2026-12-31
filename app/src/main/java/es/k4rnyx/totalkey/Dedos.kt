@@ -340,9 +340,12 @@ class Dedos(private val f: Frases) {
         val sabido = if (arreglo == null || (propia != null && !fallaMucho)) null
             else (opciones[arreglo.first] ?: Opcion(arreglo.first, 0f, 0f, null, false)).let { Opcion(it.palabra, orden.firstOrNull()?.bits ?: 0f, it.enteraBits, it.origen, it.exacta) }
         if (sabido != null) orden = listOf(sabido) + orden.filter { it.palabra != sabido.palabra }
-        val mejor = orden.minByOrNull { it.enteraBits }
+        // «dni», «itv», «xd»: escrito tal cual es esa sigla, no una errata de otra palabra
+        val sigla = propia?.takeIf { d.mTypedWord == escrito && it.palabra.length > 1 && it.palabra.all { c -> c.isUpperCase() } }
+        val mejor = sigla ?: orden.minByOrNull { it.enteraBits }
         // «zaragoza», «juan»: es esa palabra, pero lleva mayúscula
-        val conMayuscula = mejor != null && t.n >= 4 && d.mTypedWord == escrito && mejor.palabra != escrito && mejor.palabra.lowercase() == escrito
+        // y las siglas («dni», «onu», «tv»), aunque sean cortas; «xd» se escribe de las dos maneras
+        val conMayuscula = mejor != null && (t.n >= 4 || (t.n >= 2 && escrito != "xd" && mejor.palabra.all { it.isUpperCase() })) && d.mTypedWord == escrito && mejor.palabra != escrito && mejor.palabra.lowercase() == escrito
         val cambiaba = if (conMayuscula) memoria?.respeta(escrito) != true else mejor != null && mejor.palabra.lowercase() != escrito && (mejor.exacta || !Frases.malsonante(mejor.palabra)) &&
             memoria?.respeta(escrito) != true && memoria?.arreglo(mejor.palabra)?.first?.lowercase() != escrito &&
             mejor.enteraBits + (if (mejor.exacta) margenTilde else if (suya) margenPalabra else margen + exigencia) < deLoEscrito
@@ -366,6 +369,12 @@ class Dedos(private val f: Frases) {
             if (lista.none { it.mWord == m }) lista.add(SuggestedWordInfo(m, s.mPrevWordsContext, s.mScore - 1, SuggestedWordInfo.KIND_CORRECTION,
                 s.mSourceDict, SuggestedWordInfo.NOT_AN_INDEX, NO_CAMBIA))
         }
+        // «ave», «once», «ere»: también son siglas, y se ofrecen detrás de las dos primeras
+        if (d.mTypedWord == escrito && escrito.uppercase() in TAMBIEN_SIGLAS && lista.none { it.mWord == escrito.uppercase() }) {
+            val puntos = lista.map { it.mScore }.sortedDescending()
+            lista.add(SuggestedWordInfo(escrito.uppercase(), "", if (puntos.size > 2) puntos[2] + 1 else (puntos.lastOrNull() ?: 1000) - 1,
+                SuggestedWordInfo.KIND_CORRECTION, dic, SuggestedWordInfo.NOT_AN_INDEX, NO_CAMBIA))
+        }
         return true
     }
 
@@ -382,6 +391,7 @@ class Dedos(private val f: Frases) {
         const val CAMBIA = -7001
         const val NO_CAMBIA = -7002
 
+        private val TAMBIEN_SIGLAS = "AVE ONCE ERE ESO SER TIC TEA ICE ETA CHA SOS COPE TAC OPA UPA CAI SIDA LED SEO UNIR PISA".split(' ').toSet()
         private const val MAS_LARGA = 32
         private const val LETRAS_DE_VERDAD = 27
         private const val ESPACIO = 27

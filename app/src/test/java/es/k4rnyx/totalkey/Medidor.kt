@@ -192,6 +192,13 @@ class Medidor {
         for (c in "\nviene Totalteca\ncon Totalteca\npara Totalteca\nsobre tota") toca(c.code)
         println("O: " + palabras() + palabrasConPuntos() + Memoria.de(ime).habitual(helium314.keyboard.latin.NgramContext.EMPTY_PREV_WORDS_INFO, "tota") + texto().takeLast(80).replace('\n', '|'))
         assertEquals("Totalteca", palabras()[1])
+        // las siglas se ponen solas en mayúsculas; las que además son palabras, se ofrecen
+        for (c in "\nel dni y la itv de la dgt ") toca(c.code)
+        println("P: [" + texto().takeLast(28) + "]")
+        assertTrue(texto().endsWith("DNI y la ITV de la DGT "), texto())
+        for (c in "\nen el ave") toca(c.code)
+        println("Q: " + palabras())
+        assertTrue("AVE" in palabras().take(3))
     }
 
     private class Toque(val c: Char, val x: Int, val y: Int)
