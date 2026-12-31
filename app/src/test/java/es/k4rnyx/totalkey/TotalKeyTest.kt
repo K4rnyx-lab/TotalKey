@@ -448,7 +448,7 @@ class TotalKeyTest {
         tira.findViewById<View>(R.id.tk_boton_esconder).let { b ->
                 val r = android.graphics.Rect(0, 0, b.width, b.height)
                 tira.offsetDescendantRectToMyCoords(b, r)
-                assertTrue(b.visibility == View.VISIBLE && b.width > 0 && r.right <= tira.width, n)
+                assertTrue(b.visibility == View.VISIBLE && b.width > 0 && r.right <= tira.width, "esconder")
             }
         pastilla()!!.performClick(); pasa()
         assertEquals("Hola, ", e.text.toString())

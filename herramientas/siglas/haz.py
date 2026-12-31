@@ -8,17 +8,19 @@ def frases(f):
         p=b[t+of[i]:t+of[i+1]].decode().split('\t'); d[p[0]]=(p[-1],b[u+i])
     return d
 D=frases(sys.argv[3])
-S=set()
-for f in sys.argv[1:3]:
-    for l in open(f,encoding='utf8'):
-        if not l.startswith('#'): S|=set(l.split())
+def lee(f): return {w for l in open(f,encoding='utf8') if not l.startswith('#') for w in l.split()}
+PROPIAS=lee(sys.argv[2]); S=lee(sys.argv[1])|PROPIAS
 ya={e for e,_ in D.values() if len(e)>1 and e.isupper()}                 # las que ya salían de la 0.8.0
 S={w.upper() for w in S|ya if re.fullmatch(r'[A-ZÑ]{2,9}',w)}
 # en minúsculas es una palabra o un trozo de los que se escriben a todas horas
 DE_DOS=set('TV CD PC IA QR PP IP DJ HP XD'.split())
 FUERA=set('MI TU SU LA EL DE EN UN ES SE NO LO LE ME TE YA SI AL HA HE VA VE DA DI IR ID OS PH NS MD PD'.split())
 # marcas y nombres que se escriben como una palabra
-NOMBRES=set('RENFE SEAT ALSA OPEL IVECO INTERPOL MOSSAD MUFACE KIA ICTUS LEDS PYME WIFI OVNI SCOOP ZAR CORTV UNTREF NOOB FNAC DIA REAL LUZ'.split())
+NOMBRES=set('RENFE SEAT ALSA OPEL IVECO INTERPOL MOSSAD MUFACE KIA ICTUS LEDS PYME WIFI OVNI SCOOP ZAR CORTV UNTREF NOOB FNAC DIA REAL LUZ DABRA BLOB BANDAN BEG FEIN DUCA AMLO GNOME CORBA TRIAC GAFE FEO MENA'.split())
+# están en el diccionario en minúsculas, pero no son palabras
+SEGURAS=set('NASDAQ NYSE JPEG MPEG WWW ARN CNP ICAO OACI RFID RAID RSS LGBT IUCN COVID'.split())-{'COVID'}
+# en los chats se escriben también en minúsculas
+DE_CHAT=set('TKM TQM KLK ALV BTW AKA ASAP IMHO NPI TMI FYI BFF'.split())
 CORRIENTES=sorted((w for w in D if w.isalpha()),key=lambda w:D[w][1])
 top=set(CORRIENTES[:400]); cien=set(CORRIENTES[:120])
 letras='abcdefghijklmnñopqrstuvwxyzáéíóú'
@@ -30,6 +32,8 @@ def cerca(w):
 def dudosa(w):
     m=w.lower(); e=D.get(m)
     if w in ya: return False                                               # ya se cambiaban solas y han ido bien
+    if w in SEGURAS: return False
+    if w in DE_CHAT or (len(w)==3 and w not in PROPIAS): return True         # las cortas y raras tapan erratas
     if len(w)==2: return w not in DE_DOS
     if e and e[0]!=w: return True                                           # es una palabra: «ave», «once», «salud»
     return cerca(m)
