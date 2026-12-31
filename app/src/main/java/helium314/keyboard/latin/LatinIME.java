@@ -874,6 +874,8 @@ public class LatinIME extends InputMethodService implements
         if (!restarting) {
             mSeHaEscrito = false;
             es.k4rnyx.totalkey.Deshacer.INSTANCE.olvida();
+            mClipboardHistoryManager.seEmpiezaDeNuevo();
+            es.k4rnyx.totalkey.Traductor.INSTANCE.alVolver(this, editorInfo.packageName);
         }
 
         setGestureDataGatheringMode(editorInfo, restarting);
@@ -1095,7 +1097,10 @@ public class LatinIME extends InputMethodService implements
                 && mInputLogic.onUpdateSelection(oldSelStart, oldSelEnd, newSelStart, newSelEnd,
                 composingSpanStart, composingSpanEnd, settingsValues)) {
             mSeHaEscrito = false; // se ha movido el cursor con el dedo
-            if (hasSuggestionStripView()) mSuggestionStripView.cambiaSeleccion(newSelStart != newSelEnd);
+            if (hasSuggestionStripView()) {
+                mSuggestionStripView.cambiaSeleccion(newSelStart != newSelEnd);
+                if (mClipboardHistoryManager.haySeleccion(newSelStart != newSelEnd)) setNeutralSuggestionStrip();
+            }
             // we don't want to update a manually set shift state if selection changed towards one side
             // because this may end the manual shift, which is unwanted in case of shift + arrow keys for changing selection
             // todo: this is not fully implemented yet, and maybe should be behind a setting
@@ -1440,6 +1445,7 @@ public class LatinIME extends InputMethodService implements
         if (KeyCode.VOICE_INPUT == event.getKeyCode()) {
             mRichImm.switchToShortcutIme(this);
         }
+        if (event.getKeyCode() == KeyCode.DELETE) mClipboardHistoryManager.seEmpiezaAEscribir();
         if (event.getCodePoint() > 0) {
             mClipboardHistoryManager.seEmpiezaAEscribir();
             es.k4rnyx.totalkey.Deshacer.INSTANCE.olvida();
@@ -1522,6 +1528,13 @@ public class LatinIME extends InputMethodService implements
         if (es.k4rnyx.totalkey.Deshacer.INSTANCE.getHay()) {
             if (tryShowClipboardSuggestion()) return;
         }
+        // lo copiado se queda hasta que se escribe, aunque el cursor esté en una palabra
+        if (tryShowClipboardSuggestion()) return;
+        // si se ha borrado todo, lo copiado que no se haya pegado vuelve a salir
+        if (mClipboardHistoryManager.getEsperaAQueNoHayaNada() && !es.k4rnyx.totalkey.Deshacer.INSTANCE.hayAlgoEscrito(this)) {
+            mClipboardHistoryManager.seEmpiezaDeNuevo();
+            if (tryShowClipboardSuggestion()) return;
+        }
 
         final boolean isEmptyApplicationSpecifiedCompletions =
                 currentSettingsValues.mInputAttributes.mApplicationSpecifiedCompletionOn
@@ -1573,6 +1586,7 @@ public class LatinIME extends InputMethodService implements
     @Override
     public void pickSuggestionManually(final SuggestedWordInfo suggestionInfo) {
         mSeHaEscrito = true;
+        mClipboardHistoryManager.seEmpiezaAEscribir();
         es.k4rnyx.totalkey.Deshacer.INSTANCE.olvida();
         final InputTransaction completeInputTransaction = mInputLogic.onPickSuggestionManually(
                 mSettings.getCurrent(), suggestionInfo,
@@ -1854,11 +1868,12 @@ public class LatinIME extends InputMethodService implements
     public void traduceLoSeleccionado() {
         final CharSequence texto = mInputLogic.mConnection.getSelectedText(0);
         if (texto == null || texto.length() == 0) return;
-        if (!es.k4rnyx.totalkey.Traductor.INSTANCE.abre(this, texto)) {
+        if (!es.k4rnyx.totalkey.Traductor.INSTANCE.abre(this, texto.toString(), mSettings.getCurrent().mLocale.getLanguage()))
             mKeyboardSwitcher.showToast(getString(R.string.tk_sin_traductor), false);
-            es.k4rnyx.totalkey.Traductor.INSTANCE.instala(this);
-        }
     }
+
+    /** TotalKey: lo copiado ya está en su sitio y no hay que ofrecerlo más */
+    public void yaEstaPegado() { mClipboardHistoryManager.yaEstaPegado(); }
 
     /** TotalKey: deja puesta la palabra a medias */
     public void acabaLaPalabra() { mInputLogic.finishInput(); }

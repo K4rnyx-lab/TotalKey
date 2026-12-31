@@ -571,7 +571,73 @@ class TotalKeyTest {
         captura("traducir")
         tira.cambiaSeleccion(false)
         assertEquals(listOf("Ajustes", "Portapapeles", "Dictar"), rotulos())
-        for (i in Traductor.intentos("hola")) assertEquals("com.google.android.apps.translate", i.`package`)
+        val con = Traductor.intentos("hola y adiós", true, "es"); val sin = Traductor.intentos("hola y adiós", false, "es")
+        for (l in listOf(con, sin)) {
+            assertTrue(l.dropLast(1).all { it.`package` == "com.google.android.apps.translate" })
+            assertEquals(null, l.last().`package`) // el navegador
+        }
+        assertEquals("hola y adiós", sin.first().data!!.getQueryParameter("text"))
+        assertEquals("es" to "en", sin.first().data!!.let { it.getQueryParameter("sl") to it.getQueryParameter("tl") })
+        if (android.os.Build.VERSION.SDK_INT >= 23) assertEquals(android.content.Intent.ACTION_PROCESS_TEXT, con.first().action)
+    }
+
+    private fun copia(t: String) {
+        (ime.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager).setPrimaryClip(android.content.ClipData.newPlainText("", t))
+        pasa()
+    }
+
+    @Test fun laTraduccionCopiadaSePoneSola() {
+        abre()
+        val e = campo("uno\nensayo\ntres", 0)
+        fun vuelve() { e.selectAll().let { e.setSelection(4, 10) }; pasa(); val i = ime.currentInputEditorInfo; ime.onStartInput(i, false); ime.onStartInputView(i, false); pasa() }
+        e.setSelection(4, 10); pasa()
+        ime.traduceLoSeleccionado()
+        copia("ensayo") // la de arriba, que es la misma
+        vuelve()
+        assertEquals("uno\nensayo\ntres", e.text.toString())
+        ime.traduceLoSeleccionado()
+        copia("rehearsal")
+        vuelve()
+        assertEquals("uno\nrehearsal\ntres", e.text.toString())
+        val tira = vista.findViewById<ViewGroup>(R.id.suggestions_strip)
+        textos(tira).first { it.text.toString() == ime.getString(R.string.tk_deshacer) }.performClick(); pasa()
+        assertEquals("uno\nensayo\ntres", e.text.toString())
+        // lo que se copie otro día no cambia nada
+        copia("otra cosa"); vuelve()
+        assertEquals("uno\nensayo\ntres", e.text.toString())
+        ShadowInputMethodService.deVerdad = null
+    }
+
+    @Test fun loCopiadoVuelveSiNoSeHaPegado() {
+        abre()
+        val e = campo("", 0)
+        val tira = vista.findViewById<ViewGroup>(R.id.suggestions_strip)
+        fun hay() = textos(tira).any { it.text.toString() == "Calle Mayor, 12" }
+        fun reabre() { val i = ime.currentInputEditorInfo; ime.onStartInput(i, false); ime.onStartInputView(i, false); pasa() }
+        copia("Calle Mayor, 12"); ime.setNeutralSuggestionStrip(); pasa()
+        assertTrue(hay())
+        for (c in "ho") { toca(c.code); pasa() }
+        assertTrue(!hay())
+        reabre()
+        assertTrue(hay()) // al volver a abrir el teclado
+        toca('l'.code); pasa()
+        assertTrue(!hay())
+        while (e.text.isNotEmpty()) { ime.mKeyboardActionListener.onCodeInput(KeyCode.DELETE, -1, -1, false); pasa() }
+        ime.mHandler.postUpdateSuggestionStrip(SuggestedWords.INPUT_STYLE_NONE); pasa()
+        assertTrue(hay()) // al borrarlo todo
+        e.setText("hola"); e.setSelection(4); pasa(); ime.setNeutralSuggestionStrip(); pasa()
+        e.setSelection(0, 4); pasa()
+        assertTrue(!hay()) // con algo seleccionado va Traducir
+        assertTrue((0 until tira.childCount).any { tira.getChildAt(it).contentDescription == "Traducir" })
+        e.setSelection(4); pasa(); ime.setNeutralSuggestionStrip(); pasa()
+        assertTrue(hay())
+        e.setText(""); pasa()
+        textos(tira).first { it.text.toString() == "Calle Mayor, 12" }.performClick(); pasa()
+        assertEquals("Calle Mayor, 12", e.text.toString())
+        ShadowLooper.idleMainLooper(9, java.util.concurrent.TimeUnit.SECONDS)
+        reabre()
+        assertTrue(!hay()) // ya pegado, no
+        ShadowInputMethodService.deVerdad = null
     }
 
     @Test fun lasTresSugerenciasSeVenConElPanelAbierto() {

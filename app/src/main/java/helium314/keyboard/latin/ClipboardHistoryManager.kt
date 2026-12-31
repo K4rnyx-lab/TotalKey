@@ -72,6 +72,9 @@ class ClipboardHistoryManager(
         if (!tempPrimaryClip && (clipboardManager.primaryClip?.itemCount ?: 0) > 0) {
             horaDeCopiar = System.currentTimeMillis()
             dontShowCurrentSuggestion = false
+            escribiendo = false
+            seleccionNueva = false
+            es.k4rnyx.totalkey.Traductor.copiado(clipboardManager.primaryClip?.getItemAt(0)?.coerceToText(latinIME)?.toString())
         }
     }
 
@@ -209,7 +212,7 @@ class ClipboardHistoryManager(
 
         // get the content, or return null
         if (!latinIME.mSettings.current.mSuggestClipboardContent) return null
-        if (dontShowCurrentSuggestion) return null
+        if (dontShowCurrentSuggestion || escribiendo || seleccionNueva) return null
         if (parent == null) return null
         val clipData = clipboardManager.primaryClip ?: return null
         if (clipData.itemCount == 0) return null
@@ -280,8 +283,17 @@ class ClipboardHistoryManager(
         return clipboardSuggestionView
     }
 
-    /** TotalKey: con la primera letra, lo copiado deja el sitio a las sugerencias hasta que se copie otra cosa */
-    fun seEmpiezaAEscribir() { dontShowCurrentSuggestion = true }
+    /** TotalKey: con la primera letra, lo copiado deja el sitio a las sugerencias; vuelve al cambiar de sitio o al borrarlo todo */
+    fun seEmpiezaAEscribir() { escribiendo = true }
+    fun seEmpiezaDeNuevo() { escribiendo = false; seleccionNueva = false }
+    /** Al seleccionar algo después de copiar, en la barra va Traducir y no lo copiado. Cierto: hay que rehacer la barra. */
+    fun haySeleccion(hay: Boolean): Boolean {
+        if (seleccionNueva == hay) return false
+        seleccionNueva = hay
+        return !dontShowCurrentSuggestion && !escribiendo && System.currentTimeMillis() - horaDeCopiar < RECENT_TIME_MILLIS
+    }
+    fun yaEstaPegado() { dontShowCurrentSuggestion = true }
+    val esperaAQueNoHayaNada get() = escribiendo && !dontShowCurrentSuggestion && System.currentTimeMillis() - horaDeCopiar < RECENT_TIME_MILLIS
 
     private fun removeClipboardSuggestion() {
         dontShowCurrentSuggestion = true
@@ -299,6 +311,8 @@ class ClipboardHistoryManager(
 
         // avoid showing the current suggestion because it has been dismissed or pasted
         private var dontShowCurrentSuggestion: Boolean = false
+        private var escribiendo = false
+        private var seleccionNueva = false
         private var horaDeCopiar = 0L
 
         const val RECENT_TIME_MILLIS = 10 * 60 * 1000L // TotalKey: diez minutos, por si se cambia de pantalla antes de pegar
