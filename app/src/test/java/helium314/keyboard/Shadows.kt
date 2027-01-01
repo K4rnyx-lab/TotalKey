@@ -129,6 +129,8 @@ class ShadowInputMethodService {
         val teclas = mutableListOf<KeyEvent>()
         /** TotalKey: la de un campo de texto de Android, en vez de la fingida de aquí */
         var deVerdad: InputConnection? = null
+        /** TotalKey: y su casilla */
+        var casilla: EditorInfo? = null
         var batchEdit = 0
         var text = ""
         var selectionStart = 0
@@ -149,6 +151,7 @@ class ShadowInputMethodService {
 
         fun reset() {
             deVerdad = null
+            casilla = null
             batchEdit = 0
             text = ""
             selectionStart = 0
@@ -160,7 +163,7 @@ class ShadowInputMethodService {
     }
 
     @Implementation
-    fun getCurrentInputEditorInfo() = EditorInfo().apply {
+    fun getCurrentInputEditorInfo() = casilla ?: EditorInfo().apply {
         inputType = currentInputType
         // anything else?
     }

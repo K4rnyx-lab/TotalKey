@@ -621,6 +621,91 @@ class TotalKeyTest {
         ShadowLooper.idleMainLooper()
     }
 
+    private fun sitio(tipo: Int, opciones: Int, app: String = "com.ejemplo", pista: String? = null) = android.view.inputmethod.EditorInfo().apply {
+        inputType = tipo; imeOptions = opciones; packageName = app; hintText = pista
+    }
+
+    @Test fun laTeclaDeAceptarSaleAunqueNoLaPidan() {
+        abre()
+        val texto = android.text.InputType.TYPE_CLASS_TEXT
+        val varias = texto or android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE
+        val sin = android.view.inputmethod.EditorInfo.IME_FLAG_NO_ENTER_ACTION
+        val (libre, nada, ir, buscar, enviar) = listOf(0, 1, 2, 3, 4)
+        fun tecla(t: Int, o: Int, app: String = "com.ejemplo", pista: String? = null) = Aceptar.tecla(sitio(t, o, app, pista))
+        fun accion(t: Int, o: Int, app: String = "com.ejemplo", pista: String? = null) = Aceptar.accion(sitio(t, o, app, pista))
+        fun larga(t: Int, o: Int, app: String = "com.ejemplo", pista: String? = null) = Aceptar.ofreceEnviar(sitio(t, o, app, pista))
+        // lo que pide la aplicación no se toca
+        for (a in 2..7) { assertEquals(a, tecla(texto, a)); assertEquals(a, accion(texto, a)); assertTrue(!larga(texto, a)) }
+        // una línea y nada pedido: flecha, o lupa si es un buscador
+        assertEquals(ir, tecla(texto, libre)); assertEquals(libre, accion(texto, libre))
+        assertEquals(ir, tecla(texto, nada)); assertEquals(ir, accion(texto, sin))
+        assertEquals(ir, tecla(android.text.InputType.TYPE_CLASS_NUMBER, libre))
+        assertEquals(enviar, tecla(texto, enviar or sin))
+        for (p in listOf("Buscar", "Busca en ajustes", "Búsqueda", "🔍 Buscar…", "Search")) assertEquals(buscar, tecla(texto, libre, pista = p))
+        for (p in listOf("Nombre", "Pregunta o busca", "Busto", "Mensaje")) assertEquals(ir, tecla(texto, libre, pista = p))
+        assertEquals(buscar, tecla(varias, sin, pista = "Buscar")); assertEquals(buscar, accion(varias, sin, pista = "Buscar"))
+        assertEquals(buscar, tecla(varias, buscar or sin))
+        // mensajes: Intro cambia de línea, y enviar al dejarla pulsada si la aplicación no lleva botón
+        for (o in listOf(sin, enviar, enviar or sin, libre)) {
+            assertEquals(nada, accion(varias, o)); assertTrue(larga(varias, o))
+            assertEquals(nada, accion(varias, o, "com.whatsapp")); assertTrue(!larga(varias, o, "com.whatsapp"))
+        }
+        assertEquals(enviar, Aceptar.envio(sitio(varias, sin)))
+        assertEquals(nada, accion(texto, enviar, "com.whatsapp")) // el pie de foto
+        // un terminal no es una casilla
+        assertEquals(nada, tecla(0, nada)); assertTrue(!larga(0, nada))
+        // el teclado se rehace al pasar de una casilla a otra que solo cambia en la pista
+        assertTrue(!helium314.keyboard.keyboard.KeyboardId.equivalentEditorInfoForKeyboard(sitio(texto, libre), sitio(texto, libre, pista = "Buscar")))
+        // y se ve en la tecla
+        fun intro(e: android.view.inputmethod.EditorInfo, n: String): helium314.keyboard.keyboard.Key {
+            switcher.reloadMainKeyboard(); ShadowLooper.idleMainLooper()
+            switcher.loadKeyboard(e, helium314.keyboard.latin.settings.Settings.getValues(), 0, null, null); ShadowLooper.idleMainLooper()
+            val k = switcher.keyboard!!.sortedKeys.first { it.code == '\n'.code }
+            captura("aceptar-$n")
+            return k
+        }
+        assertEquals("search_key", intro(sitio(texto, libre, pista = "Buscar"), "lupa").iconName)
+        assertEquals("go_key", intro(sitio(texto, libre), "flecha").iconName)
+        val m = intro(sitio(varias, sin), "mensaje")
+        assertEquals("enter_key", m.iconName)
+        assertEquals(KeyCode.ENVIAR, m.popupKeys!!.first().mCode); assertEquals("send_key", m.popupKeys!!.first().mIconName)
+        val w = intro(sitio(varias, sin, "com.whatsapp"), "whatsapp")
+        assertTrue(w.popupKeys!!.none { it.mCode == KeyCode.ENVIAR })
+    }
+
+    /** Con el dedo: tocar Intro baja de línea; dejarlo pulsado y soltar, envía. */
+    @Test fun dejarPulsadoIntroEnvia() {
+        abre()
+        val e = campo("Hola", 4)
+        val llegado = ArrayList<Int>()
+        ShadowInputMethodService.casilla = sitio(e.inputType, android.view.inputmethod.EditorInfo.IME_FLAG_NO_ENTER_ACTION)
+        ShadowInputMethodService.casilla!!.let { it.initialSelStart = 4; it.initialSelEnd = 4; ime.onStartInput(it, false); ime.onStartInputView(it, false); pasa() }
+        e.setOnEditorActionListener { _, que, _ -> llegado.add(que); true }
+        fun intro() = switcher.keyboard!!.sortedKeys.first { it.code == '\n'.code }
+        toca('\n'.code); pasa();
+        assertEquals("Hola\n", e.text.toString()); assertTrue(llegado.isEmpty())
+        val v = switcher.mainKeyboardView
+        reloj += 400
+        val k = intro(); val x = k.x + k.width / 2f; val y = k.y + k.height / 2f
+        v.onTouchEvent(MotionEvent.obtain(reloj, reloj, MotionEvent.ACTION_DOWN, x, y, 0))
+        ShadowLooper.idleMainLooper(900, java.util.concurrent.TimeUnit.MILLISECONDS)
+        assertTrue(v.isShowingPopupKeysPanel)
+        System.getenv("CAPTURAS")?.let { dir ->
+            coloca()
+            val p = v.javaClass.getDeclaredField("mDrawingPreviewPlacerView").apply { isAccessible = true }.get(v) as ViewGroup
+            val b = Bitmap.createBitmap(vista.width, vista.height, Bitmap.Config.ARGB_8888); val c = Canvas(b)
+            vista.draw(c)
+            p.measure(View.MeasureSpec.makeMeasureSpec(vista.width, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(vista.height, View.MeasureSpec.EXACTLY))
+            p.layout(0, 0, vista.width, vista.height)
+            p.draw(c)
+            File(dir, "aceptar-larga.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        }
+        v.onTouchEvent(MotionEvent.obtain(reloj, reloj + 900, MotionEvent.ACTION_UP, x, y, 0)); pasa()
+        ShadowInputMethodService.casilla = null
+        assertEquals(listOf(android.view.inputmethod.EditorInfo.IME_ACTION_SEND), llegado)
+        assertEquals("Hola\n", e.text.toString())
+    }
+
     @Test fun conAlgoSeleccionadoSePuedeTraducir() {
         abre()
         val tira = vista.findViewById<SuggestionStripView>(R.id.suggestion_strip_view)

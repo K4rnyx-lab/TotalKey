@@ -153,7 +153,11 @@ sealed interface KeyData : AbstractKeyData {
         }
 
         private fun getActionKeyPopupKeys(params: KeyboardParams): SimplePopups? =
-            getActionKeyPopupKeyString(params.mId)?.let { createActionPopupKeys(it, params) }
+            getActionKeyPopupKeyString(params.mId)?.let { createActionPopupKeys(if (params.mId.ofreceEnviar) conEnviar(it) else it, params) }
+
+        /** TotalKey: «enviar», la primera; sin columnas fijas, para que quede debajo del dedo. */
+        private fun conEnviar(popupKeysDef: String) = (listOf("!icon/send_key|!code/key_enviar") +
+            popupKeysDef.split(",").filterNot { it.startsWith(Key.POPUP_KEYS_FIXED_COLUMN_ORDER) || it == "!needsDividers!" }).joinToString(",")
 
         private fun getActionKeyPopupKeyString(keyboardId: KeyboardId): String? {
             val action = keyboardId.imeAction

@@ -80,4 +80,5 @@
     <string name="tk_grosor_corto">Épaisseur</string>
     <string name="tk_mas_ajustes">Plus de réglages</string>
     <string name="tk_de_fabrica">Par défaut</string>
+    <string name="tk_enviar">Envoyer</string>
 </resources>

@@ -6,18 +6,14 @@ SM-P605 con Android 5.1.
 ## Estado (1/1/2027)
 
 **Prueba 11** (0.11.0, versionCode 12), con `docs/listas/prueba-11.json`, en la rama `claude/nice-lamport-cr90z9`; `main` sigue en la 0.9.0. Lo cambiado:
-copia de seguridad completa, el grosor nuevo de fábrica, las palabras pegadas y los símbolos de las esquinas más grandes y con su ajuste. La prueba 10 salió
-bien. Lo siguiente: leer el Word con las respuestas, corregir, enseñar capturas y **compilar solo cuando lo diga**. Cuando todo esté bien: unir a `main` y
+copia de seguridad completa, el grosor nuevo de fábrica, las palabras pegadas y los símbolos de las esquinas más grandes y con su ajuste. La prueba 11 salió
+bien, a falta de un par de días de uso. Para la 0.12.0, sin compilar: la tecla de aceptar. Enseñar capturas y **compilar solo cuando lo diga**. Cuando todo esté bien: unir a `main` y
 publicar la 1.0 en Releases con un flujo de GitHub como el de TotalTeca Android, con la misma llave, guiando paso a paso.
 Los Word se leen con `python3 -I herramientas/listas/leer.py archivo.docx`.
 
 ## Apuntado para después de la prueba 11
 
-- **Tecla de aceptar** (pedido el 1/1/2027, sin hacer): que en buscadores y casillas de datos salga siempre lupa, flecha o ✓ aunque la aplicación no lo pida.
-  Ahora sale ↵ si la aplicación no dice nada (`IME_ACTION_UNSPECIFIED`) o pone `IME_FLAG_NO_ENTER_ACTION`. Idea: en casillas de una línea, lupa si parece un buscador
-  (`hintText`, `fieldName`, filtro) y flecha en lo demás. En mensajes de varias líneas ↵ sigue bajando de línea (prueba 7) y «enviar» sale al dejarla pulsada (**aprobado**), pero solo
-  donde la aplicación no lleve su propio botón de enviar. El teclado no ve los botones: lista de aplicaciones que lo llevan (WhatsApp, Telegram, Mensajes, Claude…), y en ellas
-  no sale. Tampoco si la tecla ya enseña lupa, flecha o enviar porque lo pide la aplicación: eso se queda como está. Se toca en `InputTypeUtils.getImeOptionsActionIdFromEditorInfo`, `KeyLabel.getActionKeyLabel` e `InputLogic.handleNonFunctionalEvent`.
+- Publicar la 1.0 con un **manual en PDF** (pedido el 1/1/2027), con capturas, en castellano.
 
 ## Decidido
 
@@ -32,6 +28,8 @@ Los Word se leen con `python3 -I herramientas/listas/leer.py archivo.docx`.
 - Palabras habituales: con dos letras solo las de uso diario («hola»), las raras de cada uno desde la tercera; con el espacio se ponen, menos si lo escrito ya es una palabra corriente («en»).
 - Palabras pegadas («alfinalnofuimos», «porfavor»): `Dedos.separa` las parte y el espacio las pone separadas. Lo que el modelo da por bueno, en `PEGADAS`.
 - Símbolos de las esquinas: su tamaño va aparte del de la letra, en el menú Tamaño de los cuadraditos (50 a 130 %); la letra se aparta si la tocan.
+- Tecla de aceptar (`Aceptar.kt`): lo que pide la aplicación no se toca; si no pide nada, lupa en buscadores y flecha en casillas de una línea. En mensajes ↵ baja de línea y
+  «enviar» sale al dejarla pulsada, salvo en las aplicaciones de `CON_BOTON`, que llevan su botón.
 - No escribe deslizando. Icono 4b. Firma: «Creado por KnX & Claude (Anthropic)», © 2026 KnX, con crédito a HeliBoard, OpenBoard y AOSP.
 
 ## Normas

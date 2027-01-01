@@ -39,6 +39,7 @@ data class KeyboardId(
     val internalAction: KeyboardLayoutSet.InternalAction?,
     val emojiSearchAvailable: Boolean,
     val pcKeysEnabled: Boolean = false,
+    val ofreceEnviar: Boolean = false, // TotalKey
 ) {
     lateinit var editorInfo: EditorInfo // we don't want it in the data class constructor
 
@@ -50,7 +51,7 @@ data class KeyboardId(
         params.mode,
         params.editorInfo.inputType,
         params.editorInfo.imeOptions,
-        InputTypeUtils.getImeOptionsActionIdFromEditorInfo(params.editorInfo),
+        es.k4rnyx.totalkey.Aceptar.tecla(params.editorInfo),
         params.deviceLocked,
         params.settingsValues?.mShowsNumberRow ?: false,
         params.settingsValues?.mShowsNumberRowInSymbols ?: false,
@@ -64,6 +65,7 @@ data class KeyboardId(
         params.internalAction,
         params.emojiSearchAvailable,
         params.settingsValues?.mShowsPcKeys ?: false,
+        es.k4rnyx.totalkey.Aceptar.ofreceEnviar(params.editorInfo),
     ) {
         editorInfo = params.editorInfo
     }
@@ -91,6 +93,8 @@ data class KeyboardId(
             if (a == null && b == null) return true
             if (a == null || b == null) return false
             return a.inputType == b.inputType && a.imeOptions == b.imeOptions && TextUtils.equals(a.privateImeOptions, b.privateImeOptions)
+                && es.k4rnyx.totalkey.Aceptar.tecla(a) == es.k4rnyx.totalkey.Aceptar.tecla(b)
+                && es.k4rnyx.totalkey.Aceptar.ofreceEnviar(a) == es.k4rnyx.totalkey.Aceptar.ofreceEnviar(b)
         }
 
         fun actionName(actionId: Int) = if (actionId == InputTypeUtils.IME_ACTION_CUSTOM_LABEL) "actionCustomLabel"

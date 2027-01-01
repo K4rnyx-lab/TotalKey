@@ -80,4 +80,5 @@
     <string name="tk_grosor_corto">Thickness</string>
     <string name="tk_mas_ajustes">More settings</string>
     <string name="tk_de_fabrica">Default</string>
+    <string name="tk_enviar">Send</string>
 </resources>
