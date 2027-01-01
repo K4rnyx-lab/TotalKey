@@ -42,6 +42,9 @@
     <string name="tk_letra_menos">Smaller letters</string>
     <string name="tk_letra">Letters</string>
     <string name="tk_letra_mas">Bigger letters</string>
+    <string name="tk_esquina">Symbols</string>
+    <string name="tk_esquina_menos">Smaller symbols</string>
+    <string name="tk_esquina_mas">Larger symbols</string>
     <string name="tk_pos_normal">Normal</string>
     <string name="tk_pos_una_mano">One hand</string>
     <string name="tk_pos_partido">Split</string>

@@ -542,7 +542,7 @@
     <string name="about_community_links_description">Temas, editor de diseño, debates,…</string>
     <string name="auto_correct_capitalized_suggestions">Corrección automática de sugerencias en mayúsculas</string>
     <string name="auto_correct_capitalized_suggestions_description">Después de presionar shift para poner en mayúscula las sugerencias, se activará la autocorrección</string>
-    <string name="prefs_hint_font_scale">ajustar el tamaño del texto de las atajos visuales</string>
+    <string name="prefs_hint_font_scale">Tamaño de los símbolos de las esquinas</string>
     <string name="subtype_tok">Toki Pona</string>
     <string name="layout_dpad" tools:keep="@string/layout_dpad">Cruceta</string>
     <string name="space_swipe_toggle_dpad_entry">Alternar cruceta</string>

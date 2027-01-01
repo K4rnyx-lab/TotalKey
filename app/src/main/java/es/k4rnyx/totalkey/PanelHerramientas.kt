@@ -108,7 +108,9 @@ class PanelHerramientas @JvmOverloads constructor(ctx: Context, attrs: Attribute
     private fun altoDe(cual: Pagina) = if (cual != Pagina.TAMANO) alto else {
         // hasta donde acaba una fila, para que no quede ninguna a medio tapar
         val filas = teclado.keyboard?.sortedKeys?.map { it.y }?.distinct().orEmpty()
-        filas.filter { it >= 114 * dp }.minOrNull() ?: minOf(alto, (128 * dp).toInt())
+        // tumbado son solo dos filas de casillas
+        val hacenFalta = (if (tumbado) 70 else 140) * dp
+        filas.filter { it >= hacenFalta }.minOrNull() ?: minOf(alto, (hacenFalta + 10 * dp).toInt())
     }
 
     private fun muestra(cual: Pagina) {
@@ -120,7 +122,7 @@ class PanelHerramientas @JvmOverloads constructor(ctx: Context, attrs: Attribute
         val (casillas, columnas) = when (cual) {
             Pagina.PRINCIPAL, Pagina.ORDEN -> ordenadas() to if (tumbado) 6 else 4
             Pagina.TEMA -> temas() to if (tumbado) 6 else 4
-            Pagina.TAMANO -> tamanos() to 4
+            Pagina.TAMANO -> tamanos() to if (tumbado) 8 else 4
             Pagina.POSICION -> posicion() to if (tumbado) 5 else 3
             Pagina.IDIOMA -> idiomas() to if (tumbado) 4 else 3
         }
@@ -132,7 +134,7 @@ class PanelHerramientas @JvmOverloads constructor(ctx: Context, attrs: Attribute
         if (moviendo || cual == Pagina.PRINCIPAL) addView(cabecera(moviendo), LayoutParams(LayoutParams.MATCH_PARENT, (34 * dp).toInt()))
         casillas.chunked(columnas).forEach { fila ->
             val caja = LinearLayout(context).apply { orientation = HORIZONTAL; clipChildren = !moviendo }
-            fila.forEach { caja.addView(vista(it).also(vistas::add), LayoutParams(0, LayoutParams.MATCH_PARENT, 1f).apply { setMargins(borde, borde, borde, borde) }) }
+            fila.forEach { caja.addView(if (it.texto.isEmpty()) android.view.View(context) else vista(it).also(vistas::add), LayoutParams(0, LayoutParams.MATCH_PARENT, 1f).apply { setMargins(borde, borde, borde, borde) }) }
             repeat(columnas - fila.size) {
                 caja.addView(android.view.View(context), LayoutParams(0, LayoutParams.MATCH_PARENT, 1f).apply { setMargins(borde, borde, borde, borde) })
             }
@@ -337,35 +339,48 @@ class PanelHerramientas @JvmOverloads constructor(ctx: Context, attrs: Attribute
         val (clave, fabrica) = claveDeAlto()
         val teclas = prefs.getFloat(clave, fabrica)
         val letra = prefs.getFloat(Settings.PREF_FONT_SCALE, Defaults.PREF_FONT_SCALE)
+        val esquina = prefs.getFloat(Settings.PREF_HINT_FONT_SCALE, Defaults.PREF_HINT_FONT_SCALE)
         fun por(v: Float) = "${(v * 100).roundToInt()} %"
         fun pon(k: String, v: Float, min: Float, max: Float) {
             prefs.edit { putFloat(k, ((v * 20).roundToInt() / 20f).coerceIn(min, max)) }
             aplicaTamano()
         }
-        fun signo(texto: Int, g: String, k: String, v: Float) = Casilla(t(texto), grande = g, baja = true) { pon(k, v, 0.5f, 1.5f) }
+        fun signo(texto: Int, g: String, k: String, v: Float, max: Float = 1.5f) = Casilla(t(texto), grande = g, baja = true) { pon(k, v, 0.5f, max) }
         val grosor = prefs.getFloat(Settings.PREF_TK_GROSOR, Defaults.PREF_TK_GROSOR)
         val paso = Letra.pasoDeGrosor(grosor)
         fun grueso(texto: Int, g: String, n: Int) = Casilla(t(texto), grande = g, baja = true) {
             prefs.edit { putFloat(Settings.PREF_TK_GROSOR, Letra.grosorDePaso(n)) }
             aplicaTamano()
         }
-        return listOf(
-            Casilla(t(R.string.tk_volver), baja = true) { muestra(Pagina.PRINCIPAL) },
+        val volver = Casilla(t(R.string.tk_volver), baja = true) { muestra(Pagina.PRINCIPAL) }
+        val deFabrica = Casilla(t(R.string.tk_de_fabrica), baja = true) {
+            prefs.edit { remove(clave); remove(Settings.PREF_FONT_SCALE); remove(Settings.PREF_TK_GROSOR); remove(Settings.PREF_HINT_FONT_SCALE) }
+            aplicaTamano()
+        }
+        val masAjustes = Casilla(t(R.string.tk_mas_ajustes), baja = true) { ajustesEn(SettingsDestination.Appearance) }
+        val hueco = Casilla("", baja = true, alPulsar = null)
+        val teclasDe = listOf(
             signo(R.string.tk_teclas_menos, "−", clave, teclas - 0.05f),
             Casilla(t(R.string.tk_teclas) + "  " + por(teclas), baja = true, alPulsar = null),
             signo(R.string.tk_teclas_mas, "+", clave, teclas + 0.05f),
-            Casilla(t(R.string.tk_de_fabrica), baja = true) {
-                prefs.edit { remove(clave); remove(Settings.PREF_FONT_SCALE); remove(Settings.PREF_TK_GROSOR) }
-                aplicaTamano()
-            },
+        )
+        val letraDe = listOf(
             signo(R.string.tk_letra_menos, "−", Settings.PREF_FONT_SCALE, letra - 0.05f),
             Casilla(t(R.string.tk_letra) + "  " + por(letra), baja = true, alPulsar = null),
             signo(R.string.tk_letra_mas, "+", Settings.PREF_FONT_SCALE, letra + 0.05f),
-            Casilla(t(R.string.tk_mas_ajustes), baja = true) { ajustesEn(SettingsDestination.Appearance) },
+        )
+        val grosorDe = listOf(
             grueso(R.string.tk_grosor_menos, "−", paso - 1),
             Casilla(t(R.string.tk_grosor_corto) + "  " + Letra.rotuloDeGrosor(grosor), baja = true, alPulsar = null),
             grueso(R.string.tk_grosor_mas, "+", paso + 1),
         )
+        val simbolosDe = listOf(
+            signo(R.string.tk_esquina_menos, "−", Settings.PREF_HINT_FONT_SCALE, esquina - 0.05f, Letra.ESQUINA_MAX),
+            Casilla(t(R.string.tk_esquina) + "  " + por(esquina), baja = true, alPulsar = null),
+            signo(R.string.tk_esquina_mas, "+", Settings.PREF_HINT_FONT_SCALE, esquina + 0.05f, Letra.ESQUINA_MAX),
+        )
+        return if (tumbado) listOf(volver, deFabrica) + teclasDe + letraDe + masAjustes + hueco + grosorDe + simbolosDe
+            else listOf(volver) + teclasDe + deFabrica + letraDe + masAjustes + grosorDe + hueco + simbolosDe
     }
 
     private fun aplicaTamano() {

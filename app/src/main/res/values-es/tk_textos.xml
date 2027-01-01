@@ -42,6 +42,9 @@
     <string name="tk_letra_menos">Letra más pequeña</string>
     <string name="tk_letra">Letra</string>
     <string name="tk_letra_mas">Letra más grande</string>
+    <string name="tk_esquina">Símbolos</string>
+    <string name="tk_esquina_menos">Símbolos más pequeños</string>
+    <string name="tk_esquina_mas">Símbolos más grandes</string>
     <string name="tk_pos_normal">Normal</string>
     <string name="tk_pos_una_mano">Una mano</string>
     <string name="tk_pos_partido">Partido</string>

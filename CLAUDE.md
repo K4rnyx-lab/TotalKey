@@ -7,7 +7,7 @@ SM-P605 con Android 5.1.
 
 **Prueba 10** (0.10.0, versionCode 11), con `docs/listas/prueba-10.json`, en la rama `claude/nice-lamport-cr90z9`; `main` sigue en la 0.9.0. Lo cambiado:
 habituales con dos letras y con el espacio, signos detrás de una corrección, jerga (npi, hdp) que se respeta. Hecho para la 0.11.0, sin
-compilar: copia de seguridad completa, el grosor nuevo de fábrica y las palabras pegadas. La prueba 10 salió bien, a falta de dos días de WhatsApp. Lo siguiente: leer el Word con las
+compilar: copia de seguridad completa, el grosor nuevo de fábrica, las palabras pegadas y los símbolos de las esquinas más grandes. La prueba 10 salió bien, a falta de dos días de WhatsApp. Lo siguiente: leer el Word con las
 respuestas, corregir, enseñar capturas y **compilar solo cuando lo diga**.
 Los Word se leen con `python3 -I herramientas/listas/leer.py archivo.docx`.
 
@@ -23,6 +23,7 @@ Los Word se leen con `python3 -I herramientas/listas/leer.py archivo.docx`.
 - Espacio como en Gboard: al tocar una sugerencia se pone solo; si detrás viene un signo, «hola, »; igual si la palabra la ha corregido el espacio.
 - Palabras habituales: con dos letras solo las de uso diario («hola»), las raras de cada uno desde la tercera; con el espacio se ponen, menos si lo escrito ya es una palabra corriente («en»).
 - Palabras pegadas («alfinalnofuimos», «porfavor»): `Dedos.separa` las parte y el espacio las pone separadas. Lo que el modelo da por bueno, en `PEGADAS`.
+- Símbolos de las esquinas: su tamaño va aparte del de la letra, en el menú Tamaño de los cuadraditos (50 a 130 %); la letra se aparta si la tocan.
 - No escribe deslizando. Icono 4b. Firma: «Creado por KnX & Claude (Anthropic)», © 2026 KnX, con crédito a HeliBoard, OpenBoard y AOSP.
 
 ## Normas

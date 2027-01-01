@@ -437,7 +437,9 @@ public class KeyboardView extends View {
                 labelX = Math.max(0f, centerX + params.mLabelOffCenterRatio * labelCharWidth);
                 paint.setTextAlign(Align.LEFT);
             } else {
-                labelX = centerX;
+                labelX = centerX - (suelta && mShowsHints && key.getHintLabel() != null && !key.hasHintLabel() && !key.hasShiftedLetterHint()
+                        ? es.k4rnyx.totalkey.Letra.aparta(paint, label, labelBaseline, key.getHintLabel(),
+                            key.selectHintTextSize(params) * mHintFontSizeMultiplier, keyWidth, keyHeight) : 0f);
                 paint.setTextAlign(Align.CENTER);
             }
             if (key.needsAutoXScale()) {
@@ -542,7 +544,10 @@ public class KeyboardView extends View {
             final float adjustmentY = isFunctionalKeyAndRoundedStyle
                     ? hintBaseline * 0.5f
                     : params.mHintLabelVerticalAdjustment * labelCharHeight;
-            canvas.drawText(hintLabel, 0, hintLabel.length(), hintX, hintBaseline + adjustmentY, paint);
+            final boolean enLaEsquina = !isFunctionalKeyAndRoundedStyle && !key.hasHintLabel() && !key.hasShiftedLetterHint();
+            if (!enLaEsquina || !es.k4rnyx.totalkey.Letra.dibujaEsquina(canvas, paint, hintLabel, keyWidth, keyHeight)) {
+                canvas.drawText(hintLabel, 0, hintLabel.length(), hintX, hintBaseline + adjustmentY, paint);
+            }
         } else if (hintIcon != null) {
             int iconSize = (int) (key.selectHintTextSize(params) * mHintFontSizeMultiplier);
             boolean isFunctionalKeyAndRoundedStyle = mColors.getThemeStyle().equals(STYLE_ROUNDED) && (key.hasFunctionalBackground() || key.hasActionKeyBackground());

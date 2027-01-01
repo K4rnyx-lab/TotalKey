@@ -102,6 +102,12 @@ class TotalKeyTest {
     private fun textos(v: View): List<TextView> =
         if (v is ViewGroup) (0 until v.childCount).flatMap { textos(v.getChildAt(it)) } else listOfNotNull(v as? TextView)
 
+    /** Los «+» y «−», por su descripción. */
+    private fun signo(texto: Int): View {
+        fun busca(v: View): View? = if (v.contentDescription == ime.getString(texto)) v
+            else (v as? ViewGroup)?.let { g -> (0 until g.childCount).firstNotNullOfOrNull { busca(g.getChildAt(it)) } }
+        return busca(panel())!!
+    }
     private fun casilla(texto: Int) = textos(panel()).first { it.text == ime.getString(texto) }.parent as View
 
     @Config(qualifiers = MOVIL) @Test fun movilDePie() = repasa("movil-v", 3)
@@ -344,6 +350,11 @@ class TotalKeyTest {
         assertEquals("+1", Letra.rotuloDeGrosor(ime.prefs().getFloat(Settings.PREF_TK_GROSOR, 0f)))
         assertEquals(2f, ime.prefs().getFloat(Settings.PREF_TK_GROSOR, 0f))
         captura("tamano-3")
+        // los símbolos de las esquinas, también
+        (panel().getChildAt(3) as ViewGroup).getChildAt(3).performClick(); ShadowLooper.idleMainLooper()
+        assertEquals(1.05f, ime.prefs().getFloat(Settings.PREF_HINT_FONT_SCALE, 0f))
+        casilla(R.string.tk_de_fabrica).performClick(); ShadowLooper.idleMainLooper()
+        assertEquals(0f, ime.prefs().getFloat(Settings.PREF_HINT_FONT_SCALE, 0f))
         ime.prefs().edit { remove(Settings.PREF_TK_GROSOR) }
     }
 
@@ -770,6 +781,71 @@ class TotalKeyTest {
         const val TABLETA = "es-w800dp-h1280dp-xlarge-notlong-notround-port-notnight-320dpi"
         const val TABLETA_TUMBADA = "es-w1280dp-h800dp-xlarge-notlong-notround-land-notnight-320dpi"
     }
+
+    private fun esquinas(n: String) {
+        abre()
+        for (mano in listOf(false, true)) {
+            val f = Settings.getCustomFontFile(ime)
+            f.delete()
+            if (mano) System.getenv("LETRA")?.let { File(it).copyTo(f, true) } ?: break
+            for (e in listOf(.85f, 1f, 1.15f, 1.3f)) {
+                ime.prefs().edit { putFloat(Settings.PREF_HINT_FONT_SCALE, e) }
+                helium314.keyboard.keyboard.KeyboardTypeface.clearCache()
+                switcher.setThemeNeedsReload(); switcher.reloadMainKeyboard(); ShadowLooper.idleMainLooper()
+                captura("esquina-$n-${if (mano) "mano" else "normal"}-${(e * 100).toInt()}")
+            }
+            f.delete(); helium314.keyboard.keyboard.KeyboardTypeface.clearCache()
+        }
+        // en el panel: los símbolos y las letras, cada uno por su lado
+        ime.prefs().edit { remove(Settings.PREF_HINT_FONT_SCALE); remove(Settings.PREF_FONT_SCALE) }
+        switcher.setThemeNeedsReload(); switcher.reloadMainKeyboard(); ShadowLooper.idleMainLooper()
+        switcher.alternaHerramientas()
+        casilla(R.string.tk_tamano).performClick(); ShadowLooper.idleMainLooper()
+        repeat(4) { signo(R.string.tk_esquina_mas).performClick(); ShadowLooper.idleMainLooper() }
+        assertEquals(1.2f, Settings.getValues().mHintFontSizeMultiplier, .001f); assertEquals(1f, Settings.getValues().mFontSizeMultiplier, .001f)
+        captura("esquina-panel-$n")
+        signo(R.string.tk_letra_menos).performClick(); ShadowLooper.idleMainLooper()
+        assertEquals(1.2f, Settings.getValues().mHintFontSizeMultiplier, .001f); assertEquals(.95f, Settings.getValues().mFontSizeMultiplier, .001f)
+        repeat(8) { signo(R.string.tk_esquina_mas).performClick(); ShadowLooper.idleMainLooper() }
+        assertEquals(Letra.ESQUINA_MAX, Settings.getValues().mHintFontSizeMultiplier, .001f)
+        ime.prefs().edit { remove(Settings.PREF_HINT_FONT_SCALE); remove(Settings.PREF_FONT_SCALE) }
+    }
+    @Config(qualifiers = MOVIL) @Test fun esquinasMovil() = esquinas("v")
+    @Config(qualifiers = MOVIL_TUMBADO) @Test fun esquinasTumbado() = esquinas("h")
+    @Config(qualifiers = TABLETA) @Test fun esquinasTableta() = esquinas("t")
+
+    /** Recién instalado, y cada tamaño sube y baja por su cuenta con «+» y «−». */
+    private fun deFabrica(n: String) {
+        abre()
+        ime.prefs().edit { clear() }
+        System.getenv("LETRA")?.let { File(it).copyTo(Settings.getCustomFontFile(ime), true) }
+        helium314.keyboard.keyboard.KeyboardTypeface.clearCache()
+        switcher.setThemeNeedsReload(); switcher.reloadMainKeyboard(); ShadowLooper.idleMainLooper()
+        captura("fabrica-$n")
+        switcher.alternaHerramientas()
+        casilla(R.string.tk_tamano).performClick(); ShadowLooper.idleMainLooper()
+        captura("fabrica-menu-$n")
+        fun rotulos() = textos(panel()).map { it.text.toString() }.filter { t -> t.any { it.isDigit() } }
+        val antes = rotulos()
+        val botones = listOf(R.string.tk_teclas_menos to R.string.tk_teclas_mas, R.string.tk_letra_menos to R.string.tk_letra_mas,
+            R.string.tk_grosor_menos to R.string.tk_grosor_mas, R.string.tk_esquina_menos to R.string.tk_esquina_mas)
+        for ((menos, mas) in botones) {
+            signo(menos).performClick(); ShadowLooper.idleMainLooper()
+            val baja = rotulos()
+            assertEquals(1, antes.indices.count { antes[it] != baja[it] }, "$antes $baja")
+            signo(menos).performClick(); ShadowLooper.idleMainLooper()
+            assertTrue(rotulos() != baja)
+            repeat(2) { signo(mas).performClick(); ShadowLooper.idleMainLooper() }
+            assertEquals(antes, rotulos())
+        }
+        repeat(3) { for ((menos, _) in botones) { signo(menos).performClick(); ShadowLooper.idleMainLooper() } }
+        captura("fabrica-baja-$n"); println("BAJA " + rotulos())
+        casilla(R.string.tk_de_fabrica).performClick(); ShadowLooper.idleMainLooper()
+        assertEquals(antes, rotulos())
+        Settings.getCustomFontFile(ime).delete(); helium314.keyboard.keyboard.KeyboardTypeface.clearCache()
+    }
+    @Config(qualifiers = MOVIL) @Test fun deFabricaMovil() = deFabrica("v")
+    @Config(qualifiers = MOVIL_TUMBADO) @Test fun deFabricaTumbado() = deFabrica("h")
 
     /** Con el motor (MEDIR_LIB): palabras escritas sin el espacio. */
     @Test fun palabrasPegadas() {

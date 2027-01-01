@@ -8,7 +8,12 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffXfermode
+import android.graphics.Path
 import android.graphics.Rect
+import android.graphics.RectF
+import android.graphics.Region
+import android.graphics.Typeface
+import helium314.keyboard.keyboard.KeyboardTypeface
 import helium314.keyboard.keyboard.KeyboardView
 import helium314.keyboard.keyboard.PopupKeysKeyboardView
 import helium314.keyboard.keyboard.emoji.EmojiPageKeyboardView
@@ -54,6 +59,54 @@ object Letra {
         return if (sube + caja.top < alto * 0.06f) minOf(base, alto / 2f - caja.exactCenterY()) else sube
     }
     private const val NUMEROS = "0123456789"
+
+    /** El símbolo de la esquina, pegado arriba y a la derecha por su dibujo: así puede ser grande sin pisar la letra. */
+    @JvmStatic fun dibujaEsquina(c: Canvas, p: Paint, rotulo: String, ancho: Int, alto: Int): Boolean {
+        if (rotulo.codePointCount(0, rotulo.length) != 1 || isEmoji(rotulo)) return false
+        p.textAlign = Paint.Align.LEFT
+        p.textSize *= aumento(ancho, alto)
+        val sitio = esquina(p, rotulo, ancho, alto) ?: return false
+        c.drawText(rotulo, 0, rotulo.length, sitio.left - caja.left, sitio.top - caja.top, p)
+        return true
+    }
+
+    /** De fábrica, más grandes que en HeliBoard; en las teclas bajas y anchas (tumbado) sobra sitio a los lados. */
+    private fun aumento(ancho: Int, alto: Int) = ESQUINA * if (ancho > alto * 1.5f) 1.3f else 1f
+
+    /** Dónde cae el dibujo del símbolo; en [caja] quedan sus medidas. */
+    private fun esquina(p: Paint, rotulo: String, ancho: Int, alto: Int): RectF? {
+        p.getTextBounds(ALTOS, 0, ALTOS.length, caja)
+        val sube = caja.top
+        val mide = caja.height()
+        p.getTextBounds(rotulo, 0, rotulo.length, caja)
+        if (caja.isEmpty) return null
+        val margen = minOf(ancho, alto) * .07f
+        // el guion bajo caía encima de la letra
+        val y = margen - sube - if (rotulo == "_") mide * .3f else 0f
+        val x = ancho - margen - caja.right
+        return RectF(x + caja.left, y + caja.top, x + caja.right, y + caja.bottom)
+    }
+
+    /** Lo que se echa a la izquierda una letra alta («d», «f») para que no la toque el símbolo de su tecla. */
+    @JvmStatic fun aparta(p: Paint, letra: String, base: Float, rotulo: String, tamano: Float, ancho: Int, alto: Int): Float {
+        if (rotulo.codePointCount(0, rotulo.length) != 1 || isEmoji(rotulo)) return 0f
+        otra.textSize = tamano * aumento(ancho, alto)
+        otra.typeface = KeyboardTypeface.resolve(rotulo, Typeface.DEFAULT_BOLD)
+        val s = esquina(otra, rotulo, ancho, alto) ?: return 0f
+        // solo la parte de la letra que está a la altura del símbolo
+        p.getTextPath(letra, 0, letra.length, 0f, base, trazo)
+        val franja = Region(-ancho, -alto, 2 * ancho, (s.bottom + alto * .02f).toInt())
+        if (!trozo.setPath(trazo, franja)) return 0f
+        val derecha = (ancho - p.measureText(letra)) / 2f + trozo.bounds.right
+        return (derecha + ancho * .03f - s.left).coerceIn(0f, ancho * .13f)
+    }
+    private val otra = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val trazo = Path()
+    private val trozo = Region()
+    private const val ESQUINA = 1.4f
+    /** Más grandes pisan la letra. */
+    const val ESQUINA_MAX = 1.3f
+    private const val ALTOS = "&#%?"
 
     /** Cuánto engorda el trazo respecto al tamaño de la letra. */
     private const val GROSOR = .022f
