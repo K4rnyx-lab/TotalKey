@@ -3,6 +3,8 @@
 import re,struct,sys
 # palabras corrientes que se ofrecen también como sigla desde la 0.8.0
 TAMBIEN=set('AVE ONCE ERE ESO SER TIC TEA ICE ETA CHA SOS COPE TAC OPA UPA CAI SIDA LED SEO UNIR PISA'.split())
+# ni palabra ni sigla: se dejan como se escriban, «npi» o «NPI»
+JERGA=set('NPI HDP HDLGP HPTA NTP TQM TKM TQI MSJ DND XFA XFI XK XQ XA PQ PK TB TMB TBN BN NS NSE KDMS QTAL QDMS BSS BSOS BS PLS PLIS KLK ALV PTM CTM CSM KK PD PS NTC NMMS SDDS NVM TBH SMH IRL GRAX VDD FDS TLF TFNO IDK ILY IMO IMHO BTW BRB GG LMAO XDD XDDD TMI BFF'.split())
 def frases(f):
     b=open(f,'rb').read(); V,_,_,L=struct.unpack_from('<4i',b,4); of=struct.unpack_from(f'<{V+1}i',b,20); t=20+4*(V+1); u=(t+L+3)&~3
     d={}
@@ -22,7 +24,7 @@ NOMBRES=set('RENFE SEAT ALSA OPEL IVECO INTERPOL MOSSAD MUFACE KIA ICTUS LEDS PY
 # están en el diccionario en minúsculas, pero no son palabras
 SEGURAS=set('NASDAQ NYSE JPEG MPEG WWW ARN CNP ICAO OACI RFID RAID RSS LGBT IUCN COVID'.split())-{'COVID'}
 # en los chats se escriben también en minúsculas
-DE_CHAT=set('TKM TQM KLK ALV BTW AKA ASAP IMHO NPI TMI FYI BFF'.split())
+DE_CHAT=set('AKA ASAP IMHO NPI TMI FYI BFF'.split())
 CORRIENTES=sorted((w for w in D if w.isalpha()),key=lambda w:D[w][1])
 top=set(CORRIENTES[:400]); cien=set(CORRIENTES[:120])
 letras='abcdefghijklmnñopqrstuvwxyzáéíóú'
@@ -46,7 +48,7 @@ def vale(w):
     if w in ya or w in TAMBIEN: return True
     if len(w)==2 and w not in DE_DOS and w not in {'UE','EU','UN'} and set(w)&set('AEIOU'): return False
     return w in PROPIAS or not dudosa(w)
-R=sorted({w for w in S|CATEGORIAS|TAMBIEN if vale(w)}-FUERA-NOMBRES)
+R=sorted({w for w in S|CATEGORIAS|TAMBIEN if vale(w)}-FUERA-NOMBRES-JERGA)
 q=[w for w in R if dudosa(w)]
-open(sys.argv[5],'w',encoding='utf8').write(''.join(('?' if w in set(q) else '')+w+'\n' for w in R))
+open(sys.argv[5],'w',encoding='utf8').write(''.join(('?' if w in set(q) else '')+w+'\n' for w in R)+''.join('='+w+'\n' for w in sorted(JERGA)))
 print(len(R),'siglas;',len(q),'solo se ofrecen; nuevas:',len(set(R)-ya)); print('SOLAS NUEVAS',*[w for w in R if w not in ya and w not in q]); print('DUDOSAS',*q)

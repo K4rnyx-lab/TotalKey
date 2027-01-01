@@ -273,8 +273,12 @@ class Memoria(private val archivo: File?) {
             val v = u.veces
             if (v > n) { otra = n; n = v; una = u } else if (v > otra) otra = v
         }
-        return if (n >= 3 && n >= 2 * otra) una!!.mejor else null
+        // con dos letras hay que estar más seguro
+        return if (if (e.length < 3) n >= 3 && n >= 2 * otra else n >= 2 && 2 * n >= 3 * otra) una!!.mejor else null
     }
+
+    /** Ya se ha escrito así otras veces y se ha dejado, aunque no esté en el diccionario. */
+    @Synchronized fun conocida(palabra: String) = palabra.lowercase(LENGUA).let { it !in fallos && (usos[it]?.veces ?: 0) >= 2 }
 
     /** «cuñiiiaaa»: cómo se ha alargado otras veces esa misma palabra, y cuántas. */
     @Synchronized fun alargada(escrito: String): Pair<String, Int>? {

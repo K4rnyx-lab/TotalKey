@@ -813,6 +813,36 @@ class TotalKeyTest {
         escribe("\nhola cuñiiiiiiaaaaa"); mira("cuñiiiaaa" in barra(), "alargada en la barra: ${barra()}"); captura("alargada")
         escribe(" "); mira(ultima() == "cuñiiiaaa", "alargada -> ${ultima()}")
         escribe("\nhola holaaaa "); mira(ultima() == "holaaaa", "holaaaa -> ${ultima()}")
+        // la jerga se queda como se escriba
+        for (p in "npi NPI hdp HDP tmb".split(' ')) { escribe("\nbua $p "); mira(ultima() == p, "$p -> ${ultima()}") }
+        // lo que uno escribe aunque no esté en ningún sitio, también
+        repeat(2) { Memoria.de(ime).aprende(helium314.keyboard.latin.NgramContext(helium314.keyboard.latin.NgramContext.WordInfo("el")), "grdo") }
+        escribe("\nmira grdo "); mira(ultima() == "grdo", "grdo -> ${ultima()}")
+        // los signos detrás de una corrección, como detrás de una sugerencia tocada
+        fun linea() = e.text.toString().substringAfterLast('\n')
+        for ((t, bien) in listOf("mira hpla," to "mira hola, ", "mira hpla, que" to "mira hola, que", "mira hpla ," to "mira hola, ", "mira hpla , " to "mira hola, ",
+                "mira hpla ?" to "mira hola? ", "mira hpla )" to "mira hola) ", "mira hpla , que" to "mira hola, que", "mira hola ," to "mira hola ,", "mira hpla  " to "mira hola. ")) {
+            escribe("\n$t"); println("SIGNOS [$t] -> [${linea()}]")
+            if (t != "mira hpla,") mira(linea() == bien, "[$t] -> [${linea()}]")
+        }
+        escribe("\nmira gui")
+        ime.pickSuggestionManually(helium314.keyboard.latin.SuggestedWords.SuggestedWordInfo("guitarra", "", 100, helium314.keyboard.latin.SuggestedWords.SuggestedWordInfo.KIND_CORRECTION,
+            helium314.keyboard.latin.dictionary.Dictionary.DICTIONARY_USER_TYPED, 0, 0)); pasa()
+        escribe(", que"); mira(linea() == "mira guitarra, que", "tocada, coma y espacio -> [${linea()}]")
+        // las de siempre, desde dos letras: en la barra y con el espacio
+        Memoria.de(ime).borraTodo()
+        val ctx = helium314.keyboard.latin.NgramContext(helium314.keyboard.latin.NgramContext.WordInfo("el"))
+        repeat(5) { for (p in listOf("guitarrico", "ensayo", "hola", "Totalteca")) Memoria.de(ime).aprende(ctx, p) }
+        for ((t, p) in listOf("gu" to "guitarrico", "en" to "ensayo", "ho" to "hola", "to" to "Totalteca")) {
+            escribe("\nmira $t"); mira(p in barra(), "$t en la barra: ${barra()}")
+            if (t == "gu") captura("dos-letras")
+            escribe(" "); println("DOS $t -> ${ultima()}")
+            if (t == "en") mira(ultima() == "en", "en -> ${ultima()}")
+            if (t == "gu") mira(ultima() == p, "gu -> ${ultima()}")
+        }
+        escribe("\nmira guit "); mira(ultima() == "guitarrico", "guit -> ${ultima()}")
+        escribe("\nmira tot "); mira(ultima() == "Totalteca", "tot -> ${ultima()}")
+        for (p in "de la en no si es tu mi ya lo que con por".split(' ')) { escribe("\nmira $p "); mira(ultima() == p, "corta $p -> ${ultima()}") }
         ShadowInputMethodService.deVerdad = null
         assertTrue(mal.isEmpty(), mal.joinToString("\n"))
     }

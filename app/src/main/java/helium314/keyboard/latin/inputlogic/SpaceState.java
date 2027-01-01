@@ -42,6 +42,10 @@ public class SpaceState {
     // detrás de él; si se pulsa espacio, no se pone otro.
     public static final int PUESTO = 5;
 
+    // TotalKey: el espacio pulsado que ha corregido o acabado la palabra. Con los signos hace lo mismo que PUESTO; otro espacio
+    // sí se escribe, y el doble espacio sigue poniendo un punto.
+    public static final int CORREGIDA = 6;
+
     private SpaceState() {
         // This class is not publicly instantiable.
     }

@@ -95,6 +95,9 @@ public final class InputLogic {
     // TODO : make all these fields private as soon as possible.
     // Current space state of the input method. This can be any of the above constants.
     private int mSpaceState;
+    /** TotalKey: dónde queda el cursor un momento al cambiar «hola » por «hola, », y cuándo ha sido */
+    private int mPasoDelSigno = -1;
+    private long mHoraDelSigno;
     // Never null
     public SuggestedWords mSuggestedWords = SuggestedWords.getEmptyInstance();
     public Suggest mSuggest; // non-final for active gesture data gathering, revert when data gathering phase is done (end of 2026 latest)
@@ -407,6 +410,11 @@ public final class InputLogic {
         if (mConnection.isBelatedExpectedUpdate(oldSelStart, newSelStart, oldSelEnd, newSelEnd, composingSpanStart, composingSpanEnd)) {
             // return whether we expect a user-initiated explicit cursor move (i.e. not as result of other input, but e.g. space swipe)
             // note that arrow keys are not considered, because for them isBelatedExpectedUpdate returns false
+            return expectCursorMove;
+        }
+        // TotalKey: el espacio quitado antes de poner la coma; no es que se haya movido el cursor
+        if (newSelStart == newSelEnd && newSelStart == mPasoDelSigno && SystemClock.uptimeMillis() - mHoraDelSigno < 500) {
+            mPasoDelSigno = -1;
             return expectCursorMove;
         }
 
@@ -1175,11 +1183,14 @@ public final class InputLogic {
                     mConnection.getExpectedSelectionEnd(), true /* clearSuggestionStrip */);
         }
         // isComposingWord() may have changed since we stored wasComposing
+        boolean cambiada = false; // TotalKey
         if (mWordComposer.isComposingWord()) {
             if (settingsValues.mAutoCorrectEnabled && ! isInlineEmojiSearchAction()) {
                 final String separator = shouldAvoidSendingCode ? LastComposedWord.NOT_A_SEPARATOR
                         : StringUtils.newSingleCodePointString(codePoint);
+                final String tecleada = mWordComposer.getTypedWord();
                 commitCurrentAutoCorrection(settingsValues, separator, handler);
+                cambiada = !TextUtils.equals(tecleada, mLastComposedWord.mCommittedWord);
                 inputTransaction.setDidAutoCorrect();
             } else {
                 commitTyped(settingsValues, StringUtils.newSingleCodePointString(codePoint));
@@ -1215,10 +1226,12 @@ public final class InputLogic {
             inputTransaction.setRequiresUpdateSuggestions();
             StatsUtils.onDoubleSpacePeriod();
         } else if (swapWeakSpace && trySwapSwapperAndSpace(event, inputTransaction)) {
-            mSpaceState = SpaceState.PUESTO == inputTransaction.getSpaceState() ? SpaceState.PUESTO : SpaceState.SWAP_PUNCTUATION;
+            mSpaceState = SpaceState.PUESTO == inputTransaction.getSpaceState() || SpaceState.CORREGIDA == inputTransaction.getSpaceState() ? SpaceState.PUESTO : SpaceState.SWAP_PUNCTUATION;
             mSuggestionStripViewAccessor.setNeutralSuggestionStrip();
         } else if (Constants.CODE_SPACE == codePoint) {
-            if (!mSuggestedWords.isPunctuationSuggestions()) {
+            if (cambiada) {
+                mSpaceState = SpaceState.CORREGIDA;
+            } else if (!mSuggestedWords.isPunctuationSuggestions()) {
                 mSpaceState = SpaceState.WEAK;
             }
 
@@ -1545,6 +1558,8 @@ public final class InputLogic {
             return false;
         }
         mConnection.deleteTextBeforeCursor(1);
+        mPasoDelSigno = mConnection.getExpectedSelectionStart();
+        mHoraDelSigno = SystemClock.uptimeMillis();
         final String text = event.getTextToCommit() + " ";
         mConnection.commitText(text, 1);
         inputTransaction.requireShiftUpdate(InputTransaction.SHIFT_UPDATE_NOW);
@@ -1565,7 +1580,8 @@ public final class InputLogic {
             return false;
         }
 
-        if (SpaceState.PUESTO == inputTransaction.getSpaceState()) {
+        if (SpaceState.CORREGIDA == inputTransaction.getSpaceState() && Constants.CODE_ENTER == codePoint) return false;
+        if (SpaceState.PUESTO == inputTransaction.getSpaceState() || SpaceState.CORREGIDA == inputTransaction.getSpaceState()) {
             if (Constants.CODE_DOUBLE_QUOTE == codePoint) return mConnection.isInsideDoubleQuoteOrAfterDigit();
             if (Constants.CODE_SPACE == codePoint || StringUtilsKt.isEmoji(codePoint) || inputTransaction.getSettingsValues().isUsuallyPrecededBySpace(codePoint)) return false;
             if (Constants.CODE_ENTER != codePoint && inputTransaction.getSettingsValues().isUsuallyFollowedBySpace(codePoint)) return true;

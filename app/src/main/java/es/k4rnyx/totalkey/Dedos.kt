@@ -329,6 +329,7 @@ class Dedos(private val f: Frases) {
         val arreglo = memoria?.arreglo(escrito)?.takeIf { !prohibida(it.first) }
 
         // ¿hay que cambiar lo escrito?
+        val respeta = memoria?.respeta(escrito) == true || Siglas.jerga(escrito) || (f.numero(escrito) == Frases.NADA && memoria?.conocida(escrito) == true)
         var literal = 0f
         for (i in 0 until t.n) literal += t.coste[i][t.escritas[i]].let { if (t.escritas[i] >= LETRAS_DE_VERDAD) 0f else it }
         val propia = orden.firstOrNull { it.palabra.lowercase() == escrito }
@@ -346,14 +347,14 @@ class Dedos(private val f: Frases) {
         // «zaragoza», «juan»: es esa palabra, pero lleva mayúscula
         // y las siglas («dni», «onu», «tv»), aunque sean cortas; «xd» se escribe de las dos maneras
         val conMayuscula = mejor != null && (t.n >= 4 || (t.n >= 2 && escrito != "xd" && mejor.palabra.all { it.isUpperCase() })) && d.mTypedWord == escrito && mejor.palabra != escrito && mejor.palabra.lowercase() == escrito
-        val cambiaba = if (conMayuscula) memoria?.respeta(escrito) != true else mejor != null && mejor.palabra.lowercase() != escrito && (mejor.exacta || !Frases.malsonante(mejor.palabra)) &&
-            memoria?.respeta(escrito) != true && memoria?.arreglo(mejor.palabra)?.first?.lowercase() != escrito &&
+        val cambiaba = if (conMayuscula) !respeta else mejor != null && mejor.palabra.lowercase() != escrito && (mejor.exacta || !Frases.malsonante(mejor.palabra)) &&
+            !respeta && memoria?.arreglo(mejor.palabra)?.first?.lowercase() != escrito &&
             mejor.enteraBits + (if (mejor.exacta) margenTilde else if (suya) margenPalabra else margen + exigencia) < deLoEscrito
-        val cambia = if (sabido == null) cambiaba else memoria?.respeta(escrito) != true && (propia != null || cambiaba || arreglo!!.second >= 2)
+        val cambia = if (sabido == null) cambiaba else !respeta && (propia != null || cambiaba || arreglo!!.second >= 2)
         // «ens» y espacio: la palabra de siempre, si lo escrito no es nada
-        val acabada = if (sabido != null || t.n < 3 || d.mTypedWord.drop(1).any { it.isUpperCase() } || memoria?.respeta(escrito) != false) null
+        val acabada = if (sabido != null || t.n < 2 || d.mTypedWord.drop(1).any { it.isUpperCase() } || memoria == null || respeta) null
             else memoria.habitual(ctx, escrito)?.let { opciones[it] }?.takeIf { h -> !prohibida(h.palabra) && (propia == null || h.bits + 8 < propia.enteraBits) &&
-                (!cambiaba || mejor === propia || (!mejor!!.exacta && h.bits < mejor.enteraBits + 6)) }
+                (!cambiaba || mejor === propia || (!mejor!!.exacta && h.bits < mejor.enteraBits + (if (propia == null && t.n >= 3) 14 else 6))) }
         val elegida = acabada ?: if (cambia) sabido ?: mejor else null
         lista.clear()
         lista.addAll(aparte)
@@ -368,6 +369,15 @@ class Dedos(private val f: Frases) {
         if (memoria != null) for (s in lista.sortedByDescending { it.mScore }.take(3)) memoria.enMayusculas(s.mWord)?.let { m ->
             if (lista.none { it.mWord == m }) lista.add(SuggestedWordInfo(m, s.mPrevWordsContext, s.mScore - 1, SuggestedWordInfo.KIND_CORRECTION,
                 s.mSourceDict, SuggestedWordInfo.NOT_AN_INDEX, NO_CAMBIA))
+        }
+        // la palabra de siempre, desde la segunda letra y siempre a la vista
+        if (memoria != null && t.n >= 2 && elegida == null) memoria.habitual(ctx, escrito)?.takeIf { !prohibida(it) }?.let { h ->
+            val puntos = lista.filter { it.mWord != h && it.mWord.lowercase() != escrito }.map { it.mScore }.sortedDescending()
+            val s = lista.firstOrNull { it.mWord == h }
+            if (puntos.isNotEmpty() && (s == null || s.mScore <= puntos[0])) {
+                lista.remove(s)
+                lista.add(SuggestedWordInfo(h, "", puntos[0] + 1, SuggestedWordInfo.KIND_COMPLETION, dic, SuggestedWordInfo.NOT_AN_INDEX, NO_CAMBIA))
+            }
         }
         return true
     }

@@ -198,7 +198,7 @@ class Frases(private val b: ByteBuffer) {
                 SuggestedWordInfo.KIND_CORRECTION, dic, SuggestedWordInfo.NOT_AN_INDEX, Dedos.NO_CAMBIA))
         }
         val sigla = escrito.uppercase(LENGUA)
-        val sola = Siglas.sola(sigla)
+        val sola = Siglas.sola(sigla) ?: if (sigla.length > 2 && Siglas.jerga(sigla)) false else null
         if (sola != null && !prohibida(sigla)) pon(sigla, sola && !respeta)
         memoria?.alargada(escrito)?.let { (p, veces) ->
             val mia = if (escrito[0].isUpperCase()) p.replaceFirstChar { it.uppercase(LENGUA) } else p
@@ -352,6 +352,7 @@ class Frases(private val b: ByteBuffer) {
         /** Si una palabra que existe ha de cambiarse por la primera propuesta. Nulo: no hay frases y decide HeliBoard. */
         @JvmStatic fun cambia(lengua: Locale, texto: String, escrita: SuggestedWordInfo?, propuesta: SuggestedWordInfo?): Boolean? {
             if (cargado == null || lengua.language != "es") return null
+            if (Siglas.jerga(texto)) return false
             if (texto.isNotEmpty() && propuesta?.isKindOf(SuggestedWordInfo.KIND_WHITELIST) == true && Risas.alargada(texto) && Risas.de(texto) == null) return true
             if (texto.isEmpty() || aposta(texto) || Risas.de(texto) == texto.lowercase()) return false
             if (propuesta == null) return false
