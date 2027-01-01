@@ -268,7 +268,10 @@ class Dedos(private val f: Frases) {
         val plegado = pliega(escrito)
         val del = f.delante(ctx)
         val opciones = HashMap<String, Opcion>()
+        // con una o dos letras, solo lo corriente («hola», «gracias»): lo raro de cada uno, desde la tercera
+        fun aMano(p: String) = t.n > 2 || p.length <= t.n + 1 || f.numero(p.lowercase()).let { it != Frases.NADA && f.suelta(it) <= CORRIENTE }
         fun mete(p: String, entera: Float, empezada: Float, rareza: Float, origen: SuggestedWordInfo?) {
+            if (!aMano(p)) return
             val r = peso * rareza
             val bits = min(entera, empezada) + r
             val exacta = pliega(p.lowercase()) == plegado
@@ -320,7 +323,7 @@ class Dedos(private val f: Frases) {
             }
             mete(s.mWord, entera, empezada, r, s)
         }
-        for (m in memoria?.let { m -> m.previstas(ctx, escrito).take(3).map { it.palabra } + listOfNotNull(if (t.n < 2) null else m.habitual(ctx, escrito)) }.orEmpty().distinct()) {
+        for (m in memoria?.let { m -> m.previstas(ctx, escrito).take(3).map { it.palabra } + listOfNotNull(if (t.n < 2) null else m.habitual(ctx, escrito, ::aMano)) }.orEmpty().distinct()) {
             val (entera, empezada) = cuesta(m, t)
             mete(m, entera, empezada, (memoria?.rareza(ctx, m) ?: DE_OTROS) / 12f, null)
         }
@@ -353,7 +356,7 @@ class Dedos(private val f: Frases) {
         val cambia = if (sabido == null) cambiaba else !respeta && (propia != null || cambiaba || arreglo!!.second >= 2)
         // «ens» y espacio: la palabra de siempre, si lo escrito no es nada
         val acabada = if (sabido != null || t.n < 2 || d.mTypedWord.drop(1).any { it.isUpperCase() } || memoria == null || respeta) null
-            else memoria.habitual(ctx, escrito)?.let { opciones[it] }?.takeIf { h -> !prohibida(h.palabra) && (propia == null || h.bits + 8 < propia.enteraBits) &&
+            else memoria.habitual(ctx, escrito, ::aMano)?.let { opciones[it] }?.takeIf { h -> !prohibida(h.palabra) && (propia == null || h.bits + 8 < propia.enteraBits) &&
                 (!cambiaba || mejor === propia || (!mejor!!.exacta && h.bits < mejor.enteraBits + (if (propia == null && t.n >= 3) 14 else 6))) }
         val elegida = acabada ?: if (cambia) sabido ?: mejor else null
         lista.clear()
@@ -371,7 +374,7 @@ class Dedos(private val f: Frases) {
                 s.mSourceDict, SuggestedWordInfo.NOT_AN_INDEX, NO_CAMBIA))
         }
         // la palabra de siempre, desde la segunda letra y siempre a la vista
-        if (memoria != null && t.n >= 2 && elegida == null) memoria.habitual(ctx, escrito)?.takeIf { !prohibida(it) }?.let { h ->
+        if (memoria != null && t.n >= 2 && elegida == null) memoria.habitual(ctx, escrito, ::aMano)?.takeIf { !prohibida(it) }?.let { h ->
             val puntos = lista.filter { it.mWord != h && it.mWord.lowercase() != escrito }.map { it.mScore }.sortedDescending()
             val s = lista.firstOrNull { it.mWord == h }
             if (puntos.isNotEmpty() && (s == null || s.mScore <= puntos[0])) {
@@ -406,6 +409,8 @@ class Dedos(private val f: Frases) {
         private const val ANCHO_DEL_HAZ = 160
         private const val MARGEN_DEL_HAZ = 24f
         private const val GUIA = .8f
+        /** Rareza suelta de las palabras de uso diario: llega a «finde» y a «WhatsApp», no a «gramática». */
+        private const val CORRIENTE = 204
         private const val LN2 = .6931472f
 
         private const val ANCHA = .75f

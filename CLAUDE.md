@@ -19,7 +19,7 @@ Los Word se leen con `python3 -I herramientas/listas/leer.py archivo.docx`.
 - Al dejar pulsada una tecla, primero el símbolo de la esquina y luego lo más usado en el idioma puesto.
 - Grosor de la letra: 0 de fábrica, de -5 a +5. Las siglas se ponen solas en mayúsculas.
 - Espacio como en Gboard: al tocar una sugerencia se pone solo; si detrás viene un signo, «hola, »; igual si la palabra la ha corregido el espacio.
-- Palabras habituales: desde dos letras en la barra y con el espacio se ponen, menos si lo escrito ya es una palabra corriente («en»).
+- Palabras habituales: con dos letras solo las de uso diario («hola»), las raras de cada uno desde la tercera; con el espacio se ponen, menos si lo escrito ya es una palabra corriente («en»).
 - No escribe deslizando. Icono 4b. Firma: «Creado por KnX & Claude (Anthropic)», © 2026 KnX, con crédito a HeliBoard, OpenBoard y AOSP.
 
 ## Normas

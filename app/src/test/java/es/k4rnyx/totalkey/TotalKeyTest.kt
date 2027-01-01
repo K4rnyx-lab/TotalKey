@@ -829,17 +829,16 @@ class TotalKeyTest {
         ime.pickSuggestionManually(helium314.keyboard.latin.SuggestedWords.SuggestedWordInfo("guitarra", "", 100, helium314.keyboard.latin.SuggestedWords.SuggestedWordInfo.KIND_CORRECTION,
             helium314.keyboard.latin.dictionary.Dictionary.DICTIONARY_USER_TYPED, 0, 0)); pasa()
         escribe(", que"); mira(linea() == "mira guitarra, que", "tocada, coma y espacio -> [${linea()}]")
-        // las de siempre, desde dos letras: en la barra y con el espacio
+        // con dos letras, las de uso diario; las raras de cada uno, desde la tercera
         Memoria.de(ime).borraTodo()
         val ctx = helium314.keyboard.latin.NgramContext(helium314.keyboard.latin.NgramContext.WordInfo("el"))
-        repeat(5) { for (p in listOf("guitarrico", "ensayo", "hola", "Totalteca")) Memoria.de(ime).aprende(ctx, p) }
-        for ((t, p) in listOf("gu" to "guitarrico", "en" to "ensayo", "ho" to "hola", "to" to "Totalteca")) {
-            escribe("\nmira $t"); mira(p in barra(), "$t en la barra: ${barra()}")
-            if (t == "gu") captura("dos-letras")
-            escribe(" "); println("DOS $t -> ${ultima()}")
-            if (t == "en") mira(ultima() == "en", "en -> ${ultima()}")
-            if (t == "gu") mira(ultima() == p, "gu -> ${ultima()}")
+        repeat(5) { for (p in listOf("guitarrico", "Totalteca", "ensayo", "hola", "gracias", "bueno")) Memoria.de(ime).aprende(ctx, p) }
+        for ((t, p) in listOf("ho" to "hola", "gr" to "gracias", "bu" to "bueno", "en" to "ensayo")) {
+            escribe("\nmira $t"); mira(p in barra(), "$t en la barra: ${barra()}"); if (t == "gr") captura("dos-letras")
+            escribe(" "); mira(ultima() == if (t == "en") "en" else p, "$t -> ${ultima()}")
         }
+        for (t in listOf("mira gu", "el gu", "mira to")) { escribe("\n$t"); mira(barra().none { it == "guitarrico" || it == "Totalteca" }, "$t en la barra: ${barra()}"); escribe(" ") }
+        escribe("\nmira gui"); mira("guitarrico" in barra(), "gui en la barra: ${barra()}"); captura("tres-letras"); escribe(" ")
         escribe("\nmira guit "); mira(ultima() == "guitarrico", "guit -> ${ultima()}")
         escribe("\nmira tot "); mira(ultima() == "Totalteca", "tot -> ${ultima()}")
         for (p in "de la en no si es tu mi ya lo que con por".split(' ')) { escribe("\nmira $p "); mira(ultima() == p, "corta $p -> ${ultima()}") }

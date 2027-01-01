@@ -263,13 +263,13 @@ class Memoria(private val archivo: File?) {
     }
 
     /** La palabra de siempre que empieza por [empieza], si no hay otra que se le acerque. */
-    @Synchronized fun habitual(ctx: NgramContext, empieza: String): String? {
+    @Synchronized fun habitual(ctx: NgramContext, empieza: String, vale: (String) -> Boolean = { true }): String? {
         val e = pliega(empieza)
         if ((usos[empieza.lowercase(LENGUA)]?.veces ?: 0) >= 2) return null // también se escribe así, tal cual
-        previstas(ctx, empieza).firstOrNull()?.takeIf { it.dos && it.veces >= 2 }?.let { return it.palabra }
+        previstas(ctx, empieza).firstOrNull { vale(it.palabra) }?.takeIf { it.dos && it.veces >= 2 }?.let { return it.palabra }
         var una: Uso? = null
         var n = 0; var otra = 0
-        for ((p, u) in usos) if (u.plegada.length > e.length && u.plegada.startsWith(e) && p !in fallos) {
+        for ((p, u) in usos) if (u.plegada.length > e.length && u.plegada.startsWith(e) && p !in fallos && vale(p)) {
             val v = u.veces
             if (v > n) { otra = n; n = v; una = u } else if (v > otra) otra = v
         }
