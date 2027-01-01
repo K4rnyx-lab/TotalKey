@@ -6,13 +6,14 @@ SM-P605 con Android 5.1.
 ## Estado (1/1/2027)
 
 **Prueba 12** (0.12.0, versionCode 13), con `docs/listas/prueba-12.json`, en la rama `claude/nice-lamport-cr90z9`; `main` sigue en la 0.9.0. Lo cambiado: la tecla de
-aceptar. La prueba 11 salió bien. Falta un día o dos de uso diario. Enseñar capturas y **compilar solo cuando lo diga**. Cuando todo esté bien: unir a `main` y
+aceptar. Las pruebas 11 y 12 salieron bien. Falta un día o dos de uso diario. Enseñar capturas y **compilar solo cuando lo diga**. Cuando todo esté bien: unir a `main` y
 publicar la 1.0 en Releases con un flujo de GitHub como el de TotalTeca Android, con la misma llave, guiando paso a paso.
 Los Word se leen con `python3 -I herramientas/listas/leer.py archivo.docx`.
 
 ## Apuntado
 
-- Publicar la 1.0 con un **manual en PDF** (pedido el 1/1/2027), con capturas, en castellano.
+- Publicar la 1.0 con el **manual en PDF**: `docs/manual/manual.html`, con las capturas de las pruebas en `img/`; se hace con
+  `NODE_PATH=$(npm root -g) node docs/manual/haz.js TotalKey-manual.pdf`. Falta su visto bueno.
 
 ## Decidido
 

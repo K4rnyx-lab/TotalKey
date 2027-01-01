@@ -1,0 +1,87 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>TotalKey: manual</title><style>
+@page{size:A4;margin:17mm 17mm 18mm}
+*{box-sizing:border-box}body{font:10.5pt/1.5 Inter,"Noto Sans",sans-serif;color:#2a2230;margin:0}
+h1,h2,h3{color:#9a2560;line-height:1.2;break-after:avoid}h2{font-size:18pt;margin:0 0 4mm;border-bottom:.6mm solid #f4c1d7;padding-bottom:2mm}
+h3{font-size:12.5pt;margin:6mm 0 1.5mm}p{margin:0 0 2.5mm}ol,ul{margin:0 0 3mm;padding-left:6mm}li{margin-bottom:1mm}
+section{break-before:page}section.sigue{break-before:auto;margin-top:11mm}a{color:#9a2560}img{display:block;border-radius:2.5mm;max-width:100%}
+.dos{display:grid;grid-template-columns:78mm 1fr;gap:7mm;align-items:start;break-inside:avoid;margin:3mm 0}.dos h3:first-child{margin-top:0}
+.tira{width:128mm;margin:2mm 0 1mm}.caso{break-inside:avoid;margin-bottom:4mm}
+.ojo{background:#fcedf4;border-left:1.2mm solid #e04f8e;border-radius:1.5mm;padding:2.5mm 4mm;margin:3mm 0;break-inside:avoid}.ojo p:last-child{margin:0}
+table{border-collapse:collapse;width:100%;margin:2mm 0 4mm;break-inside:avoid}td,th{border-bottom:.2mm solid #ecc8d9;padding:1.8mm 2.5mm;text-align:left;vertical-align:top}th{color:#9a2560;background:#fcedf4}td:first-child{font-weight:600;width:42mm}
+.portada{text-align:center;padding-top:10mm;height:235mm}.portada svg{width:46mm}.portada h1{font-size:38pt;margin:6mm 0 1mm}.portada .sub{font-size:14pt;color:#6d5a68;margin-bottom:10mm}.portada img{width:118mm;margin:0 auto 10mm}
+.indice{columns:2;text-align:left;width:150mm;margin:0 auto 9mm;padding:0;list-style:none}.indice a{color:#2a2230;text-decoration:none}.firma{color:#6d5a68;font-size:9.5pt}
+</style></head><body>
+<div class="portada">@ICONO@<h1>TotalKey</h1><div class="sub">Manual · versión 1.0</div><img src="img/teclado.png" alt="">
+<ul class="indice"><li><a href="#c1">1. Instalar y activar</a></li><li><a href="#c2">2. El teclado</a></li><li><a href="#c3">3. Sugerencias y correcciones</a></li><li><a href="#c4">4. Aceptar, buscar y enviar</a></li><li><a href="#c5">5. Herramientas</a></li><li><a href="#c6">6. Copiar, pegar y traducir</a></li><li><a href="#c7">7. Teclas de PC</a></li><li><a href="#c8">8. Copia de seguridad</a></li><li><a href="#c9">9. Si algo no va</a></li><li><a href="#c10">10. Privacidad y créditos</a></li></ul>
+<div class="firma">Creado por KnX &amp; Claude (Anthropic) · © 2026 KnX</div></div>
+
+<section id="c1"><h2>1. Instalar y activar</h2>
+<p>TotalKey funciona en móviles y tabletas con Android 5.0 o posterior.</p>
+<h3>Instalar</h3><ol><li>Descarga el archivo <b>.apk</b> de la página de TotalKey en GitHub, en el apartado <b>Releases</b>.</li><li>Ábrelo desde las descargas.</li><li>Si Android avisa de que no permite instalar aplicaciones de ese origen, entra en los ajustes que te ofrece y permítelo.</li><li>Pulsa <b>Instalar</b>.</li></ol>
+<h3>Activar</h3><ol><li>Abre <b>TotalKey</b> y pulsa <b>Empezar</b>.</li><li>Pulsa <b>Habilitar en Ajustes</b> y activa TotalKey en la lista. Android enseña un aviso que sale con cualquier teclado: acéptalo.</li><li>Vuelve a TotalKey y pulsa <b>Cambiar métodos de entrada</b>. Elige TotalKey.</li></ol>
+<div class="ojo"><p><b>Ese aviso de Android</b> dice que un teclado podría recoger lo que escribes. TotalKey no tiene permiso de Internet, así que no puede enviarlo a ningún sitio.</p></div>
+<h3>Actualizar</h3><p>Instala la versión nueva encima, sin desinstalar la que tienes. Se conservan tus ajustes y tus palabras. Si desinstalas, se pierden; haz antes una <a href="#c8">copia de seguridad</a>.</p></section>
+
+<section id="c2"><h2>2. El teclado</h2>
+<div class="dos"><img src="img/teclado.png" alt=""><div><h3>La barra de arriba</h3><p>De izquierda a derecha:</p><ul><li><b>Cuadraditos:</b> abren las herramientas.</li><li><b>Ajustes, Portapapeles y Dictar:</b> están a mano hasta que escribes. Al escribir, su sitio lo ocupan las sugerencias.</li><li><b>PC:</b> enseña las teclas de ordenador.</li><li><b>Teclado con flecha:</b> esconde el teclado.</li></ul></div></div>
+<h3>Símbolos sin cambiar de teclado</h3><p>Cada letra lleva un símbolo en la esquina. <b>Deja pulsada la tecla</b> y suelta: sale el símbolo. Si deslizas el dedo por los que aparecen, puedes escoger otros, como las letras con tilde.</p>
+<h3>Otros gestos</h3><table><tr><th>Gesto</th><th>Qué hace</th></tr>
+<tr><td>Deslizar por el espacio</td><td>Mueve el cursor por el texto.</td></tr><tr><td>Dos espacios seguidos</td><td>Ponen punto y espacio.</td></tr><tr><td>Dejar pulsada la coma</td><td>Abre los emoticonos; deslizando, el portapapeles y otros accesos.</td></tr><tr><td>Dos toques en ⇧</td><td>Mayúsculas fijas. Con otro toque se quitan.</td></tr><tr><td>Deslizar desde ⌫ a la izquierda</td><td>Selecciona lo escrito; al soltar se borra.</td></tr><tr><td>Dejar pulsada ⌫</td><td>Borra seguido y ofrece <b>Borrar todo</b>.</td></tr></table>
+<div class="caso"><img class="tira" src="img/borrar-todo.png" alt=""><img class="tira" src="img/deshacer.png" alt=""><p>Si tocas <b>Borrar todo</b>, aparece <b>Deshacer</b> por si te has equivocado.</p></div>
+</section>
+
+<section id="c3"><h2>3. Sugerencias y correcciones</h2>
+<p>Mientras escribes salen hasta tres palabras en la barra. Toca una para ponerla; el espacio se pone solo. Si la del centro está <b>en color</b>, es la que pondrá el teclado cuando pulses espacio.</p>
+<div class="caso"><h3>Palabras habituales</h3><img class="tira" src="img/habitual.png" alt=""><p>Con dos letras ya te ofrece las de uso diario. Las que solo usas tú, como motes o nombres, salen desde la tercera letra cuando las has escrito unas cuantas veces.</p></div>
+<div class="caso"><h3>Palabras pegadas</h3><img class="tira" src="img/pegada.png" alt=""><p>Si escribes <b>alfinalnofuimos</b>, al pulsar espacio queda «al final no fuimos».</p></div>
+<h3>Siglas y jerga</h3><p>Las siglas conocidas se ponen solas en mayúsculas. La jerga corriente, como <b>npi</b>, se queda como la escribes.</p>
+<h3>Si corrige algo que no querías</h3><ol><li>Borra la palabra y escríbela otra vez: TotalKey aprende y la próxima vez la respeta.</li><li>También puedes tocar lo que has escrito en la barra, a la izquierda, antes de pulsar espacio.</li></ol>
+<h3>Si te ofrece una palabra que no quieres ver</h3><ol><li>Deja pulsada la palabra en la barra hasta que salga una papelera.</li><li>Toca la papelera.</li></ol>
+<div class="ojo"><p>TotalKey mejora con el uso: los primeros días aún no conoce tus palabras.</p></div></section>
+
+<section id="c4"><h2>4. Aceptar, buscar y enviar</h2>
+<p>La tecla azul de abajo a la derecha cambia según dónde escribas.</p>
+<div class="caso"><h3>Buscadores</h3><img class="tira" src="img/lupa.png" alt=""><p>Sale una <b>lupa</b>. Púlsala para buscar.</p></div>
+<div class="caso"><h3>Casillas de datos</h3><img class="tira" src="img/flecha.png" alt=""><p>Sale una <b>flecha</b> o un ✓ para aceptar o pasar a la casilla siguiente.</p></div>
+<div class="caso"><h3>Mensajes y notas</h3><img class="tira" src="img/intro.png" alt=""><p>Sale <b>↵</b>, que baja de línea. Para enviar, usa el botón de la aplicación.</p></div>
+<div class="dos"><img src="img/avion.png" alt=""><div><h3>Dejarla pulsada</h3><p>Aparecen unos accesos rápidos. Desliza el dedo hasta uno y suelta:</p><ul><li><b>Portapapeles</b>, justo encima.</li><li><b>Carita</b>, para los emoticonos.</li><li><b>Avión</b>, para enviar. Solo sale en las aplicaciones que TotalKey no conoce como de mensajes con botón propio.</li></ul><p>Para cerrarlos sin hacer nada, suelta el dedo lejos de ellos.</p></div></div>
+<div class="ojo"><p>Alguna aplicación puede no hacer caso a esta tecla. En ese caso, usa su propio botón.</p></div></section>
+
+<section id="c5"><h2>5. Herramientas</h2>
+<div class="dos"><img src="img/herramientas.png" alt=""><div><p>Toca los <b>cuadraditos</b> para abrirlas y la <b>X</b> para volver a las teclas.</p><p>Con el <b>lápiz</b> cambias el orden: arrastra las casillas y toca <b>Hecho</b>.</p></div></div>
+<table><tr><th>Herramienta</th><th>Para qué sirve</th></tr><tr><td>Copiar y mover</td><td>Mover el cursor, seleccionar, copiar, cortar y pegar con botones.</td></tr><tr><td>Deshacer y Rehacer</td><td>Ir hacia atrás y hacia delante en los cambios del texto.</td></tr><tr><td>Dictar</td><td>Escribir hablando, con el dictado por voz que tenga instalado el aparato.</td></tr><tr><td>Diccionario</td><td>Añadir, cambiar o quitar tus propias palabras.</td></tr><tr><td>Idioma</td><td>Cambiar de idioma o añadir otros.</td></tr></table>
+<div class="dos"><img src="img/tamano.png" alt=""><div><h3>Tamaño</h3><p>Cuatro medidas que se ajustan por separado con <b>−</b> y <b>+</b>:</p><ul><li><b>Teclas:</b> su altura.</li><li><b>Letra:</b> su tamaño.</li><li><b>Grosor:</b> de −5 a +5.</li><li><b>Símbolos:</b> los de las esquinas, hasta el 130 %.</li></ul><p><b>De fábrica</b> lo deja todo como al principio.</p></div></div>
+<div class="dos"><img src="img/temas.png" alt=""><div><h3>Tema</h3><p>Cambia los colores al momento. En <b>Foto y más</b> puedes poner una imagen tuya de fondo.</p></div></div>
+<div class="dos"><img src="img/posicion.png" alt=""><div><h3>Una mano, partido, flotante</h3><ul><li><b>Una mano:</b> junta las teclas a un lado.</li><li><b>Partido:</b> las separa en dos mitades, cómodo en tabletas.</li><li><b>Flotante:</b> lo deja suelto para moverlo por la pantalla.</li></ul></div></div><div class="caso"><p>Partido, en una tableta:</p><img class="tira" src="img/partido.png" alt=""></div><div class="caso"><p>Con el móvil tumbado, las teclas son más bajas para dejar sitio a la aplicación:</p><img class="tira" src="img/tumbado.png" alt=""></div></section>
+
+<section id="c6"><h2>6. Copiar, pegar y traducir</h2>
+<div class="caso"><h3>Lo último que has copiado</h3><img class="tira" src="img/copiado.png" alt=""><p>Sale en la barra hasta que escribes. Tócalo para pegarlo o pulsa la <b>×</b> para quitarlo.</p></div>
+<div class="dos"><img src="img/fijados.png" alt=""><div><h3>Portapapeles</h3><ul><li><b>Toca</b> un texto para escribirlo.</li><li><b>Déjalo pulsado</b> para fijarlo.</li><li>Con el <b>lápiz</b> eliges varios para fijarlos o borrarlos a la vez. Antes de borrar, pregunta.</li><li>El <b>interruptor</b> de arriba apaga el portapapeles: lo que copies ya no se guarda.</li></ul></div></div>
+<div class="ojo"><p>Lo copiado se borra solo al cabo de una hora. <b>Fija</b> lo que quieras conservar.</p></div>
+<div class="caso"><h3>Traducir</h3><img class="tira" src="img/traducir.png" alt=""><ol><li>Selecciona un texto que estés escribiendo.</li><li>Toca el icono de <b>Traducir</b>, que aparece en la barra. Se abre el Traductor de Google con ese texto o, si no lo tienes, el navegador.</li><li>Copia allí la traducción y vuelve: se pone en lugar de lo que habías seleccionado.</li></ol><p>El traductor es otra aplicación: ese texto sí se lo das a Google.</p></div></section>
+
+<section id="c7"><h2>7. Teclas de PC</h2>
+<div class="dos"><img src="img/ctrl.png" alt=""><div><p>Toca <b>PC</b> para enseñarlas y otra vez para esconderlas.</p><ul><li><b>Ctrl</b> y <b>Alt</b> se quedan enganchadas hasta la tecla siguiente: toca <b>Ctrl</b> y después <b>c</b> para copiar.</li><li><b>⇧</b> con las flechas selecciona texto.</li></ul></div></div>
+<table><tr><th>Teclas</th><th>Qué hacen</th></tr><tr><td>Ctrl + c, x, v</td><td>Copiar, cortar y pegar</td></tr><tr><td>Ctrl + a</td><td>Seleccionar todo</td></tr><tr><td>Ctrl + z</td><td>Deshacer</td></tr><tr><td>Inicio y Fin</td><td>Ir al principio o al final de la línea</td></tr><tr><td>Supr</td><td>Borrar lo que hay detrás del cursor</td></tr><tr><td>F1 a F12, Esc, Insert</td><td>Sobre todo para escritorio remoto, terminales y programas de ordenador</td></tr></table>
+<div class="ojo"><p>Cada aplicación decide qué teclas de ordenador entiende. En algunas, varias de ellas no harán nada.</p></div>
+</section>
+
+<section id="c8"><h2>8. Copia de seguridad</h2><p>Guarda en un archivo tus ajustes y todo lo que el teclado ha aprendido de ti. Sirve para cambiar de aparato o antes de desinstalar.</p>
+<h3>Guardar</h3><ol><li>Abre <b>Ajustes</b> de TotalKey y entra en <b>Avanzado</b>.</li><li>Pulsa <b>Copia de seguridad y restauración</b>.</li><li>Pulsa <b>Copia de seguridad</b> y elige dónde guardar el archivo.</li></ol>
+<h3>Recuperar</h3><ol><li>Lleva el archivo al otro aparato, si hace falta.</li><li>Entra en el mismo sitio y pulsa <b>Restaurar</b>.</li><li>Elige el archivo.</li></ol>
+<div class="ojo"><p>Al restaurar se cambia lo que hay en el teclado por lo que hay en la copia. El archivo lleva palabras tuyas: guárdalo en un sitio de confianza.</p></div></section>
+
+<section id="c9" class="sigue"><h2>9. Si algo no va</h2><table><tr><th>Qué pasa</th><th>Qué hacer</th></tr>
+<tr><td>Sale otro teclado</td><td>Abre los ajustes de Android, busca «teclado» y elige TotalKey como teclado predeterminado. En las contraseñas, algunos móviles ponen siempre el suyo.</td></tr>
+<tr><td>No deja instalar la actualización</td><td>Comprueba que la has descargado de la página de TotalKey. Si desinstalas la anterior, haz antes una copia de seguridad.</td></tr>
+<tr><td>Dictar no funciona</td><td>El aparato necesita un dictado por voz instalado, como el de Google.</td></tr>
+<tr><td>No sale Traducir</td><td>Solo aparece con un texto seleccionado.</td></tr>
+<tr><td>No sale la lupa o enviar</td><td>Depende de la aplicación. Usa su propio botón.</td></tr>
+<tr><td>Algo se ve raro</td><td>En los cuadraditos, entra en <b>Tamaño</b> y pulsa <b>De fábrica</b>.</td></tr></table>
+</section>
+
+<section id="c10"><h2>10. Privacidad y créditos</h2>
+<h3>Privacidad</h3><ul><li>TotalKey <b>no tiene permiso de Internet</b>. Lo que escribes y lo que aprende se queda en tu aparato.</li><li>Dictar y traducir lo hacen otras aplicaciones, con sus propias condiciones.</li></ul>
+<h3>Créditos</h3><p><b>Creado por KnX &amp; Claude (Anthropic).</b> © 2026 KnX.</p><p>TotalKey es una versión modificada de HeliBoard 4.2, que viene de OpenBoard y del teclado de Android (AOSP). Gracias a Helium314 y a quienes colaboran en esos proyectos, y a quienes comparten los textos con los que se ha hecho el diccionario; están todos en la página de TotalKey.</p>
+<p>Programa libre con licencia GNU GPL, versión 3. El código está en <b>github.com/k4rnyx-lab/TotalKey</b>.</p></section>
+</body></html>
