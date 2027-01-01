@@ -668,13 +668,13 @@ class TotalKeyTest {
         assertEquals("go_key", intro(sitio(texto, libre), "flecha").iconName)
         val m = intro(sitio(varias, sin), "mensaje")
         assertEquals("enter_key", m.iconName)
-        assertEquals(KeyCode.ENVIAR, m.popupKeys!!.first().mCode); assertEquals("send_key", m.popupKeys!!.first().mIconName)
+        assertEquals(KeyCode.ENVIAR, m.popupKeys!!.last().mCode); assertEquals("send_key", m.popupKeys!!.last().mIconName)
         val w = intro(sitio(varias, sin, "com.whatsapp"), "whatsapp")
         assertTrue(w.popupKeys!!.none { it.mCode == KeyCode.ENVIAR })
     }
 
-    /** Con el dedo: tocar Intro baja de línea; dejarlo pulsado y soltar, envía. */
-    @Test fun dejarPulsadoIntroEnvia() {
+    /** Con el dedo: tocar Intro baja de línea; dejarlo pulsado e ir hasta el avión, a la izquierda, envía; soltar sin moverse, no. */
+    private fun dejaPulsadoIntro(n: String) {
         abre()
         val e = campo("Hola", 4)
         val llegado = ArrayList<Int>()
@@ -685,11 +685,21 @@ class TotalKeyTest {
         toca('\n'.code); pasa();
         assertEquals("Hola\n", e.text.toString()); assertTrue(llegado.isEmpty())
         val v = switcher.mainKeyboardView
-        reloj += 400
-        val k = intro(); val x = k.x + k.width / 2f; val y = k.y + k.height / 2f
-        v.onTouchEvent(MotionEvent.obtain(reloj, reloj, MotionEvent.ACTION_DOWN, x, y, 0))
-        ShadowLooper.idleMainLooper(900, java.util.concurrent.TimeUnit.MILLISECONDS)
-        assertTrue(v.isShowingPopupKeysPanel)
+        fun pulsa(): Pair<Float, Float> {
+            reloj += 4000
+            val k = intro(); val x = k.x + k.width / 2f; val y = k.y + k.height / 2f
+            v.onTouchEvent(MotionEvent.obtain(reloj, reloj, MotionEvent.ACTION_DOWN, x, y, 0))
+            ShadowLooper.idleMainLooper(900, java.util.concurrent.TimeUnit.MILLISECONDS)
+            assertTrue(v.isShowingPopupKeysPanel)
+            return x to y
+        }
+        fun mueve(que: Int, x: Float, y: Float, t: Long) = v.onTouchEvent(MotionEvent.obtain(reloj, reloj + t, que, x, y, 0))
+        val (x, y) = pulsa()
+        val placa = v.javaClass.getDeclaredField("mPopupKeysPanel").apply { isAccessible = true }.get(v) as helium314.keyboard.keyboard.PopupKeysKeyboardView
+        val teclas = placa.keyboard!!.sortedKeys
+        val avion = teclas.first { it.code == KeyCode.ENVIAR }
+        assertEquals(teclas.minOf { it.x }, avion.x)
+        val aQue = teclas.first { it === teclas.maxBy { k -> k.x } }.code
         System.getenv("CAPTURAS")?.let { dir ->
             coloca()
             val p = v.javaClass.getDeclaredField("mDrawingPreviewPlacerView").apply { isAccessible = true }.get(v) as ViewGroup
@@ -698,13 +708,26 @@ class TotalKeyTest {
             p.measure(View.MeasureSpec.makeMeasureSpec(vista.width, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(vista.height, View.MeasureSpec.EXACTLY))
             p.layout(0, 0, vista.width, vista.height)
             p.draw(c)
-            File(dir, "aceptar-larga.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
+            File(dir, "aceptar-larga-$n.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
         }
-        v.onTouchEvent(MotionEvent.obtain(reloj, reloj + 900, MotionEvent.ACTION_UP, x, y, 0)); pasa()
-        ShadowInputMethodService.casilla = null
+        // hasta el avión, pasando de las coordenadas del teclado a las de la placa
+        val dx = placa.translateX(0); val dy = placa.translateY(0)
+        val ax = (avion.x + avion.width / 2 - dx).toFloat(); val ay = (avion.y + avion.height / 2 - dy).toFloat()
+        for (p in 1..8) mueve(MotionEvent.ACTION_MOVE, x + (ax - x) * p / 8, y + (ay - y) * p / 8, 900L + p * 20)
+        mueve(MotionEvent.ACTION_UP, ax, ay, 1100); pasa()
         assertEquals(listOf(android.view.inputmethod.EditorInfo.IME_ACTION_SEND), llegado)
         assertEquals("Hola\n", e.text.toString())
+        // soltar sin moverse no envía
+        assertTrue(aQue != KeyCode.ENVIAR)
+        val (x2, y2) = pulsa()
+        mueve(MotionEvent.ACTION_UP, x2, y2, 900); pasa()
+        ShadowInputMethodService.casilla = null
+        assertEquals(1, llegado.size)
     }
+    @Config(qualifiers = MOVIL) @Test fun dejarPulsadoIntroMovil() = dejaPulsadoIntro("v")
+    @Config(qualifiers = MOVIL_TUMBADO) @Test fun dejarPulsadoIntroTumbado() = dejaPulsadoIntro("h")
+    @Config(qualifiers = TABLETA) @Test fun dejarPulsadoIntroTableta() = dejaPulsadoIntro("t")
+    @Config(qualifiers = TABLETA_TUMBADA) @Test fun dejarPulsadoIntroTabletaTumbada() = dejaPulsadoIntro("th")
 
     @Test fun conAlgoSeleccionadoSePuedeTraducir() {
         abre()

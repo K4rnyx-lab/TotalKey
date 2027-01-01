@@ -1,0 +1,74 @@
+{
+ "titulo": "TotalKey, prueba 12: lista de pruebas",
+ "sub": "Para el móvil Galaxy A55 y la tableta SM-P605 · versión 0.12.0",
+ "intro": [
+  "Es muy corta: solo cambia la tecla azul de aceptar.",
+  "Haz los pasos en orden, uno por uno.",
+  "Escribe en el recuadro amarillo **«bien»**, o lo que falla o cambiarías.",
+  "Si algo falla, ayuda una captura con el número de la prueba y el nombre de la aplicación."
+ ],
+ "bloques": [
+  {
+   "titulo": "Instalar",
+   "pruebas": [
+    [
+     "1. Abre **TotalKey-prueba-12.apk**.\n2. Pulsa Actualizar.\n3. Abre Keep y crea una nota.",
+     "Sale TotalKey con tus ajustes y tus palabras de siempre."
+    ]
+   ]
+  },
+  {
+   "titulo": "Tecla de aceptar",
+   "pruebas": [
+    [
+     "1. Abre el buscador de Amazon.\n2. Abre una aplicación donde haya que poner contraseña.",
+     "La tecla azul sale como antes: lupa o flecha."
+    ],
+    [
+     "1. Abre una aplicación o página donde echabas en falta la lupa.\n2. Escribe algo y pulsa la tecla azul.",
+     "Sale la lupa, o una flecha, y al pulsarla busca."
+    ],
+    [
+     "1. Abre una aplicación o página donde haya que poner un dato, como un nombre o un código.\n2. Escríbelo y pulsa la tecla azul.",
+     "Sale una flecha o un ✓, y al pulsarla acepta o pasa a la casilla siguiente."
+    ],
+    [
+     "1. Abre un chat de WhatsApp.\n2. Escribe algo y pulsa la tecla azul.\n3. Déjala pulsada.",
+     "Baja de línea. Al dejarla pulsada salen el portapapeles y la carita, sin avión."
+    ]
+   ]
+  },
+  {
+   "titulo": "Enviar con el avión",
+   "nota": "Solo sale donde se escriben varias líneas y en aplicaciones que no estén en mi lista de las que llevan su botón. Si no encuentras ninguna, escribe «no he encontrado».",
+   "pruebas": [
+    [
+     "1. En una de esas aplicaciones, deja pulsada la tecla azul.\n2. Levanta el dedo sin moverlo.",
+     "Salen los iconos, con el avión a la izquierda del todo. Al soltar se abre el portapapeles y no se envía nada."
+    ],
+    [
+     "1. Deja pulsada la tecla azul.\n2. Desliza el dedo hasta el avión y suelta.",
+     "Se envía. Si no hace nada o baja de línea, apunta la aplicación."
+    ]
+   ]
+  },
+  {
+   "titulo": "Uso diario",
+   "pruebas": [
+    [
+     "1. Escribe como siempre durante un día o dos, en WhatsApp y en lo demás.\n2. No corrijas nada.",
+     "Apunta aquí lo que se cambie solo sin querer, las palabras que se partan y las aplicaciones donde la tecla azul no sea la que toca."
+    ]
+   ]
+  },
+  {
+   "titulo": "En la tableta SM-P605",
+   "pruebas": [
+    [
+     "1. Instala la misma APK.\n2. Abre un buscador y una casilla de datos.",
+     "Sale la lupa o la flecha, y funciona al pulsarla."
+    ]
+   ]
+  }
+ ]
+}
