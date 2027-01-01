@@ -1,0 +1,113 @@
+{
+ "titulo": "TotalKey, prueba 11: lista de pruebas",
+ "sub": "Para el móvil Galaxy A55 y la tableta SM-P605 · versión 0.11.0",
+ "intro": [
+  "Es corta: solo lo que ha cambiado desde la prueba 10.",
+  "Haz los pasos en orden, uno por uno.",
+  "Escribe en el recuadro amarillo **«bien»**, o lo que falla o cambiarías.",
+  "Empieza por el móvil. El último bloque es para la tableta.",
+  "Si algo falla, ayuda una captura con el número de la prueba."
+ ],
+ "bloques": [
+  {
+   "titulo": "Instalar",
+   "pruebas": [
+    [
+     "1. Abre **TotalKey-prueba-11.apk**.\n2. Pulsa Actualizar.\n3. Abre Keep y crea una nota.",
+     "Sale TotalKey con tus ajustes y tus palabras de siempre."
+    ],
+    [
+     "1. Mira las letras de las teclas.\n2. Abre los cuatro cuadraditos y pulsa **Tamaño**.",
+     "Las letras tienen el grosor de antes. En el menú pone Grosor **0**: es tu +1 de antes."
+    ]
+   ]
+  },
+  {
+   "titulo": "Símbolos de las esquinas",
+   "pruebas": [
+    [
+     "1. Mira los símbolos con el móvil de pie.\n2. Gira el móvil y míralos tumbado.",
+     "Se leen mejor que antes y no tapan las letras."
+    ],
+    [
+     "1. En **Tamaño**, baja **Símbolos** con «−» dos veces.\n2. Súbelo con «+» hasta el tope.",
+     "Solo cambian los símbolos. El tope es 130 %."
+    ],
+    [
+     "1. Baja y sube **Teclas**, **Letra** y **Grosor**.",
+     "Cada uno cambia por su cuenta, hacia abajo y hacia arriba."
+    ],
+    [
+     "1. Pulsa **De fábrica**.",
+     "De pie: Teclas 110 %, Letra 100 %, Grosor 0 y Símbolos 100 %. Tumbado, las teclas al 100 %."
+    ],
+    [
+     "1. Gira el móvil.\n2. Abre **Tamaño** tumbado.",
+     "El menú ocupa dos filas y debajo se siguen viendo teclas con símbolos."
+    ]
+   ]
+  },
+  {
+   "titulo": "Palabras pegadas",
+   "nota": "Escríbelas sin espacios, tal como están.",
+   "pruebas": [
+    [
+     "1. Escribe **porfavor** y un espacio.\n2. Haz lo mismo con **aveces**, **enserio** y **osea**.",
+     "Quedan «por favor», «a veces», «en serio» y «o sea»."
+    ],
+    [
+     "1. Escribe **alfinalnofuimos** y un espacio.\n2. Escribe **yalohevisto** y un espacio.",
+     "Quedan «al final no fuimos» y «ya lo he visto»."
+    ],
+    [
+     "1. Escribe pegadas otras palabras que sueles juntar.\n2. Pulsa espacio detrás de cada una.",
+     "Se separan. Apunta las que no."
+    ],
+    [
+     "1. Escribe **conmigo**, **también**, **enseguida** y **cumpleaños**, con un espacio detrás.\n2. Escribe algún nombre o apellido que uses.",
+     "Se quedan enteras."
+    ]
+   ]
+  },
+  {
+   "titulo": "Copia de seguridad",
+   "nota": "Al restaurar se cambia lo que hay ahora por lo que hay en la copia. Haz los dos pasos seguidos.",
+   "pruebas": [
+    [
+     "1. Abre **Ajustes** de TotalKey y entra en **Avanzado**.\n2. Pulsa **Copia de seguridad y restauración**.\n3. Pulsa **Copia de seguridad** y guarda el archivo.",
+     "Se guarda sin dar error."
+    ],
+    [
+     "1. En los cuadraditos, pon **Símbolos** al 130 %.\n2. Vuelve a **Copia de seguridad y restauración**.\n3. Pulsa **Restaurar** y elige el archivo.\n4. Escribe una palabra que solo uses tú.",
+     "Los símbolos vuelven al 100 % y el teclado sigue sabiendo tus palabras."
+    ]
+   ]
+  },
+  {
+   "titulo": "Escribir",
+   "pruebas": [
+    [
+     "1. Escribe en WhatsApp como siempre durante un día o dos.\n2. No corrijas nada.",
+     "Apunta aquí lo que se cambie solo sin querer, sobre todo palabras que se partan en dos."
+    ]
+   ]
+  },
+  {
+   "titulo": "En la tableta SM-P605",
+   "pruebas": [
+    [
+     "1. Instala la misma APK.\n2. Mira las letras y los símbolos, de pie y tumbada.",
+     "Las letras, del mismo grosor que antes. Los símbolos, más grandes."
+    ],
+    [
+     "1. Escribe **porfavor** y un espacio.\n2. Escribe **alfinalnofuimos** y un espacio.",
+     "Quedan «por favor» y «al final no fuimos»."
+    ],
+    [
+     "1. Haz una copia de seguridad, como en el móvil.\n2. Cambia el tamaño de los símbolos.\n3. Restaura la copia.",
+     "El tamaño vuelve a como estaba y siguen tus palabras."
+    ]
+   ]
+  }
+ ]
+}

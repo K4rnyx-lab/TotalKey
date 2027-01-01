@@ -5,10 +5,10 @@ SM-P605 con Android 5.1.
 
 ## Estado (1/1/2027)
 
-**Prueba 10** (0.10.0, versionCode 11), con `docs/listas/prueba-10.json`, en la rama `claude/nice-lamport-cr90z9`; `main` sigue en la 0.9.0. Lo cambiado:
-habituales con dos letras y con el espacio, signos detrás de una corrección, jerga (npi, hdp) que se respeta. Hecho para la 0.11.0, sin
-compilar: copia de seguridad completa, el grosor nuevo de fábrica, las palabras pegadas y los símbolos de las esquinas más grandes. La prueba 10 salió bien, a falta de dos días de WhatsApp. Lo siguiente: leer el Word con las
-respuestas, corregir, enseñar capturas y **compilar solo cuando lo diga**.
+**Prueba 11** (0.11.0, versionCode 12), con `docs/listas/prueba-11.json`, en la rama `claude/nice-lamport-cr90z9`; `main` sigue en la 0.9.0. Lo cambiado:
+copia de seguridad completa, el grosor nuevo de fábrica, las palabras pegadas y los símbolos de las esquinas más grandes y con su ajuste. La prueba 10 salió
+bien. Lo siguiente: leer el Word con las respuestas, corregir, enseñar capturas y **compilar solo cuando lo diga**. Cuando todo esté bien: unir a `main` y
+publicar la 1.0 en Releases con un flujo de GitHub como el de TotalTeca Android, con la misma llave, guiando paso a paso.
 Los Word se leen con `python3 -I herramientas/listas/leer.py archivo.docx`.
 
 ## Decidido
