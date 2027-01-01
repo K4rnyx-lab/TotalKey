@@ -253,6 +253,69 @@ class Dedos(private val f: Frases) {
         return antes[m] to empezada
     }
 
+    /** Varias palabras escritas sin espacio: por dónde se va, lo que llevan de toques y de rareza, y las ya cerradas. */
+    private class Tramo(val nudo: Int, val toques: Float, val rareza: Float, val antes: Tramo?, val palabra: Int, val del: Frases.Delante, val cuantas: Int)
+
+    /** «yalohe», «porfavorbavisa»: las mejores maneras de partir lo escrito en palabras que peguen entre sí y con lo de delante. */
+    private fun separa(t: Toques, del: Frases.Delante): List<Triple<String, Float, Float>> {
+        val niveles = Array(t.n + 1) { HashMap<Long, Tramo>() }
+        fun total(x: Tramo) = x.toques + peso * (x.rareza + GUIA * raro(x.nudo))
+        fun mete(i: Int, x: Tramo) {
+            val clave = x.nudo.toLong() shl 32 or x.palabra.toLong()
+            val ya = niveles[i][clave]
+            if (ya == null || total(x) < total(ya)) niveles[i][clave] = x
+        }
+        /** Las palabras que pueden acabar aquí; con tilde y sin ella son varias. */
+        fun cierra(x: Tramo): List<Pair<Int, Float>> {
+            val a = suyas[x.nudo]; val z = suyas[x.nudo + 1]
+            if (a == z) return emptyList()
+            val l = (a until z).map { palabras[it] to x.del.rareza(palabras[it]) / 12f }.filter { (p, _) ->
+                f.suelta(p) <= DE_TROZO && f.minuscula(p).let { (it.length > 1 || it[0] in "aeouy") && pliega(it) !in PEGADAS }
+            }
+            return if (l.size > 3) l.sortedBy { it.second }.take(3) else l
+        }
+        mete(0, Tramo(0, 0f, 0f, null, 0, del, 0))
+        for (i in 0 until t.n) {
+            val todos = niveles[i].values.map { total(it) to it }.sortedBy { it.first }
+            if (todos.isEmpty()) return emptyList()
+            val tope = todos[0].first + MARGEN_DE_TROZOS
+            for ((v, x) in todos.take(ANCHO_DE_TROZOS)) {
+                if (v > tope) break
+                val salen = if (x.nudo != 0 && x.cuantas < MAS_TROZOS) cierra(x) else emptyList()
+                // de la raíz a la raíz no: cada trozo ha de ser una palabra
+                fun sigue(y: Tramo) {
+                    for (h in hijos[y.nudo] until hijos[y.nudo + 1]) {
+                        val l = letra[h].toInt()
+                        val c = t.coste[i][l]
+                        if (c < CUALQUIERA) mete(i + 1, Tramo(h, y.toques + c, y.rareza, y.antes, y.palabra, y.del, y.cuantas))
+                        if (i + 1 < t.n && t.escritas[i] != t.escritas[i + 1] && t.coste[i + 1][l] < 6f) for (g in hijos[h] until hijos[h + 1]) {
+                            val o = t.coste[i][letra[g].toInt()]
+                            if (o < 6f) mete(i + 2, Tramo(g, y.toques + CAMBIADAS + t.coste[i + 1][l] + o, y.rareza, y.antes, y.palabra, y.del, y.cuantas))
+                        }
+                    }
+                }
+                sigue(x)
+                if (x.nudo != 0) mete(i + 1, Tramo(x.nudo, x.toques + sobra(t, i), x.rareza, x.antes, x.palabra, x.del, x.cuantas))
+                for ((p, r) in salen) {
+                    val del2 = x.del.siguiente(p)
+                    sigue(Tramo(0, x.toques + SIN_ESPACIO_DE_TROZO, x.rareza + r, x, p, del2, x.cuantas + 1))
+                    // el dedo no ha llegado a la barra y ha dado en la tecla de encima
+                    val e = t.coste[i][ESPACIO]
+                    if (e < CUALQUIERA && i + 1 < t.n) mete(i + 1, Tramo(0, x.toques + e + 3f, x.rareza + r, x, p, del2, x.cuantas + 1))
+                }
+            }
+        }
+        val fin = ArrayList<Triple<String, Float, Float>>()
+        for (x in niveles[t.n].values) if (x.cuantas > 0 && x.nudo != 0) for ((p, r) in cierra(x)) {
+            val partes = ArrayList<String>()
+            partes.add(f.escrita(p))
+            var y: Tramo? = x
+            while (y != null && y.cuantas > 0) { partes.add(f.escrita(y.palabra)); y = y.antes }
+            fin.add(Triple(partes.asReversed().joinToString(" "), x.toques, x.rareza + r))
+        }
+        return fin.sortedBy { it.second + peso * it.third }.take(4)
+    }
+
     private fun quedan(n: Int) = acabar + porLetra * n
 
     private class Opcion(val palabra: String, val bits: Float, val enteraBits: Float, val origen: SuggestedWordInfo?, val exacta: Boolean)
@@ -312,6 +375,7 @@ class Dedos(private val f: Frases) {
         val aparte = ArrayList<SuggestedWordInfo>()
         for (s in lista) {
             if (s.isKindOf(SuggestedWordInfo.KIND_WHITELIST) || s.isKindOf(SuggestedWordInfo.KIND_SHORTCUT) || s.mWord.none { it.isLetter() }) { aparte.add(s); continue }
+            if (' ' in s.mWord && s.mWord.split(' ').any { pliega(it.lowercase()) in PEGADAS }) continue
             val (entera, empezada) = cuesta(s.mWord, t)
             var r = 0f
             var aqui = del
@@ -323,6 +387,10 @@ class Dedos(private val f: Frases) {
             }
             mete(s.mWord, entera, empezada, r, s)
         }
+        if (t.n >= 4 && d.mTypedWord.drop(1).none { it.isUpperCase() }) {
+            for ((p, toques, rareza) in separa(t, del)) mete(p, toques, Float.MAX_VALUE / 4, rareza, null)
+            PEGADAS[escrito]?.let { if (it !in opciones) mete(it, SIN_ESPACIO_DE_TROZO, Float.MAX_VALUE / 4, 15f, null) }
+        }
         for (m in memoria?.let { m -> m.previstas(ctx, escrito).take(3).map { it.palabra } + listOfNotNull(if (t.n < 2) null else m.habitual(ctx, escrito, ::aMano)) }.orEmpty().distinct()) {
             val (entera, empezada) = cuesta(m, t)
             mete(m, entera, empezada, (memoria?.rareza(ctx, m) ?: DE_OTROS) / 12f, null)
@@ -332,7 +400,13 @@ class Dedos(private val f: Frases) {
         val arreglo = memoria?.arreglo(escrito)?.takeIf { !prohibida(it.first) }
 
         // ¿hay que cambiar lo escrito?
-        val respeta = memoria?.respeta(escrito) == true || Siglas.jerga(escrito) || (f.numero(escrito) == Frases.NADA && memoria?.conocida(escrito) == true)
+        val intocable = memoria?.respeta(escrito) == true || Siglas.jerga(escrito)
+        // «alfinal»: aunque se haya escrito así otras veces, son palabras corrientes sin separar y no una palabra de uno
+        val juntas = if (intocable || t.n < 6 || f.numero(escrito) != Frases.NADA) null else orden.firstOrNull { o ->
+            ' ' in o.palabra && pliega(o.palabra.lowercase().replace(" ", "")) == plegado && o.palabra.split(' ').all { f.suelta(f.numero(it.lowercase())) <= CORRIENTE }
+        }
+        if (juntas != null) orden = orden.filter { it.palabra.lowercase() != escrito }
+        val respeta = intocable || (juntas == null && f.numero(escrito) == Frases.NADA && memoria?.conocida(escrito) == true)
         var literal = 0f
         for (i in 0 until t.n) literal += t.coste[i][t.escritas[i]].let { if (t.escritas[i] >= LETRAS_DE_VERDAD) 0f else it }
         val propia = orden.firstOrNull { it.palabra.lowercase() == escrito }
@@ -344,15 +418,18 @@ class Dedos(private val f: Frases) {
         val sabido = if (arreglo == null || (propia != null && !fallaMucho)) null
             else (opciones[arreglo.first] ?: Opcion(arreglo.first, 0f, 0f, null, false)).let { Opcion(it.palabra, orden.firstOrNull()?.bits ?: 0f, it.enteraBits, it.origen, it.exacta) }
         if (sabido != null) orden = listOf(sabido) + orden.filter { it.palabra != sabido.palabra }
+        // «porfavor», «alfinalnofuimos»: cuanto más largo lo que no existe, más claro que son varias palabras sin separar
+        val pegada = PEGADAS[escrito]?.let { opciones[it] }?.takeIf { !prohibida(it.palabra) }
         // «dni», «itv», «xd»: escrito tal cual es esa sigla, no una errata de otra palabra
         val sigla = propia?.takeIf { d.mTypedWord == escrito && it.palabra.length > 1 && it.palabra.all { c -> c.isUpperCase() } }
-        val mejor = sigla ?: orden.minByOrNull { it.enteraBits }
+        val mejor = sigla ?: pegada ?: orden.minByOrNull { it.enteraBits }
         // «zaragoza», «juan»: es esa palabra, pero lleva mayúscula
         // y las siglas («dni», «onu», «tv»), aunque sean cortas; «xd» se escribe de las dos maneras
         val conMayuscula = mejor != null && (t.n >= 4 || (t.n >= 2 && escrito != "xd" && mejor.palabra.all { it.isUpperCase() })) && d.mTypedWord == escrito && mejor.palabra != escrito && mejor.palabra.lowercase() == escrito
-        val cambiaba = if (conMayuscula) !respeta else mejor != null && mejor.palabra.lowercase() != escrito && (mejor.exacta || !Frases.malsonante(mejor.palabra)) &&
+        val porLargo = if (mejor != null && propia == null && ' ' in mejor.palabra) max(0f, POR_LETRA_PEGADA * (t.n - 5) - MARGEN_PEGADA) else 0f
+        val cambiaba = if (conMayuscula || (pegada != null && mejor === pegada)) !respeta else mejor != null && mejor.palabra.lowercase() != escrito && (mejor.exacta || !Frases.malsonante(mejor.palabra)) &&
             !respeta && memoria?.arreglo(mejor.palabra)?.first?.lowercase() != escrito &&
-            mejor.enteraBits + (if (mejor.exacta) margenTilde else if (suya) margenPalabra else margen + exigencia) < deLoEscrito
+            mejor.enteraBits + (if (mejor.exacta) margenTilde else if (suya) margenPalabra else margen + exigencia) < deLoEscrito + porLargo
         val cambia = if (sabido == null) cambiaba else !respeta && (propia != null || cambiaba || arreglo!!.second >= 2)
         // «ens» y espacio: la palabra de siempre, si lo escrito no es nada
         val acabada = if (sabido != null || t.n < 2 || d.mTypedWord.drop(1).any { it.isUpperCase() } || memoria == null || respeta) null
@@ -423,6 +500,17 @@ class Dedos(private val f: Frases) {
         @JvmField var CAMBIADAS = 6f
         private const val SIN_ESPACIO = 7f
         private const val DE_OTROS = 190
+        private const val SIN_ESPACIO_DE_TROZO = 6f
+        /** Las palabras más raras que esto no se usan para partir otra. */
+        private const val DE_TROZO = 245
+        private const val POR_LETRA_PEGADA = 2f
+        private const val MARGEN_PEGADA = 4f
+        /** Se escriben tanto así que el modelo las da por buenas, o existen pero nadie las usa («enserio», de enseriar). */
+        private val PEGADAS = mapOf("porfavor" to "por favor", "aveces" to "a veces", "enserio" to "en serio", "osea" to "o sea", "encasa" to "en casa",
+            "dela" to "de la", "melo" to "me lo", "sobretodo" to "sobre todo")
+        private const val MAS_TROZOS = 7
+        private const val ANCHO_DE_TROZOS = 60
+        private const val MARGEN_DE_TROZOS = 22f
 
         // lo que se afina con herramientas de medida
         @JvmField var cerca = .30f

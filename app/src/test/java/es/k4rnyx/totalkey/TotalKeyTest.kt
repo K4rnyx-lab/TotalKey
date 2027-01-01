@@ -771,6 +771,50 @@ class TotalKeyTest {
         const val TABLETA_TUMBADA = "es-w1280dp-h800dp-xlarge-notlong-notround-land-notnight-320dpi"
     }
 
+    /** Con el motor (MEDIR_LIB): palabras escritas sin el espacio. */
+    @Test fun palabrasPegadas() {
+        val lib = System.getenv("MEDIR_LIB")
+        org.junit.Assume.assumeTrue(lib != null)
+        System.load(lib)
+        abre()
+        val e = campo("", 0)
+        Memoria.de(ime).borraTodo()
+        Frases.para(java.util.Locale.forLanguageTag("es"), ime)!!.preparaDedos()
+        repeat(200) { Thread.sleep(20); ShadowLooper.idleMainLooper() }
+        val tira = vista.findViewById<ViewGroup>(R.id.suggestions_strip)
+        fun escribe(t: String) = t.forEach { c ->
+            if (c == '\n') ime.mKeyboardActionListener.onTextInput("\n")
+            else {
+                val k = switcher.keyboard!!.let { it.getKey(c.code) ?: it.getKey(c.uppercaseChar().code) }
+                ime.mKeyboardActionListener.onCodeInput(k?.code ?: c.code, k?.let { it.x + it.width / 2 } ?: -1, k?.let { it.y + it.height / 2 } ?: -1, false)
+            }
+            repeat(12) { ShadowLooper.idleMainLooper(60, java.util.concurrent.TimeUnit.MILLISECONDS); Thread.sleep(8) }
+        }
+        fun linea() = e.text.toString().substringAfterLast('\n')
+        val mal = ArrayList<String>()
+        fun mira(bien: Boolean, que: String) { println((if (bien) "BIEN " else "MAL ") + que); if (!bien) mal.add(que) }
+        val casos = listOf("porfavor" to "por favor", "aveces" to "a veces", "enserio" to "en serio", "osea" to "o sea", "alfinalnofuimos" to "al final no fuimos",
+            "yalohevisto" to "ya lo he visto", "buenasnocheshastamañana" to "buenas noches hasta mañana", "tengosueñi" to "tengo sueño", "sobretodono" to "sobre todo no")
+        for ((t, p) in casos) { escribe("\npues $t"); if (t == "alfinalnofuimos") captura("pegada"); escribe(" "); mira(linea().lowercase() == "pues $p ", "$t -> [${linea()}]") }
+        // al empezar la frase, con mayúscula; y el signo, pegado
+        escribe("\nPorfavor "); mira(linea() == "Por favor ", "Porfavor -> [${linea()}]")
+        escribe(","); mira(linea() == "Por favor, ", "con coma -> [${linea()}]")
+        // lo que el teclado había aprendido pegado también se separa; una palabra propia, no
+        val el = helium314.keyboard.latin.NgramContext(helium314.keyboard.latin.NgramContext.WordInfo("el"))
+        repeat(4) { for (p in listOf("yalohevisto", "Totalteca")) Memoria.de(ime).aprende(el, p) }
+        escribe("\npues yalohevisto "); mira(linea().lowercase() == "pues ya lo he visto ", "aprendida pegada -> [${linea()}]")
+        escribe("\npues totalteca "); mira(linea().lowercase() == "pues totalteca ", "propia -> [${linea()}]")
+        // si se escoge lo escrito, se respeta
+        Memoria.de(ime).acabada("porfavor", "porfavor", true, true)
+        escribe("\npues porfavor "); mira(linea().lowercase() == "pues porfavor ", "a propósito -> [${linea()}]")
+        // y lo de verdad no se parte
+        for (p in "finde pasara contigo conmigo también además enseguida mediodía cumpleaños poderlo sinvergüenza asimismo".split(' ')) {
+            escribe("\npues $p "); mira(' ' !in linea().trim().substringAfter("pues "), "entera $p -> [${linea()}]")
+        }
+        Memoria.de(ime).borraTodo()
+        assertTrue(mal.isEmpty(), mal.toString())
+    }
+
     /** Copia de seguridad, borrarlo todo y restaurarla: ajustes y lo aprendido. En Android 5 todo está en la misma carpeta. */
     @Config(sdk = [23, 35]) @Test fun laCopiaGuardaLoAprendido() {
         val app = RuntimeEnvironment.getApplication()
