@@ -1,0 +1,41 @@
+{
+ "titulo": "TotalKey, prueba 9: lista de pruebas",
+ "sub": "Para el móvil Galaxy A55 y la tableta SM-P605 · versión 0.9.0",
+ "intro": [
+  "Es corta: solo lo que ha cambiado desde la prueba 8.",
+  "Haz los pasos en orden, uno por uno.",
+  "Escribe en el recuadro amarillo **«bien»**, o lo que falla o cambiarías.",
+  "Empieza por el móvil. El último bloque es para la tableta.",
+  "Si algo falla, ayuda una captura con el número de la prueba."
+ ],
+ "bloques": [
+  {"titulo": "Instalar", "pruebas": [
+   ["1. Abre **TotalKey-prueba-9.apk**.\n2. Pulsa Actualizar.\n3. Abre Keep y crea una nota.", "Sale TotalKey con tus ajustes y tus palabras de siempre."]
+  ]},
+  {"titulo": "Traducir sin conexión", "nota": "Con la aplicación Traductor de Google instalada, y español e inglés descargados.", "pruebas": [
+   ["1. Escribe **ensayo** en una nota.\n2. Quita el wifi y los datos.\n3. Selecciona la palabra.\n4. Toca el icono de traducir.", "Se abre el Traductor con «ensayo» ya puesto y traducido. Si sale vacío, mándame una captura."],
+   ["1. Copia la traducción.\n2. Vuelve a la nota.\n3. Pon otra vez el wifi.", "«ensayo» se cambia solo por la traducción."]
+  ]},
+  {"titulo": "Botón de esconder el teclado", "pruebas": [
+   ["1. Copia una palabra.\n2. Mira la barra, con la pastilla puesta.\n3. Toca el botón de esconder, arriba a la derecha.", "El botón está junto a PC y esconde el teclado."],
+   ["1. Vuelve a tocar en el texto.\n2. Toca la pastilla para pegar.\n3. Mira la barra mientras pone **Deshacer**.", "El botón de esconder también está."]
+  ]},
+  {"titulo": "Siglas", "pruebas": [
+   ["1. Empieza una línea nueva.\n2. Escribe **cia** y un espacio.\n3. Haz lo mismo, en otra línea, con **sepe** y con **uned**.", "Salen CIA, SEPE y UNED, aunque sea al empezar la frase."],
+   ["1. Empieza una línea nueva.\n2. Escribe **ave** y no pulses espacio.\n3. Mira las sugerencias.\n4. Pulsa espacio.", "Sale AVE para elegir. Con el espacio no se cambia sola."],
+   ["1. Escribe otras siglas que uses, en minúsculas y con un espacio detrás.", "Salen en mayúsculas. Dime cuáles faltan."]
+  ]},
+  {"titulo": "Palabras alargadas", "pruebas": [
+   ["1. Escribe **cuñiiiaaa** y un espacio.\n2. Empieza otra línea y escríbela igual otra vez.", "Se queda como la has escrito. Si la cambia, toca la tuya en la barra."],
+   ["1. En otra línea, escríbela con más íes y más aes.\n2. Mira las sugerencias.\n3. Pulsa espacio.", "Sale **cuñiiiaaa** en las sugerencias y, con el espacio, se pone."]
+  ]},
+  {"titulo": "Escribir", "pruebas": [
+   ["1. Escribe en WhatsApp como siempre durante un día o dos.\n2. No corrijas nada.", "Ninguna palabra normal se pone sola en mayúsculas. Apunta aquí las que sí."]
+  ]},
+  {"titulo": "En la tableta SM-P605", "pruebas": [
+   ["1. Instala la misma APK.\n2. Toca en Keep para escribir.", "Sale el teclado, con tus ajustes."],
+   ["1. Copia una palabra.\n2. Mira la barra, con la pastilla puesta.", "Está el botón de esconder el teclado."],
+   ["1. Escribe **cia** y un espacio.", "Sale CIA."]
+  ]}
+ ]
+}

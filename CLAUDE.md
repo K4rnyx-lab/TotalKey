@@ -5,9 +5,9 @@ SM-P605 con Android 5.1.
 
 ## Estado (1/1/2027)
 
-Leídas las respuestas de la **prueba 8** (0.8.0, versionCode 9) y corregido en la rama `claude/nice-lamport-cr90z9`, **sin compilar**: botón de
+**Prueba 9** (0.9.0, versionCode 10), con `docs/listas/prueba-9.json`, en la rama `claude/nice-lamport-cr90z9`. Lo cambiado: botón de
 esconder también con las pastillas (3.4, 3.6), traducir sin conexión compartiendo el texto (4.4, falta verlo en el móvil), siglas (7) y palabras
-alargadas (8.2). Lo siguiente: que dé el visto bueno, subir a 0.9.0 (versionCode 10), compilar y lista 9.
+alargadas (8.2). Lo siguiente: leer el Word con las respuestas, corregir, enseñar capturas y **compilar solo cuando lo diga**.
 Los Word se leen con `python3 -I herramientas/listas/leer.py archivo.docx`.
 
 ## Decidido
