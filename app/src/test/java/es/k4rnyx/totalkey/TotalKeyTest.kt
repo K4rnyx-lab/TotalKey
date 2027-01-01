@@ -814,6 +814,29 @@ class TotalKeyTest {
     @Config(qualifiers = MOVIL_TUMBADO) @Test fun esquinasTumbado() = esquinas("h")
     @Config(qualifiers = TABLETA) @Test fun esquinasTableta() = esquinas("t")
 
+    /** El 0 de ahora es el +1 de antes de la 0.11.0 (1,5): ni más ni menos grueso. */
+    @Config(qualifiers = MOVIL) @Test fun elGrosorDeFabricaEsElDeSiempre() {
+        abre()
+        fun pinta(): List<Int> {
+            switcher.setThemeNeedsReload(); switcher.reloadMainKeyboard(); ShadowLooper.idleMainLooper()
+            val v = switcher.mainKeyboardView
+            val b = Bitmap.createBitmap(v.width, v.height, Bitmap.Config.ARGB_8888); v.draw(Canvas(b))
+            return IntArray(b.width * b.height).also { b.getPixels(it, 0, b.width, 0, 0, b.width, b.height) }.toList()
+        }
+        for (l in listOf(null) + System.getenv("LETRAS").orEmpty().split(":").filter { it.isNotEmpty() }) {
+            val f = Settings.getCustomFontFile(ime)
+            f.delete(); if (l != null) File(l).copyTo(f, true)
+            helium314.keyboard.keyboard.KeyboardTypeface.clearCache()
+            ime.prefs().edit { remove(Settings.PREF_TK_GROSOR) }
+            val fabrica = pinta(); captura("grueso-${l?.let { File(it).nameWithoutExtension } ?: "sistema"}")
+            ime.prefs().edit { putFloat(Settings.PREF_TK_GROSOR, 1.5f) }
+            assertTrue(fabrica == pinta())
+            f.delete()
+        }
+        helium314.keyboard.keyboard.KeyboardTypeface.clearCache()
+        ime.prefs().edit { remove(Settings.PREF_TK_GROSOR) }
+    }
+
     /** Recién instalado, y cada tamaño sube y baja por su cuenta con «+» y «−». */
     private fun deFabrica(n: String) {
         abre()
