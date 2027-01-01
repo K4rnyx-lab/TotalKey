@@ -11,6 +11,13 @@ bien. Lo siguiente: leer el Word con las respuestas, corregir, enseñar capturas
 publicar la 1.0 en Releases con un flujo de GitHub como el de TotalTeca Android, con la misma llave, guiando paso a paso.
 Los Word se leen con `python3 -I herramientas/listas/leer.py archivo.docx`.
 
+## Apuntado para después de la prueba 11
+
+- **Tecla de aceptar** (pedido el 1/1/2027, sin hacer): que en buscadores y casillas de datos salga siempre lupa, flecha o ✓ aunque la aplicación no lo pida.
+  Ahora sale ↵ si la aplicación no dice nada (`IME_ACTION_UNSPECIFIED`) o pone `IME_FLAG_NO_ENTER_ACTION`. Idea: en casillas de una línea, lupa si parece un buscador
+  (`hintText`, `fieldName`, filtro) y flecha en lo demás. En mensajes de varias líneas ↵ sigue bajando de línea (lo pidió en la prueba 7) y enviar iría al dejarla
+  pulsada, pendiente de su visto bueno. Se toca en `InputTypeUtils.getImeOptionsActionIdFromEditorInfo`, `KeyLabel.getActionKeyLabel` e `InputLogic.handleNonFunctionalEvent`.
+
 ## Decidido
 
 - Aspecto de Gboard, letra del sistema, fila de números, símbolos en las esquinas, panel de iconos con la cuadrícula (X abierto), botón PC.
