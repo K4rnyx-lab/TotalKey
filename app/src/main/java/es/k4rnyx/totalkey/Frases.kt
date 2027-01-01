@@ -185,7 +185,7 @@ class Frases(private val b: ByteBuffer) {
     }
 
     /** Las siglas y las palabras alargadas como uno las suele alargar. */
-    private fun propias(escrito: String, dic: Dictionary, lista: MutableList<SuggestedWordInfo>, memoria: Memoria?, prohibida: (String) -> Boolean) {
+    private fun propias(escrito: String, ctx: NgramContext, dic: Dictionary, lista: MutableList<SuggestedWordInfo>, memoria: Memoria?, prohibida: (String) -> Boolean) {
         if (escrito.drop(1).any { it.isUpperCase() }) return
         val respeta = memoria?.respeta(escrito) == true
         fun pon(p: String, cambia: Boolean) {
@@ -199,7 +199,9 @@ class Frases(private val b: ByteBuffer) {
         }
         val sigla = escrito.uppercase(LENGUA)
         val sola = Siglas.sola(sigla) ?: if (sigla.length > 2 && Siglas.jerga(sigla)) false else null
-        if (sola != null && !prohibida(sigla)) pon(sigla, sola && !respeta)
+        // «gui»: si uno suele escribir otra palabra que empieza así y nunca la sigla, gana la suya
+        val deOtra = sola == true && memoria != null && !memoria.usada(escrito) && memoria.habitual(ctx, escrito) { escrito.length > 2 } != null
+        if (sola != null && !prohibida(sigla)) pon(sigla, sola && !respeta && !deOtra)
         memoria?.alargada(escrito)?.let { (p, veces) ->
             val mia = if (escrito[0].isUpperCase()) p.replaceFirstChar { it.uppercase(LENGUA) } else p
             // con dos veces ya es la de siempre; con una, se ofrece
@@ -212,7 +214,7 @@ class Frases(private val b: ByteBuffer) {
         if (d.mTypedWord.isEmpty() || dic == null || dedos?.mejora(d, k, ctx, dic, lista, memoria, prohibida) != true)
             mejora(d.mTypedWord, ctx, dic, lista, memoria)
         else risas(d.mTypedWord, dic, lista)
-        if (dic != null && d.mTypedWord.isNotEmpty()) propias(d.mTypedWord, dic, lista, memoria, prohibida)
+        if (dic != null && d.mTypedWord.isNotEmpty()) propias(d.mTypedWord, ctx, dic, lista, memoria, prohibida)
     }
 
     /** Reordena lo que propone el motor según las palabras de delante; sin nada escrito, propone la siguiente. */

@@ -838,7 +838,8 @@ class TotalKeyTest {
             escribe(" "); mira(ultima() == if (t == "en") "en" else p, "$t -> ${ultima()}")
         }
         for (t in listOf("mira gu", "el gu", "mira to")) { escribe("\n$t"); mira(barra().none { it == "guitarrico" || it == "Totalteca" }, "$t en la barra: ${barra()}"); escribe(" ") }
-        escribe("\nmira gui"); mira("guitarrico" in barra(), "gui en la barra: ${barra()}"); captura("tres-letras"); escribe(" ")
+        escribe("\nmira gui"); mira("guitarrico" in barra(), "gui en la barra: ${barra()}"); captura("tres-letras"); escribe(" "); mira(ultima() == "guitarrico", "gui -> ${ultima()}")
+        escribe("\nmira dni "); mira(ultima() == "DNI", "dni con habituales -> ${ultima()}")
         escribe("\nmira guit "); mira(ultima() == "guitarrico", "guit -> ${ultima()}")
         escribe("\nmira tot "); mira(ultima() == "Totalteca", "tot -> ${ultima()}")
         for (p in "de la en no si es tu mi ya lo que con por".split(' ')) { escribe("\nmira $p "); mira(ultima() == p, "corta $p -> ${ultima()}") }

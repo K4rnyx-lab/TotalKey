@@ -277,6 +277,8 @@ class Memoria(private val archivo: File?) {
         return if (if (e.length < 3) n >= 3 && n >= 2 * otra else n >= 2 && 2 * n >= 3 * otra) una!!.mejor else null
     }
 
+    @Synchronized fun usada(palabra: String) = palabra.lowercase(LENGUA) in usos
+
     /** Ya se ha escrito así otras veces y se ha dejado, aunque no esté en el diccionario. */
     @Synchronized fun conocida(palabra: String) = palabra.lowercase(LENGUA).let { it !in fallos && (usos[it]?.veces ?: 0) >= 2 }
 
