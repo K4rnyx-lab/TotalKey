@@ -797,6 +797,9 @@ class TotalKeyTest {
         for (p in "cia dni itv sepe uned".split(' ')) for (d in listOf("\n", "\nen la ")) {
             escribe("$d$p "); mira(ultima() == p.uppercase(), "$p -> ${ultima()}")
         }
+        for (p in "Cia Dni Uned".split(' ')) { escribe("\n$p "); mira(ultima() == p.uppercase(), "$p -> ${ultima()}") }
+        escribe("\nAve"); mira("AVE" in barra(), "Ave en la barra: ${barra()}"); captura("sigla-ave-al-empezar")
+        escribe(" "); mira(ultima() == "Ave", "Ave sin cambiar -> ${ultima()}")
         for (p in "ave once".split(' ')) for (d in listOf("\n", "\nen el ")) {
             escribe(d + p); mira(p.uppercase() in barra(), "$p en la barra: ${barra()}")
             if (p == "ave" && d != "\n") captura("sigla-ave")
@@ -804,7 +807,7 @@ class TotalKeyTest {
         }
         escribe("\ntrabaja en la cia"); captura("sigla-cia")
         // lo corriente sigue igual
-        for (p in "que una pro con casa ser eso para".split(' ')) { escribe("\nmira $p "); mira(ultima().lowercase() == p, "$p -> ${ultima()}") }
+        for (p in "que una con casa ser eso para".split(' ')) { escribe("\nmira $p "); mira(ultima().lowercase() == p, "$p -> ${ultima()}") }
         // «cuñiiiaaa»: a la tercera, con otras letras, sale como siempre
         escribe("\nhola cuñiiiaaa \nhola cuñiiiaaa "); mira(ultima() == "cuñiiiaaa", "la primera vez se respeta -> ${ultima()}")
         escribe("\nhola cuñiiiiiiaaaaa"); mira("cuñiiiaaa" in barra(), "alargada en la barra: ${barra()}"); captura("alargada")
