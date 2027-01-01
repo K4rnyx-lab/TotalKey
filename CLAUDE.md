@@ -5,9 +5,9 @@ SM-P605 con Android 5.1.
 
 ## Estado (1/1/2027)
 
-**Prueba 9** (0.9.0, versionCode 10), con `docs/listas/prueba-9.json`, en la rama `claude/nice-lamport-cr90z9`. Lo cambiado: botón de
-esconder también con las pastillas (3.4, 3.6), traducir sin conexión compartiendo el texto (4.4, falta verlo en el móvil), siglas (7) y palabras
-alargadas (8.2). Lo siguiente: leer el Word con las respuestas, corregir, enseñar capturas y **compilar solo cuando lo diga**.
+Entregada la **prueba 9** (0.9.0, versionCode 10, en `main`); leídas las respuestas: todo bien, falta la 6.1 (siglas que salten sin querer en WhatsApp).
+Corregido en la rama `claude/nice-lamport-cr90z9`, **sin compilar**: habituales desde dos letras y con el espacio, signos detrás de una corrección,
+jerga (npi, hdp) que se respeta. Lo siguiente: visto bueno, 0.10.0 (versionCode 11) y lista 10.
 Los Word se leen con `python3 -I herramientas/listas/leer.py archivo.docx`.
 
 ## Decidido
@@ -18,6 +18,8 @@ Los Word se leen con `python3 -I herramientas/listas/leer.py archivo.docx`.
 - «Borrar todo» sale al mantener la tecla de borrar, con «Deshacer». Lo copiado sale en una pastilla hasta que se escribe y vuelve si no se ha pegado.
 - Al dejar pulsada una tecla, primero el símbolo de la esquina y luego lo más usado en el idioma puesto.
 - Grosor de la letra: 0 de fábrica, de -5 a +5. Las siglas se ponen solas en mayúsculas.
+- Espacio como en Gboard: al tocar una sugerencia se pone solo; si detrás viene un signo, «hola, »; igual si la palabra la ha corregido el espacio.
+- Palabras habituales: desde dos letras en la barra y con el espacio se ponen, menos si lo escrito ya es una palabra corriente («en»).
 - No escribe deslizando. Icono 4b. Firma: «Creado por KnX & Claude (Anthropic)», © 2026 KnX, con crédito a HeliBoard, OpenBoard y AOSP.
 
 ## Normas
@@ -43,7 +45,7 @@ Los Word se leen con `python3 -I herramientas/listas/leer.py archivo.docx`.
 - `Medidor.noInsiste` escribe de punta a cabo con el motor nativo: necesita `MEDIR_LIB`, la biblioteca hecha con `herramientas/nativo/CMakeLists.txt`.
 - Lo propio está en `app/src/main/java/es/k4rnyx/totalkey/`: `Dedos` (corrección), `Frases` (modelo), `Memoria` (lo aprendido), `Deshacer`, `Traductor`,
   `Letra`, `PanelHerramientas`, `Siglas`.
-- Siglas: `herramientas/siglas/haz.py` junta `fuentes.txt`, `categorias.txt` y `propias.txt` en `assets/frases/siglas.txt`; con «?», solo se ofrecen.
+- Siglas: `herramientas/siglas/haz.py` junta `fuentes.txt`, `categorias.txt` y `propias.txt` en `assets/frases/siglas.txt`; con «?», solo se ofrecen; con «=», jerga que no se toca.
 - `siglasYPalabrasAlargadas` también necesita `MEDIR_LIB`, y no puede ir en la misma tanda que `Medidor`. Si Maven Central da 429, usar
   `https://maven-central.storage-download.googleapis.com/maven2` desde `~/.gradle/init.d`.
 - Diccionario: `herramientas/diccionario/`. Los textos de los que salió el modelo (varios GB) no se guardan; con `assets/frases/es.frases` y
