@@ -191,6 +191,7 @@ class TotalKeyTest {
         abre()
         ime.prefs().edit { remove(Settings.PREF_ENABLE_CLIPBOARD_HISTORY) }
         val dao = helium314.keyboard.latin.database.ClipboardDao.getInstance(ime)!!
+        dao.clear(); assertEquals(0, dao.count()) // lo que hayan copiado otras pruebas
         listOf("Calle Mayor, 12", "Ensayo el jueves a las ocho en el local", "https://www.example.org").forEachIndexed { i, t -> dao.addClip(System.currentTimeMillis() + i, false, t) }
         fun cabecera() = vista.findViewById<ViewGroup>(R.id.clipboard_strip).getChildAt(0) as ViewGroup
         fun boton(t: Int) = (0 until cabecera().childCount).map { cabecera().getChildAt(it) }
