@@ -3,10 +3,11 @@
 Teclado de Android de KnX, hecho con Claude a partir de HeliBoard 4.2 (GPL-3.0). **Se habla en castellano.** Aparatos: Galaxy A55 y tableta
 SM-P605 con Android 5.1.
 
-## Estado (31/12/2026)
+## Estado (1/1/2027)
 
-Entregada la **prueba 8** (0.8.0, versionCode 9), con `docs/listas/prueba-8.json`. Lo siguiente: leer el Word con las respuestas, corregir, enseñar
-qué se ha cambiado y capturas, y **compilar solo cuando lo diga**. Después, versión 0.9.0 (versionCode 10) y lista 9.
+Leídas las respuestas de la **prueba 8** (0.8.0, versionCode 9) y corregido en la rama `claude/nice-lamport-cr90z9`, **sin compilar**: botón de
+esconder también con las pastillas (3.4, 3.6), traducir sin conexión compartiendo el texto (4.4, falta verlo en el móvil), siglas (7) y palabras
+alargadas (8.2). Lo siguiente: que dé el visto bueno, subir a 0.9.0 (versionCode 10), compilar y lista 9.
 Los Word se leen con `python3 -I herramientas/listas/leer.py archivo.docx`.
 
 ## Decidido
@@ -41,6 +42,9 @@ Los Word se leen con `python3 -I herramientas/listas/leer.py archivo.docx`.
   y `python3 herramientas/res.py`. `insertLetterIntoWordHangulFails` y `detectEmojisAtEndFails` ya fallaban en HeliBoard.
 - `Medidor.noInsiste` escribe de punta a cabo con el motor nativo: necesita `MEDIR_LIB`, la biblioteca hecha con `herramientas/nativo/CMakeLists.txt`.
 - Lo propio está en `app/src/main/java/es/k4rnyx/totalkey/`: `Dedos` (corrección), `Frases` (modelo), `Memoria` (lo aprendido), `Deshacer`, `Traductor`,
-  `Letra`, `PanelHerramientas`.
+  `Letra`, `PanelHerramientas`, `Siglas`.
+- Siglas: `herramientas/siglas/haz.py` junta `fuentes.txt`, `categorias.txt` y `propias.txt` en `assets/frases/siglas.txt`; con «?», solo se ofrecen.
+- `siglasYPalabrasAlargadas` también necesita `MEDIR_LIB`, y no puede ir en la misma tanda que `Medidor`. Si Maven Central da 429, usar
+  `https://maven-central.storage-download.googleapis.com/maven2` desde `~/.gradle/init.d`.
 - Diccionario: `herramientas/diccionario/`. Los textos de los que salió el modelo (varios GB) no se guardan; con `assets/frases/es.frases` y
   `haz_dic.py` se rehace el diccionario. Para añadir palabras sueltas, meterlas en `es.frases`, que va ordenado por bytes.
