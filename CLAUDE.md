@@ -6,7 +6,8 @@ SM-P605 con Android 5.1.
 ## Estado (1/1/2027)
 
 **Prueba 10** (0.10.0, versionCode 11), con `docs/listas/prueba-10.json`, en la rama `claude/nice-lamport-cr90z9`; `main` sigue en la 0.9.0. Lo cambiado:
-habituales con dos letras y con el espacio, signos detrás de una corrección, jerga (npi, hdp) que se respeta. Lo siguiente: leer el Word con las
+habituales con dos letras y con el espacio, signos detrás de una corrección, jerga (npi, hdp) que se respeta. Hecho para la 0.11.0, sin
+compilar: copia de seguridad completa y el grosor nuevo de fábrica. Lo siguiente: leer el Word con las
 respuestas, corregir, enseñar capturas y **compilar solo cuando lo diga**.
 Los Word se leen con `python3 -I herramientas/listas/leer.py archivo.docx`.
 
@@ -17,7 +18,8 @@ Los Word se leen con `python3 -I herramientas/listas/leer.py archivo.docx`.
 - Sin permiso de Internet, nunca. El traductor es la aplicación de Google; sin conexión se abre entera, y si no está, el navegador.
 - «Borrar todo» sale al mantener la tecla de borrar, con «Deshacer». Lo copiado sale en una pastilla hasta que se escribe y vuelve si no se ha pegado.
 - Al dejar pulsada una tecla, primero el símbolo de la esquina y luego lo más usado en el idioma puesto.
-- Grosor de la letra: 0 de fábrica, de -5 a +5. Las siglas se ponen solas en mayúsculas.
+- Grosor de la letra: 0 de fábrica, de -5 a +5 (desde la 0.11.0 el 0 es lo que antes era +1, lo único que tenía cambiado).
+- La copia de seguridad lleva también lo aprendido (`aprendido/` dentro del zip). Las siglas se ponen solas en mayúsculas.
 - Espacio como en Gboard: al tocar una sugerencia se pone solo; si detrás viene un signo, «hola, »; igual si la palabra la ha corregido el espacio.
 - Palabras habituales: con dos letras solo las de uso diario («hola»), las raras de cada uno desde la tercera; con el espacio se ponen, menos si lo escrito ya es una palabra corriente («en»).
 - No escribe deslizando. Icono 4b. Firma: «Creado por KnX & Claude (Anthropic)», © 2026 KnX, con crédito a HeliBoard, OpenBoard y AOSP.
@@ -46,7 +48,7 @@ Los Word se leen con `python3 -I herramientas/listas/leer.py archivo.docx`.
 - Lo propio está en `app/src/main/java/es/k4rnyx/totalkey/`: `Dedos` (corrección), `Frases` (modelo), `Memoria` (lo aprendido), `Deshacer`, `Traductor`,
   `Letra`, `PanelHerramientas`, `Siglas`.
 - Siglas: `herramientas/siglas/haz.py` junta `fuentes.txt`, `categorias.txt` y `propias.txt` en `assets/frases/siglas.txt`; con «?», solo se ofrecen; con «=», jerga que no se toca.
-- `siglasYPalabrasAlargadas` también necesita `MEDIR_LIB`, y no puede ir en la misma tanda que `Medidor`. Si Maven Central da 429, usar
+- `siglasYPalabrasAlargadas` también necesita `MEDIR_LIB`, y no puede ir en la misma tanda que `Medidor` salvo con `forkEvery = 1` en un script de `~/.gradle/init.d` (con `maxParallelForks = 3`, todo en 3 minutos). Si Maven Central da 429, usar
   `https://maven-central.storage-download.googleapis.com/maven2` desde `~/.gradle/init.d`.
 - Diccionario: `herramientas/diccionario/`. Los textos de los que salió el modelo (varios GB) no se guardan; con `assets/frases/es.frases` y
   `haz_dic.py` se rehace el diccionario. Para añadir palabras sueltas, meterlas en `es.frases`, que va ordenado por bytes.

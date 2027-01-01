@@ -341,7 +341,8 @@ class TotalKeyTest {
         switcher.alternaHerramientas()
         casilla(R.string.tk_tamano).performClick()
         (panel().getChildAt(2) as ViewGroup).getChildAt(3).performClick(); ShadowLooper.idleMainLooper()
-        assertEquals(1.5f, ime.prefs().getFloat(Settings.PREF_TK_GROSOR, 0f))
+        assertEquals("+1", Letra.rotuloDeGrosor(ime.prefs().getFloat(Settings.PREF_TK_GROSOR, 0f)))
+        assertEquals(2f, ime.prefs().getFloat(Settings.PREF_TK_GROSOR, 0f))
         captura("tamano-3")
         ime.prefs().edit { remove(Settings.PREF_TK_GROSOR) }
     }
@@ -768,6 +769,47 @@ class TotalKeyTest {
         const val MOVIL_TUMBADO = "es-w891dp-h411dp-normal-long-notround-land-notnight-420dpi"
         const val TABLETA = "es-w800dp-h1280dp-xlarge-notlong-notround-port-notnight-320dpi"
         const val TABLETA_TUMBADA = "es-w1280dp-h800dp-xlarge-notlong-notround-land-notnight-320dpi"
+    }
+
+    /** Copia de seguridad, borrarlo todo y restaurarla: ajustes y lo aprendido. En Android 5 todo está en la misma carpeta. */
+    @Config(sdk = [23, 35]) @Test fun laCopiaGuardaLoAprendido() {
+        val app = RuntimeEnvironment.getApplication()
+        val donde = helium314.keyboard.latin.NgramContext(helium314.keyboard.latin.NgramContext.WordInfo("el"))
+        Memoria.de(app).borraTodo()
+        repeat(3) { Memoria.de(app).aprende(donde, "guitarrico") }
+        Memoria.de(app).acabada("npx", "npx", true, true)
+        Memoria.de(app).acabada("salido", "saludo", false, true, true)
+        Memoria.de(app).acabada("HOLA", "HOLA", false, true)
+        app.prefs().edit { putFloat(Settings.PREF_TK_GROSOR, 2.5f) }
+        val suyo = File(app.filesDir, "blacklists/es.txt").apply { parentFile!!.mkdirs(); writeText("fea") }
+        val protegido = File(helium314.keyboard.latin.utils.DeviceProtectedUtils.getFilesDir(app), "blacklists/prot.txt").apply { parentFile!!.mkdirs(); writeText("otra") }
+        val copia = java.io.ByteArrayOutputStream().also { helium314.keyboard.settings.preferences.writeBackup(app, it) }.toByteArray()
+        fun lee(b: ByteArray, mal: Boolean = false): String? {
+            var error: String? = null
+            helium314.keyboard.settings.preferences.restoreBackup(app, { if (mal) object : java.io.InputStream() {
+                val i = b.inputStream(); var n = 0
+                override fun read(): Int { if (++n > b.size / 2) throw java.io.IOException("cortado"); return i.read() }
+            } else b.inputStream() }) { error = it }
+            return error
+        }
+        fun esta(n: String) {
+            val m = Memoria.de(app)
+            assertEquals("guitarrico", m.habitual(helium314.keyboard.latin.NgramContext.EMPTY_PREV_WORDS_INFO, "gui"), n)
+            assertTrue(m.respeta("npx"), n); assertEquals("saludo", m.arreglo("salido")?.first, n); assertEquals("HOLA", m.enMayusculas("hola"), n)
+            assertEquals(2.5f, app.prefs().getFloat(Settings.PREF_TK_GROSOR, 0f), n)
+            assertEquals("fea", suyo.readText(), n); assertEquals("otra", protegido.readText(), n)
+        }
+        // una copia rota no estropea nada
+        assertTrue(lee(copia, mal = true) != null); esta("copia rota")
+        assertTrue(lee("nada".toByteArray()) != null); esta("no es una copia")
+        // instalación limpia
+        Memoria.de(app).borraTodo(); app.prefs().edit { clear() }; suyo.delete(); protegido.delete()
+        assertNull(Memoria.de(app).habitual(helium314.keyboard.latin.NgramContext.EMPTY_PREV_WORDS_INFO, "gui"))
+        assertEquals(null, lee(copia)); esta("restaurada")
+        // y se sigue aprendiendo sobre lo restaurado
+        repeat(3) { Memoria.de(app).aprende(donde, "Totalteca") }; Memoria.espera()
+        assertEquals(6, File(app.noBackupFilesDir, "memoria.tsv").readLines().size)
+        Memoria.de(app).borraTodo(); app.prefs().edit { clear() }
     }
 
     /** Con el motor compilado para el ordenador (MEDIR_LIB): siglas y palabras alargadas, escritas de punta a cabo. */

@@ -325,6 +325,26 @@ class Memoria(private val archivo: File?) {
         @JvmStatic @Synchronized fun de(ctx: Context): Memoria =
             una ?: Memoria(File(ctx.noBackupFilesDir, "memoria.tsv")).also { una = it }
 
+        private val COPIA = Regex("aprendido/memoria\\.tsv(\\.mias|\\.fallos|\\.mayusculas)?")
+        fun esDeLaCopia(entrada: String) = COPIA.matches(entrada)
+
+        /** Lo aprendido, para la copia de seguridad: nombre dentro de la copia y archivo. */
+        fun paraLaCopia(ctx: Context): List<Pair<String, File>> {
+            espera() // lo que aún se estuviera apuntando
+            return ctx.noBackupFilesDir.listFiles().orEmpty().map { "aprendido/" + it.name to it }.filter { esDeLaCopia(it.first) }
+        }
+
+        /** Cambia lo aprendido por lo de una copia, que viene entera en [carpeta]. */
+        @Synchronized fun restaura(ctx: Context, carpeta: File) {
+            disco.submit {
+                paraBorrar(ctx).forEach { it.delete() }
+                carpeta.listFiles()?.forEach { it.copyTo(File(ctx.noBackupFilesDir, it.name), true) }
+            }.get()
+            una = null
+            cambios++
+        }
+        private fun paraBorrar(ctx: Context) = ctx.noBackupFilesDir.listFiles().orEmpty().filter { esDeLaCopia("aprendido/" + it.name) }
+
         /** Para las pruebas: espera a que esté en el disco. */
         fun espera() { disco.submit {}.get() }
     }

@@ -13,6 +13,7 @@ import helium314.keyboard.keyboard.KeyboardView
 import helium314.keyboard.keyboard.PopupKeysKeyboardView
 import helium314.keyboard.keyboard.emoji.EmojiPageKeyboardView
 import helium314.keyboard.latin.common.isEmoji
+import helium314.keyboard.latin.settings.Defaults
 import helium314.keyboard.latin.settings.Settings
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -61,11 +62,11 @@ object Letra {
         v !is EmojiPageKeyboardView && v !is PopupKeysKeyboardView && rotulo.codePointCount(0, rotulo.length) == 1
             && rotulo[0].isLetterOrDigit()
 
-    const val GROSOR_MIN = -1.5f
-    const val GROSOR_MAX = 3.5f
+    const val GROSOR_MIN = -1f
+    const val GROSOR_MAX = 4f
     /** De lo que se guarda a lo que se enseña: 0 es lo de fábrica, y va de -5 a +5. */
-    fun pasoDeGrosor(v: Float) = ((v - 1f) * 2f).roundToInt()
-    fun grosorDePaso(n: Int) = (1f + n / 2f).coerceIn(GROSOR_MIN, GROSOR_MAX)
+    fun pasoDeGrosor(v: Float) = ((v - Defaults.PREF_TK_GROSOR) * 2f).roundToInt()
+    fun grosorDePaso(n: Int) = (Defaults.PREF_TK_GROSOR + n / 2f).coerceIn(GROSOR_MIN, GROSOR_MAX)
     fun rotuloDeGrosor(v: Float) = pasoDeGrosor(v).let { if (it > 0) "+$it" else if (it < 0) "−${-it}" else "0" }
 
     private val muerde = PorterDuffXfermode(PorterDuff.Mode.DST_OUT)
