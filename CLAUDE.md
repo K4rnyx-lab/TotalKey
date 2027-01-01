@@ -15,8 +15,9 @@ Los Word se leen con `python3 -I herramientas/listas/leer.py archivo.docx`.
 
 - **Tecla de aceptar** (pedido el 1/1/2027, sin hacer): que en buscadores y casillas de datos salga siempre lupa, flecha o ✓ aunque la aplicación no lo pida.
   Ahora sale ↵ si la aplicación no dice nada (`IME_ACTION_UNSPECIFIED`) o pone `IME_FLAG_NO_ENTER_ACTION`. Idea: en casillas de una línea, lupa si parece un buscador
-  (`hintText`, `fieldName`, filtro) y flecha en lo demás. En mensajes de varias líneas ↵ sigue bajando de línea (lo pidió en la prueba 7) y enviar iría al dejarla
-  pulsada, pendiente de su visto bueno. Se toca en `InputTypeUtils.getImeOptionsActionIdFromEditorInfo`, `KeyLabel.getActionKeyLabel` e `InputLogic.handleNonFunctionalEvent`.
+  (`hintText`, `fieldName`, filtro) y flecha en lo demás. En mensajes de varias líneas ↵ sigue bajando de línea (prueba 7) y «enviar» sale al dejarla pulsada (**aprobado**), pero solo
+  donde la aplicación no lleve su propio botón de enviar. El teclado no ve los botones: lista de aplicaciones que lo llevan (WhatsApp, Telegram, Mensajes, Claude…), y en ellas
+  no sale. Se toca en `InputTypeUtils.getImeOptionsActionIdFromEditorInfo`, `KeyLabel.getActionKeyLabel` e `InputLogic.handleNonFunctionalEvent`.
 
 ## Decidido
 
