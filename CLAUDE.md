@@ -5,9 +5,9 @@ SM-P605 con Android 5.1.
 
 ## Estado (1/1/2027)
 
-Entregada la **prueba 9** (0.9.0, versionCode 10, en `main`); leídas las respuestas: todo bien, falta la 6.1 (siglas que salten sin querer en WhatsApp).
-Corregido en la rama `claude/nice-lamport-cr90z9`, **sin compilar**: habituales desde dos letras y con el espacio, signos detrás de una corrección,
-jerga (npi, hdp) que se respeta. Lo siguiente: visto bueno, 0.10.0 (versionCode 11) y lista 10.
+**Prueba 10** (0.10.0, versionCode 11), con `docs/listas/prueba-10.json`, en la rama `claude/nice-lamport-cr90z9`; `main` sigue en la 0.9.0. Lo cambiado:
+habituales con dos letras y con el espacio, signos detrás de una corrección, jerga (npi, hdp) que se respeta. Lo siguiente: leer el Word con las
+respuestas, corregir, enseñar capturas y **compilar solo cuando lo diga**.
 Los Word se leen con `python3 -I herramientas/listas/leer.py archivo.docx`.
 
 ## Decidido

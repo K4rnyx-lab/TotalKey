@@ -1,0 +1,38 @@
+{
+ "titulo": "TotalKey, prueba 10: lista de pruebas",
+ "sub": "Para el móvil Galaxy A55 y la tableta SM-P605 · versión 0.10.0",
+ "intro": [
+  "Es corta: solo lo que ha cambiado desde la prueba 9.",
+  "Haz los pasos en orden, uno por uno.",
+  "Escribe en el recuadro amarillo **«bien»**, o lo que falla o cambiarías.",
+  "Empieza por el móvil. El último bloque es para la tableta.",
+  "Si algo falla, ayuda una captura con el número de la prueba."
+ ],
+ "bloques": [
+  {"titulo": "Instalar", "pruebas": [
+   ["1. Abre **TotalKey-prueba-10.apk**.\n2. Pulsa Actualizar.\n3. Abre Keep y crea una nota.", "Sale TotalKey con tus ajustes y tus palabras de siempre."]
+  ]},
+  {"titulo": "Palabras habituales", "nota": "Usa palabras que escribas a menudo. Las de aquí son ejemplos.", "pruebas": [
+   ["1. Escribe solo dos letras de una palabra que uses a diario, como **gr** de gracias.\n2. Mira las sugerencias.", "Sale la palabra. No salen palabras raras."],
+   ["1. Con las dos letras escritas, pulsa espacio.\n2. Prueba con otras tres o cuatro palabras.", "Si sale en azul en el centro, el espacio la pone. Apunta las que no."],
+   ["1. Escribe tres letras de un mote, un nombre o algo que solo uses tú.\n2. Pulsa espacio.", "Sale en las sugerencias y el espacio la pone."],
+   ["1. Escribe **en**, **no**, **la** y **si**, con un espacio detrás de cada una.", "Se quedan como están."]
+  ]},
+  {"titulo": "Espacio y signos", "pruebas": [
+   ["1. Escribe **hpla** y un espacio.\n2. Pulsa la coma.\n3. Sigue escribiendo.", "Queda «hola, » con la coma pegada y el espacio detrás."],
+   ["1. Toca una sugerencia.\n2. Pulsa la coma y después espacio.", "Queda un solo espacio detrás de la coma, no dos."],
+   ["1. Repite lo mismo en WhatsApp, con el punto y con la interrogación.", "Hace lo mismo que en Keep."]
+  ]},
+  {"titulo": "Jerga", "pruebas": [
+   ["1. Escribe **npi** y **hdp**, con un espacio detrás.\n2. Escríbelas también en mayúsculas.", "Se quedan como las has escrito."],
+   ["1. Escribe otra palabra de jerga que uses y que antes te cambiara.\n2. Si la cambia, bórrala y escríbela otra vez.", "La segunda vez la respeta."]
+  ]},
+  {"titulo": "Escribir", "pruebas": [
+   ["1. Escribe en WhatsApp como siempre durante un día o dos.\n2. No corrijas nada.", "Apunta aquí las palabras que se pongan solas sin querer: siglas, habituales o correcciones."]
+  ]},
+  {"titulo": "En la tableta SM-P605", "pruebas": [
+   ["1. Instala la misma APK.\n2. Escribe dos letras de una palabra de uso diario y mira las sugerencias.", "Sale la palabra. Si en la tableta has escrito poco, puede que el espacio aún no la ponga."],
+   ["1. Escribe **hpla** y un espacio.\n2. Pulsa la coma.", "Queda «hola, »."]
+  ]}
+ ]
+}
