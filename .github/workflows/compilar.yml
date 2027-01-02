@@ -51,6 +51,11 @@ jobs:
           mkdir -p ~/.android
           if [ -n "$ANDROID_KEYSTORE" ]; then
             printf '%s' "$ANDROID_KEYSTORE" | base64 -d -i > ~/.android/debug.keystore
+            # en GitHub está puesta XDG_CONFIG_HOME, y sin esto Gradle se hace otra llave en esa carpeta
+            echo "ANDROID_USER_HOME=$HOME/.android" >> "$GITHUB_ENV"
+            keytool -list -v -keystore ~/.android/debug.keystore -storepass android > "$RUNNER_TEMP/llave.txt" || { echo "::error::El secreto ANDROID_KEYSTORE no es una llave que se pueda abrir."; exit 1; }
+            grep -qi 'SHA256: 83:46:B0:99:AE:23' "$RUNNER_TEMP/llave.txt" || { echo "::error::El secreto ANDROID_KEYSTORE no es la llave de siempre."; exit 1; }
+            echo "El secreto es la llave de siempre."
             echo "CON_LLAVE=si" >> "$GITHUB_ENV"
           elif [ "$PUBLICAR" = "true" ]; then
             echo "::error::Falta el secreto ANDROID_KEYSTORE: sin la llave de siempre no se publica."

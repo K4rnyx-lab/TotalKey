@@ -15,7 +15,7 @@ Los Word se leen con `python3 -I herramientas/listas/leer.py archivo.docx`.
   `NODE_PATH=$(npm root -g) node docs/manual/haz.js TotalKey-manual.pdf`. Visto bueno dado; comprobado contra la aplicación con la 0.13.0.
 
 - Publicar: `.github/workflows/compilar.yml`, a mano desde Actions con «Publicar» y solo desde `main`; notas en `distribucion/notas-version.md`. Necesita el secreto
-  `ANDROID_KEYSTORE` (el `debug.keystore` en base64). Lleva `docs/manual/TotalKey-manual.pdf`: rehacerlo si cambia el manual. Probado en GitHub sin publicar: bien. Falta poner el secreto con su ayuda y subir a la 1.0.
+  `ANDROID_KEYSTORE` (el `debug.keystore` en base64). Lleva `docs/manual/TotalKey-manual.pdf`: rehacerlo si cambia el manual. El secreto ya está puesto. Sin `ANDROID_USER_HOME`, en GitHub Gradle firma con otra llave que se inventa.
 
 ## Decidido
 
