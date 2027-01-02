@@ -19,14 +19,16 @@ jobs:
     name: Pruebas
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: 21
-      # la variante «runTests» se salta las pruebas que ya fallaban en HeliBoard
+      # insertLetterIntoWordHangulFails (escritura coreana) ya fallaba en HeliBoard, que también se la salta
       - name: Pruebas del teclado
-        run: ./gradlew --no-daemon :app:testRunTestsUnitTest --tests '*TotalKeyTest*' --tests '*FrasesTest*' --tests '*SuggestTest*' --tests '*InputLogicTest*'
+        run: |
+          echo 'allprojects { tasks.withType(Test).configureEach { filter.excludeTestsMatching("*.insertLetterIntoWordHangulFails") } }' > "$RUNNER_TEMP/pruebas.gradle"
+          ./gradlew --no-daemon -I "$RUNNER_TEMP/pruebas.gradle" :app:testDebugUnitTest --tests '*TotalKeyTest*' --tests '*FrasesTest*' --tests '*SuggestTest*' --tests '*InputLogicTest*'
 
   apk:
     name: APK
@@ -34,8 +36,8 @@ jobs:
     outputs:
       version: ${{ steps.compilar.outputs.version }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: 21
@@ -84,7 +86,7 @@ jobs:
 
       - name: Guardar la APK y el manual
         if: env.CON_LLAVE == 'si'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: TotalKey
           path: salida/
@@ -98,8 +100,8 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with:
           name: TotalKey
           path: salida
