@@ -5,9 +5,8 @@ SM-P605 con Android 5.1.
 
 ## Estado (2/1/2027)
 
-**Prueba 13** (0.13.0, versionCode 14), con `docs/listas/prueba-13.json`, en la rama `claude/nice-lamport-cr90z9`; `main` sigue en la 0.9.0. Lo cambiado: los teclados
-de números (no se podían poner los dos puntos). Las pruebas 11, 12 y 13 salieron bien en los dos aparatos. Solo falta un día o dos de uso diario. Enseñar capturas y **compilar solo cuando lo diga**. Cuando todo esté bien: unir a `main` y
-publicar la 1.0 en Releases con un flujo de GitHub como el de TotalTeca Android, con la misma llave, guiando paso a paso.
+**Versión 1.0** (versionCode 15), con su visto bueno tras la prueba 13 y el uso diario; unida a `main`. Falta publicarla en Releases con el flujo de GitHub y
+avisarle para que mande el anuncio de Telegram. Los cambios nuevos, en otra rama; enseñar capturas y **compilar solo cuando lo diga**.
 Los Word se leen con `python3 -I herramientas/listas/leer.py archivo.docx`.
 
 ## Apuntado
