@@ -16,7 +16,7 @@ Los Word se leen con `python3 -I herramientas/listas/leer.py archivo.docx`.
   `NODE_PATH=$(npm root -g) node docs/manual/haz.js TotalKey-manual.pdf`. Visto bueno dado; comprobado contra la aplicación con la 0.13.0.
 
 - Publicar: `.github/workflows/compilar.yml`, a mano desde Actions con «Publicar» y solo desde `main`; notas en `distribucion/notas-version.md`. Necesita el secreto
-  `ANDROID_KEYSTORE` (el `debug.keystore` en base64). Lleva `docs/manual/TotalKey-manual.pdf`: rehacerlo si cambia el manual. Falta ponerlo con su ayuda y subir a la 1.0.
+  `ANDROID_KEYSTORE` (el `debug.keystore` en base64). Lleva `docs/manual/TotalKey-manual.pdf`: rehacerlo si cambia el manual. Probado en GitHub sin publicar: bien. Falta poner el secreto con su ayuda y subir a la 1.0.
 
 ## Decidido
 
@@ -34,6 +34,7 @@ Los Word se leen con `python3 -I herramientas/listas/leer.py archivo.docx`.
 - Tecla de aceptar (`Aceptar.kt`): lo que pide la aplicación no se toca; si no pide nada, lupa en buscadores y flecha en casillas de una línea. En mensajes ↵ baja de línea y
   «enviar» sale al dejarla pulsada, a la izquierda del todo para no enviar sin querer, salvo en las aplicaciones de `CON_BOTON`, que llevan su botón.
 - Casillas de números, fechas y horas (`TecladoDeNumeros`, `layouts/number`): «:», «/», espacio y «ABC» siempre a la vista; «?123» vuelve. El cambio se hace al soltar la tecla, o se escribe lo que quede debajo.
+- Subtítulo en todas partes (acerca de, bienvenida, manual, GitHub y anuncio): «Teclado Para Móvil Y Tableta» (`tk_lema`).
 - No escribe deslizando. Icono 4b. Firma: «Creado por KnX & Claude (Anthropic)», © 2026 KnX, con crédito a HeliBoard, OpenBoard y AOSP.
 
 ## Normas

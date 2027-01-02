@@ -37,6 +37,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.LocalContext
@@ -93,6 +96,14 @@ fun WelcomeWizard(
                 textAlign = TextAlign.Center,
                 color = titleColor,
             )
+            if (step == 0) // TotalKey
+                Text(
+                    stringResource(R.string.tk_lema),
+                    style = MaterialTheme.typography.titleLarge,
+                    textAlign = TextAlign.Center,
+                    color = titleColor,
+                    modifier = Modifier.fillMaxWidth()
+                )
             if (JniUtils.sHaveGestureLib)
                 Text(
                     stringResource(R.string.setup_welcome_additional_description),
@@ -231,7 +242,7 @@ fun WelcomeWizard(
 @Composable
 fun Step0(onClick: () -> Unit) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Image(painterResource(R.drawable.setup_welcome_image), null)
+        Image(painterResource(R.drawable.tk_bienvenida), null, Modifier.padding(bottom = 8.dp).widthIn(max = 280.dp).clip(RoundedCornerShape(12.dp)))
         Row(Modifier.clickable { onClick() }
             .padding(top = 4.dp, start = 4.dp, end = 4.dp)
             //.background(color = MaterialTheme.colorScheme.primary)
