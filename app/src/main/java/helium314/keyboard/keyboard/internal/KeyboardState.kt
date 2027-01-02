@@ -274,6 +274,8 @@ class KeyboardState(private val switchActions: SwitchActions) {
     }
 
     private fun onPressAlphaSymbol(autoCapsFlags: Int, recapitalizeMode: RecapitalizeMode?) {
+        // TotalKey: en las casillas de números, el cambio se hace al soltar la tecla
+        if (es.k4rnyx.totalkey.TecladoDeNumeros.esDeNumeros) return
         setLayout(
             if (mode == Mode.ALPHABET) {
                 Utility.SYMBOLS

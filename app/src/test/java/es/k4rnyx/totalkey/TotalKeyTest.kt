@@ -730,6 +730,57 @@ class TotalKeyTest {
     @Config(qualifiers = TABLETA) @Test fun dejarPulsadoIntroTableta() = dejaPulsadoIntro("t")
     @Config(qualifiers = TABLETA_TUMBADA) @Test fun dejarPulsadoIntroTabletaTumbada() = dejaPulsadoIntro("th")
 
+    /** En las casillas de números, fechas y horas: dos puntos, espacio y letras. */
+    private fun casillaDeNumeros(n: String) {
+        abre()
+        val e = campo("", 0)
+        // en estas casillas las cifras van como teclas, y el campo de la prueba no está en ninguna ventana que las reparta
+        ShadowInputMethodService.deVerdad = object : android.view.inputmethod.InputConnectionWrapper(ShadowInputMethodService.deVerdad, false) {
+            override fun sendKeyEvent(k: android.view.KeyEvent) =
+                if (k.keyCode !in android.view.KeyEvent.KEYCODE_0..android.view.KeyEvent.KEYCODE_9) super.sendKeyEvent(k)
+                else k.action != android.view.KeyEvent.ACTION_DOWN || commitText(('0' + (k.keyCode - android.view.KeyEvent.KEYCODE_0)).toString(), 1)
+        }
+        val clases = listOf(android.text.InputType.TYPE_CLASS_NUMBER, android.text.InputType.TYPE_CLASS_DATETIME,
+            android.text.InputType.TYPE_CLASS_DATETIME or android.text.InputType.TYPE_DATETIME_VARIATION_DATE,
+            android.text.InputType.TYPE_CLASS_DATETIME or android.text.InputType.TYPE_DATETIME_VARIATION_TIME)
+        fun entra(tipo: Int, otra: Boolean) {
+            val i = sitio(tipo, 5); ShadowInputMethodService.casilla = i
+            i.initialSelStart = e.selectionStart; i.initialSelEnd = e.selectionEnd
+            ime.onStartInput(i, otra); ime.onStartInputView(i, otra); pasa()
+        }
+        fun hay(c: Int) = switcher.keyboard!!.sortedKeys.any { it.code == c }
+        fun elemento() = switcher.keyboard!!.mId.element
+        for (tipo in clases) {
+            e.setText(""); pasa(); entra(tipo, false)
+            assertEquals(helium314.keyboard.keyboard.KeyboardElement.NUMBER, elemento())
+            if (tipo == clases[1]) captura("numero-$n")
+            for (c in "2:35 1/4-6.7,8") { toca(c.code); pasa() }
+            assertEquals("2:35 1/4-6.7,8", e.text.toString())
+            toca(KeyCode.SYMBOL_ALPHA); pasa()
+            assertTrue(elemento().isAlphabet && hay('q'.code))
+            entra(tipo, true) // la aplicación avisa otra vez de la misma casilla: no se pierden las letras
+            assertTrue(elemento().isAlphabet)
+            toca('h'.code); pasa(); toca(' '.code); pasa(); toca('m'.code); pasa()
+            assertEquals("2:35 1/4-6.7,8h m", e.text.toString())
+            toca(KeyCode.SYMBOL_ALPHA); pasa()
+            assertEquals(helium314.keyboard.keyboard.KeyboardElement.NUMBER, elemento())
+            toca('9'.code); pasa(); toca(' '.code); pasa()
+            assertEquals(helium314.keyboard.keyboard.KeyboardElement.NUMBER, elemento())
+            toca(KeyCode.SYMBOL_ALPHA); pasa(); assertTrue(elemento().isAlphabet)
+            entra(tipo, false) // otra casilla: otra vez los números
+            assertEquals(helium314.keyboard.keyboard.KeyboardElement.NUMBER, elemento())
+        }
+        // y el que se abre a mano
+        entra(android.text.InputType.TYPE_CLASS_TEXT, false)
+        pon(KeyCode.NUMPAD); captura("numpad-$n")
+        assertTrue(hay(':'.code) && hay(' '.code) && hay(KeyCode.ALPHA))
+        entra(android.text.InputType.TYPE_CLASS_PHONE, false); captura("telefono-$n"); assertTrue(hay(' '.code))
+        ShadowInputMethodService.casilla = null
+    }
+    @Config(qualifiers = MOVIL) @Test fun casillaDeNumerosMovil() = casillaDeNumeros("v")
+    @Config(qualifiers = MOVIL_TUMBADO) @Test fun casillaDeNumerosTumbado() = casillaDeNumeros("h")
+    @Config(qualifiers = TABLETA) @Test fun casillaDeNumerosTableta() = casillaDeNumeros("t")
+
     @Test fun conAlgoSeleccionadoSePuedeTraducir() {
         abre()
         val tira = vista.findViewById<SuggestionStripView>(R.id.suggestion_strip_view)

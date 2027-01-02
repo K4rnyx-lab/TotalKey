@@ -4,6 +4,7 @@ package helium314.keyboard.keyboard
 import android.text.InputType
 import android.util.SparseArray
 import android.view.KeyEvent
+import es.k4rnyx.totalkey.TecladoDeNumeros
 import es.k4rnyx.totalkey.TeclasPC
 import android.view.inputmethod.InputMethodSubtype
 import androidx.core.util.forEach
@@ -107,6 +108,7 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
     override fun onCodeInput(primaryCode: Int, x: Int, y: Int, isKeyRepeat: Boolean) {
         when (primaryCode) {
             KeyCode.PC_KEYS -> return TeclasPC.alterna(latinIME)
+            KeyCode.SYMBOL_ALPHA -> if (TecladoDeNumeros.esDeNumeros) return TecladoDeNumeros.alterna()
             KeyCode.TOGGLE_AUTOCORRECT -> return settings.toggleAutoCorrect()
             KeyCode.TOGGLE_INCOGNITO_MODE -> {
                 settings.toggleAlwaysIncognitoMode()

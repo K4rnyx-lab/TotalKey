@@ -21,6 +21,7 @@ import helium314.keyboard.latin.RichInputMethodSubtype.Companion.noLanguageSubty
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.settings.SettingsValues
 import helium314.keyboard.latin.utils.DictionaryInfoUtils.getLocalesWithEmojiDicts
+import es.k4rnyx.totalkey.TecladoDeNumeros
 import helium314.keyboard.latin.utils.InputTypeUtils
 import helium314.keyboard.latin.utils.Log
 import helium314.keyboard.latin.utils.ResourceUtils
@@ -52,7 +53,10 @@ class KeyboardLayoutSet internal constructor(private val mContext: Context, priv
                 if (baseKeyboardLayoutSetElement == KeyboardElement.SYMBOLS) KeyboardElement.PHONE_SYMBOLS
                 else KeyboardElement.PHONE
             }
-            KeyboardMode.NUMBER, KeyboardMode.DATE, KeyboardMode.TIME, KeyboardMode.DATETIME -> KeyboardElement.NUMBER
+            KeyboardMode.NUMBER, KeyboardMode.DATE, KeyboardMode.TIME, KeyboardMode.DATETIME ->
+                // TotalKey: también en las casillas de números se puede pasar a las letras
+                if (TecladoDeNumeros.letras && baseKeyboardLayoutSetElement.isAlphabet) baseKeyboardLayoutSetElement
+                else KeyboardElement.NUMBER
             else -> baseKeyboardLayoutSetElement
         }
 

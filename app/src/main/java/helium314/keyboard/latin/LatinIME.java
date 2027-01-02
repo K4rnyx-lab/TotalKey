@@ -894,6 +894,7 @@ public class LatinIME extends InputMethodService implements
         boolean isDifferentTextField = !restarting || inputTypeChanged;
 
         // we want to reload the settings before calling updateKeyboardTheme, because updateKeyboardTheme reads SettingsValues.mToolbarMode
+        if (isDifferentTextField) es.k4rnyx.totalkey.TecladoDeNumeros.setLetras(false);
         if (isDifferentTextField || !currentSettingsValues.hasSameOrientation(getResources().getConfiguration())) {
             loadSettings();
             if (hasSuggestionStripView())
