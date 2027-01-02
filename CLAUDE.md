@@ -3,10 +3,10 @@
 Teclado de Android de KnX, hecho con Claude a partir de HeliBoard 4.2 (GPL-3.0). **Se habla en castellano.** Aparatos: Galaxy A55 y tableta
 SM-P605 con Android 5.1.
 
-## Estado (1/1/2027)
+## Estado (2/1/2027)
 
-**Prueba 12** (0.12.0, versionCode 13), con `docs/listas/prueba-12.json`, en la rama `claude/nice-lamport-cr90z9`; `main` sigue en la 0.9.0. Lo cambiado: la tecla de
-aceptar. Las pruebas 11 y 12 salieron bien. En el uso diario salió que en la casilla de duración no se podían poner los dos puntos: corregido el 2/1/2027, sin compilar todavía (irá en la 0.13.0). Enseñar capturas y **compilar solo cuando lo diga**. Cuando todo esté bien: unir a `main` y
+**Prueba 13** (0.13.0, versionCode 14), con `docs/listas/prueba-13.json`, en la rama `claude/nice-lamport-cr90z9`; `main` sigue en la 0.9.0. Lo cambiado: los teclados
+de números (no se podían poner los dos puntos). Las pruebas 11 y 12 salieron bien. Falta su resultado y un día o dos de uso diario. Enseñar capturas y **compilar solo cuando lo diga**. Cuando todo esté bien: unir a `main` y
 publicar la 1.0 en Releases con un flujo de GitHub como el de TotalTeca Android, con la misma llave, guiando paso a paso.
 Los Word se leen con `python3 -I herramientas/listas/leer.py archivo.docx`.
 

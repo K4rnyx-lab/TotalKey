@@ -1,0 +1,68 @@
+{
+ "titulo": "TotalKey, prueba 13: lista de pruebas",
+ "sub": "Para el móvil Galaxy A55 y la tableta SM-P605 · versión 0.13.0",
+ "intro": [
+  "Es muy corta: solo cambian los teclados de números.",
+  "Haz los pasos en orden, uno por uno.",
+  "Escribe en el recuadro amarillo **«bien»**, o lo que falla o cambiarías."
+ ],
+ "bloques": [
+  {
+   "titulo": "Instalar",
+   "pruebas": [
+    [
+     "1. Abre **TotalKey-prueba-13.apk**.\n2. Pulsa Actualizar.\n3. Abre Keep y crea una nota.",
+     "Sale TotalKey con tus ajustes y tus palabras de siempre."
+    ]
+   ]
+  },
+  {
+   "titulo": "Casillas de números",
+   "pruebas": [
+    [
+     "1. Abre la ficha de una partitura y toca Duración.\n2. Escribe **2:35** y pulsa Guardar.\n3. Vuelve a abrir la ficha.",
+     "Los dos puntos tienen su tecla, a la izquierda del 4. La duración se ha guardado."
+    ],
+    [
+     "1. Toca Duración otra vez.\n2. Pulsa el espacio, debajo de la tecla «/».\n3. Borra el espacio.",
+     "La tecla lleva el dibujo del espacio, como en Gboard, y lo escribe."
+    ],
+    [
+     "1. En la misma casilla, pulsa **ABC**.\n2. Escribe una letra y bórrala.\n3. Pulsa **?123**.",
+     "Salen las letras y luego vuelven los números, sin escribir nada de más."
+    ],
+    [
+     "1. Abre una casilla de números de otra aplicación, como un importe o una fecha.\n2. Escribe un número.",
+     "Se escribe bien. Algunas aplicaciones no dejan poner signos ni letras: eso lo deciden ellas."
+    ]
+   ]
+  },
+  {
+   "titulo": "El otro teclado de números",
+   "pruebas": [
+    [
+     "1. En una nota de Keep, abre el teclado de números como en tu captura.\n2. Escribe **2:35**, un espacio y otro número.\n3. Deja pulsada la tecla de los dos puntos.",
+     "Los dos puntos tienen su tecla, a la derecha del 0. Al dejarla pulsada sale el «=»."
+    ]
+   ]
+  },
+  {
+   "titulo": "En la tableta SM-P605",
+   "pruebas": [
+    [
+     "1. Instala la misma APK.\n2. Escribe **2:35** en una casilla de números o en una duración.",
+     "Se escribe bien."
+    ]
+   ]
+  },
+  {
+   "titulo": "Uso diario",
+   "pruebas": [
+    [
+     "1. Escribe como siempre durante un día o dos.\n2. No corrijas nada.",
+     "Apunta aquí lo que se cambie solo sin querer o lo que eches en falta."
+    ]
+   ]
+  }
+ ]
+}
