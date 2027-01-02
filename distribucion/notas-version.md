@@ -6,7 +6,7 @@ Primera versión de **TotalKey**, un teclado gratuito para Android con las tecla
 - Teclas de PC: Esc, F1 a F12, Ctrl, Alt, Tab, Supr, Inicio, Fin y flechas.
 - Portapapeles con textos fijados, traducir lo seleccionado, dictado, temas y tamaños a tu gusto.
 - Copia de seguridad de los ajustes y de lo aprendido.
-- **No pide permiso de Internet**: lo que escribes no sale de tu aparato.
+- **Respeta tu privacidad**: no pide permiso de Internet, así que lo que escribes no sale de tu aparato.
 
 ## Instalar
 

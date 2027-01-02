@@ -10,7 +10,7 @@ Esc, F1–F12, Tab, Ctrl, Alt, Insert, Supr, Inicio, Fin, Re Pág, Av Pág y las
 - Las teclas de PC salen y se esconden con el botón **PC**. Ctrl y Alt se quedan enganchadas hasta la tecla siguiente.
 - Las sugerencias están siempre a la vista; las herramientas se abren con el botón de los cuadraditos.
 - Corrección, diccionarios, emoticonos, portapapeles, temas y tamaño de las teclas a elegir.
-- No pide permiso de Internet: lo que escribes no sale de tu aparato.
+- **Respeta tu privacidad**: no pide permiso de Internet, así que lo que escribes no sale de tu aparato.
 - Desde Android 5.0.
 
 ## De dónde sale

@@ -96,7 +96,7 @@ fun WelcomeWizard(
                 textAlign = TextAlign.Center,
                 color = titleColor,
             )
-            if (step == 0) // TotalKey
+            if (step == 0) { // TotalKey
                 Text(
                     stringResource(R.string.tk_lema),
                     style = MaterialTheme.typography.titleLarge,
@@ -104,6 +104,14 @@ fun WelcomeWizard(
                     color = titleColor,
                     modifier = Modifier.fillMaxWidth()
                 )
+                Text(
+                    stringResource(R.string.tk_privacidad),
+                    style = MaterialTheme.typography.bodyLarge,
+                    textAlign = TextAlign.Center,
+                    color = titleColor,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
             if (JniUtils.sHaveGestureLib)
                 Text(
                     stringResource(R.string.setup_welcome_additional_description),

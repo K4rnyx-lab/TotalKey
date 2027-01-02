@@ -34,7 +34,7 @@ Los Word se leen con `python3 -I herramientas/listas/leer.py archivo.docx`.
 - Tecla de aceptar (`Aceptar.kt`): lo que pide la aplicación no se toca; si no pide nada, lupa en buscadores y flecha en casillas de una línea. En mensajes ↵ baja de línea y
   «enviar» sale al dejarla pulsada, a la izquierda del todo para no enviar sin querer, salvo en las aplicaciones de `CON_BOTON`, que llevan su botón.
 - Casillas de números, fechas y horas (`TecladoDeNumeros`, `layouts/number`): «:», «/», espacio y «ABC» siempre a la vista; «?123» vuelve. El cambio se hace al soltar la tecla, o se escribe lo que quede debajo.
-- Subtítulo en todas partes (acerca de, bienvenida, manual, GitHub y anuncio): «Teclado Para Móvil Y Tableta» (`tk_lema`).
+- Subtítulo en todas partes (acerca de, bienvenida, manual, GitHub y anuncio): «Teclado Para Móvil Y Tableta» (`tk_lema`), y debajo «Respeta tu privacidad» (`tk_privacidad`), en vez de «sin permiso de Internet».
 - No escribe deslizando. Icono 4b. Firma: «Creado por KnX & Claude (Anthropic)», © 2026 KnX, con crédito a HeliBoard, OpenBoard y AOSP.
 
 ## Normas

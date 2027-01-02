@@ -72,7 +72,7 @@ fun createAboutSettings(context: Context) = listOf(
     Setting(context, SettingsWithoutKey.APP, R.string.english_ime_name, R.string.app_slogan) {
         Preference(
             name = it.title,
-            description = "${stringResource(R.string.tk_lema)}\n${stringResource(R.string.tk_creado_por)} KnX & Claude (Anthropic)\nCopyright © 2026 KnX",
+            description = "${stringResource(R.string.tk_lema)}\n${stringResource(R.string.tk_privacidad)}\n${stringResource(R.string.tk_creado_por)} KnX & Claude (Anthropic)\nCopyright © 2026 KnX",
             onClick = { },
             icon = R.mipmap.ic_launcher_round
         )
