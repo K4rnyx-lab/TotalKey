@@ -13,7 +13,7 @@ Los Word se leen con `python3 -I herramientas/listas/leer.py archivo.docx`.
 ## Apuntado
 
 - Publicar la 1.0 con el **manual en PDF**: `docs/manual/manual.html`, con las capturas de las pruebas en `img/`; se hace con
-  `NODE_PATH=$(npm root -g) node docs/manual/haz.js TotalKey-manual.pdf`. Falta su visto bueno.
+  `NODE_PATH=$(npm root -g) node docs/manual/haz.js TotalKey-manual.pdf`. Visto bueno dado; comprobado contra la aplicación con la 0.13.0.
 
 ## Decidido
 
