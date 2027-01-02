@@ -5,13 +5,14 @@ SM-P605 con Android 5.1.
 
 ## Estado (2/1/2027)
 
-**Versión 1.0** (versionCode 15), con su visto bueno tras la prueba 13 y el uso diario; unida a `main`. Falta publicarla en Releases con el flujo de GitHub y
-avisarle para que mande el anuncio de Telegram. Los cambios nuevos, en otra rama; enseñar capturas y **compilar solo cuando lo diga**.
+**Versión 1.0 publicada** (versionCode 15) el 2/1/2027 en https://github.com/K4rnyx-lab/TotalKey/releases, con la APK y el manual, y comprobada tras descargarla.
+Los cambios nuevos, en una rama, no en `main`; enseñar capturas y **compilar solo cuando lo diga**. Para otra versión: subir `versionCode` y `versionName`, cambiar las notas, rehacer
+el manual si toca, unir a `main` con su permiso y lanzar el flujo con «Publicar».
 Los Word se leen con `python3 -I herramientas/listas/leer.py archivo.docx`.
 
 ## Apuntado
 
-- Publicar la 1.0 con el **manual en PDF**: `docs/manual/manual.html`, con las capturas de las pruebas en `img/`; se hace con
+- **Manual en PDF**: `docs/manual/manual.html`, con las capturas de las pruebas en `img/`; se hace con
   `NODE_PATH=$(npm root -g) node docs/manual/haz.js TotalKey-manual.pdf`. Visto bueno dado; comprobado contra la aplicación con la 0.13.0.
 
 - Publicar: `.github/workflows/compilar.yml`, a mano desde Actions con «Publicar» y solo desde `main`; notas en `distribucion/notas-version.md`. Necesita el secreto
